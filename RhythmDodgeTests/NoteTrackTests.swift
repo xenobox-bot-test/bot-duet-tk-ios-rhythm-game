@@ -27,11 +27,13 @@ final class NoteTrackTests: XCTestCase {
         XCTAssertNil(track.hit(lane: .left, at: 1.05))
     }
 
-    func testExpiredNotesAreRemovedInOrder() {
-        var track = NoteTrack(notes: [beat(2, .left, 3), beat(1, .right, 2), beat(0, .left, 1)])
-        XCTAssertEqual(track.removeExpired(at: 2.5).map(\.id), [0, 1])
-        XCTAssertEqual(track.pending.map(\.id), [2])
-        XCTAssertTrue(track.removeExpired(at: 2.5).isEmpty)
+    func testRemoveFirstIsSafeOnAnEmptyTrack() {
+        var track = NoteTrack(notes: [beat(1, .right, 2), beat(0, .left, 1)])
+        track.removeFirst()
+        XCTAssertEqual(track.pending.map(\.id), [1])
+        track.removeFirst()
+        track.removeFirst()
+        XCTAssertTrue(track.pending.isEmpty)
     }
 
     func testObstaclesAreNotHittable() {

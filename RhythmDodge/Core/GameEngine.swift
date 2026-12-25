@@ -1,0 +1,133 @@
+import Foundation
+
+enum GameEvent: Equatable, Sendable {
+    case judged(Note, Judgement)
+    case obstacleHit(Note)
+    case obstacleDodged(Note)
+    case finished(cleared: Bool)
+}
+
+struct GameEngine: Sendable {
+    enum Phase: Equatable, Sendable {
+        case playing
+        case cleared
+        case failed
+    }
+
+    static let obstacleHalfWidth: TimeInterval = 0.08
+
+    let chart: Chart
+    private(set) var time: TimeInterval = 0
+    private(set) var lane = Lane.center
+    private(set) var board = ScoreBoard()
+    private(set) var phase = Phase.playing
+    private var track: NoteTrack
+    private var obstacles: [Note]
+
+    init(chart: Chart, window: JudgementWindow = .standard) {
+        self.chart = chart
+        track = NoteTrack(notes: chart.notes, window: window)
+        obstacles = chart.notes.filter { $0.kind == .obstacle }
+    }
+
+    mutating func advance(to newTime: TimeInterval) -> [GameEvent] {
+        guard phase == .playing, newTime >= time else {
+            return []
+        }
+        var events: [GameEvent] = []
+        while phase == .playing, let step = nextStep(until: newTime) {
+            time = max(time, step.time)
+            apply(step, to: &events)
+        }
+        if phase == .playing {
+            time = newTime
+            if newTime >= chart.duration, track.pending.isEmpty, obstacles.isEmpty {
+                finish(as: .cleared, events: &events)
+            }
+        }
+        return events
+    }
+
+    mutating func tap(_ newLane: Lane, at inputTime: TimeInterval) -> [GameEvent] {
+        let tapTime = max(inputTime, time)
+        var events = advance(to: tapTime)
+        guard phase == .playing else {
+            return events
+        }
+        lane = newLane
+        events += advance(to: tapTime)
+        guard phase == .playing else {
+            return events
+        }
+        if let hit = track.hit(lane: newLane, at: tapTime) {
+            board.record(hit.judgement)
+            events.append(.judged(hit.note, hit.judgement))
+        }
+        return events
+    }
+}
+
+private extension GameEngine {
+    enum Step {
+        case expireBeat(Note, TimeInterval)
+        case hitObstacle(Int, TimeInterval)
+        case passObstacle(Int, TimeInterval)
+
+        var time: TimeInterval {
+            switch self {
+            case .expireBeat(_, let time), .hitObstacle(_, let time), .passObstacle(_, let time):
+                time
+            }
+        }
+    }
+
+    func nextStep(until limit: TimeInterval) -> Step? {
+        var best: Step?
+        if let note = track.pending.first, track.window.isExpired(noteTime: note.time, at: limit) {
+            best = .expireBeat(note, note.time + track.window.good)
+        }
+        for (index, note) in obstacles.enumerated() {
+            let start = note.time - Self.obstacleHalfWidth
+            let end = note.time + Self.obstacleHalfWidth
+            guard start <= limit else {
+                break
+            }
+            let contact = max(start, time)
+            let step: Step
+            if note.lane == lane, contact < end {
+                step = .hitObstacle(index, contact)
+            } else if end <= limit {
+                step = .passObstacle(index, end)
+            } else {
+                continue
+            }
+            if best.map({ step.time < $0.time }) ?? true {
+                best = step
+            }
+        }
+        return best
+    }
+
+    mutating func apply(_ step: Step, to events: inout [GameEvent]) {
+        switch step {
+        case .expireBeat(let note, _):
+            track.removeFirst()
+            board.record(.miss)
+            events.append(.judged(note, .miss))
+        case .hitObstacle(let index, _):
+            let note = obstacles.remove(at: index)
+            board.recordObstacleHit()
+            events.append(.obstacleHit(note))
+        case .passObstacle(let index, _):
+            events.append(.obstacleDodged(obstacles.remove(at: index)))
+        }
+        if board.health == 0 {
+            finish(as: .failed, events: &events)
+        }
+    }
+
+    mutating func finish(as result: Phase, events: inout [GameEvent]) {
+        phase = result
+        events.append(.finished(cleared: result == .cleared))
+    }
+}

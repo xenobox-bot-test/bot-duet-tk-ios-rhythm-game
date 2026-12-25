@@ -1,0 +1,54 @@
+struct ScoreBoard: Equatable, Sendable {
+    static let maximumHealth = 100
+    static let obstacleDamage = 20
+
+    private(set) var score = 0
+    private(set) var combo = 0
+    private(set) var maxCombo = 0
+    private(set) var health = ScoreBoard.maximumHealth
+    private(set) var obstacleHits = 0
+    private(set) var counts: [Judgement: Int] = [:]
+
+    var multiplier: Int {
+        min(1 + combo / 10, 4)
+    }
+
+    var accuracy: Double {
+        let total = Judgement.allCases.reduce(0) { $0 + count(of: $1) }
+        guard total > 0 else {
+            return 0
+        }
+        let earned = Double(count(of: .perfect)) + Double(count(of: .good)) * 0.6
+        return earned / Double(total)
+    }
+
+    func count(of judgement: Judgement) -> Int {
+        counts[judgement, default: 0]
+    }
+
+    mutating func record(_ judgement: Judgement) {
+        counts[judgement, default: 0] += 1
+        switch judgement {
+        case .perfect:
+            extendCombo(points: 1000, healing: 2)
+        case .good:
+            extendCombo(points: 600, healing: 1)
+        case .miss:
+            combo = 0
+            health = max(health - 8, 0)
+        }
+    }
+
+    mutating func recordObstacleHit() {
+        obstacleHits += 1
+        combo = 0
+        health = max(health - Self.obstacleDamage, 0)
+    }
+
+    private mutating func extendCombo(points: Int, healing: Int) {
+        score += points * multiplier
+        combo += 1
+        maxCombo = max(maxCombo, combo)
+        health = min(health + healing, Self.maximumHealth)
+    }
+}

@@ -1,0 +1,77 @@
+import Foundation
+
+struct Chart: Equatable, Sendable {
+    static let leadInBeats = 5
+    static let minimumObstacleGap: TimeInterval = 0.4
+
+    let notes: [Note]
+    let approachTime: TimeInterval
+    let duration: TimeInterval
+
+    init(notes: [Note], approachTime: TimeInterval, duration: TimeInterval) {
+        self.notes = notes.sorted { ($0.time, $0.id) < ($1.time, $1.id) }
+        self.approachTime = approachTime
+        self.duration = duration
+    }
+
+    init(song: Song, difficulty: Difficulty) {
+        var generator = SeededGenerator(seed: song.seed)
+        let beatPositions = Self.beatPositions(count: song.beatCount, difficulty: difficulty, using: &generator)
+        var notes: [Note] = []
+        var lane = Lane.center
+
+        for (index, position) in beatPositions.enumerated() {
+            let time = (Double(Self.leadInBeats) + position) * song.beatDuration
+            lane = Lane.allCases.filter { $0 != lane || difficulty == .easy }.randomElement(using: &generator) ?? lane
+            notes.append(Note(id: notes.count, kind: .beat, lane: lane, time: time))
+
+            guard index + 1 < beatPositions.count else {
+                continue
+            }
+            let gap = (beatPositions[index + 1] - position) * song.beatDuration
+            if gap >= Self.minimumObstacleGap, Double.random(in: 0..<1, using: &generator) < difficulty.obstacleRate {
+                notes.append(Note(id: notes.count, kind: .obstacle, lane: lane, time: time + gap / 2))
+            }
+        }
+
+        let lastTime = notes.last?.time ?? 0
+        self.init(
+            notes: notes,
+            approachTime: difficulty.approachTime,
+            duration: lastTime + 2 * song.beatDuration
+        )
+    }
+
+    private static func beatPositions(
+        count: Int,
+        difficulty: Difficulty,
+        using generator: inout SeededGenerator
+    ) -> [Double] {
+        var positions: [Double] = []
+        for beat in stride(from: 0, to: count, by: difficulty.beatStride) {
+            positions.append(Double(beat))
+            if Double.random(in: 0..<1, using: &generator) < difficulty.offbeatRate {
+                positions.append(Double(beat) + 0.5)
+            }
+        }
+        return positions
+    }
+}
+
+private extension Difficulty {
+    var beatStride: Int {
+        self == .easy ? 2 : 1
+    }
+
+    var offbeatRate: Double {
+        self == .hard ? 0.3 : 0
+    }
+
+    var obstacleRate: Double {
+        switch self {
+        case .easy: 0.35
+        case .normal: 0.45
+        case .hard: 0.7
+        }
+    }
+}
