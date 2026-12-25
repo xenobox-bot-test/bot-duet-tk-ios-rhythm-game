@@ -37,6 +37,33 @@ final class AppFlowTests: XCTestCase {
         XCTAssertEqual(result.rank, .failed)
     }
 
+    func testNextSongFollowsTheLibraryAndWrapsAround() {
+        let flow = AppFlow()
+        flow.difficulty = .hard
+        for (index, song) in Song.library.enumerated() {
+            flow.select(song)
+            flow.start()
+            let expected = Song.library[(index + 1) % Song.library.count]
+            XCTAssertEqual(flow.nextSong, expected)
+            flow.finish(cleared: false)
+            flow.startNextSong()
+            XCTAssertEqual(flow.song, expected)
+            guard case .playing(let session) = flow.screen else {
+                return XCTFail("expected a game")
+            }
+            XCTAssertEqual(session.chart.notes, Chart(song: expected, difficulty: .hard).notes)
+        }
+        flow.showSelection()
+    }
+
+    func testTheDailyLeadsBackToTheChosenSong() {
+        let flow = AppFlow()
+        flow.select(Song.library[3])
+        flow.startDaily()
+        XCTAssertEqual(flow.nextSong, Song.library[3])
+        flow.showSelection()
+    }
+
     func testFinishOutsideAGameIsIgnored() {
         let flow = AppFlow()
         flow.finish(cleared: true)

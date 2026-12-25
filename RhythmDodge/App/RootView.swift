@@ -29,7 +29,9 @@ struct RootView: View {
                 ResultView(
                     result: result,
                     settings: $flow.settings,
+                    nextSong: flow.nextSong,
                     onRetry: { flow.restart() },
+                    onNextSong: { flow.startNextSong() },
                     onSelectSong: { flow.showSelection() }
                 )
             }
