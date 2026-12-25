@@ -156,7 +156,8 @@ final class GameFlowUITests: XCTestCase {
         wait(for: [scored], timeout: 20)
         capture("3-play", of: app)
         assertSeparate(
-            [app.otherElements["health"], app.buttons["pause"], app.otherElements["progress"], score],
+            [app.otherElements["health"], app.buttons["pause"], app.otherElements["progress"], score,
+             app.otherElements["fever"]],
             in: app
         )
 

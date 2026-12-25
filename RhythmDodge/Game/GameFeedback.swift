@@ -127,6 +127,9 @@ final class LiveFeedback: GameFeedback {
         case .holdCompleted:
             play(.shield)
             vibrate(lightImpact)
+        case .feverStarted:
+            play(.shield)
+            vibrate(heavyImpact)
         case .holdBroken:
             play(.miss)
         case .obstacleBlocked:

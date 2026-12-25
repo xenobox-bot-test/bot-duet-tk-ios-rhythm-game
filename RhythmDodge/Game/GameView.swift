@@ -30,11 +30,13 @@ struct GameView: View {
         ZStack {
             SpriteView(scene: scene, preferredFramesPerSecond: 120)
                 .ignoresSafeArea()
-            DangerOverlay(isVisible: session.board.isInDanger)
+            EdgeGlow(isVisible: session.isFever && !session.board.isInDanger, color: .orange)
+            EdgeGlow(isVisible: session.board.isInDanger, color: .red)
             HUDView(
                 board: session.board,
                 best: session.best,
                 lead: session.lead,
+                isFever: session.isFever,
                 progress: session.progress,
                 onPause: { session.pause() }
             )

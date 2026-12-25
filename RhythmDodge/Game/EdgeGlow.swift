@@ -1,7 +1,8 @@
 import SwiftUI
 
-struct DangerOverlay: View {
+struct EdgeGlow: View {
     let isVisible: Bool
+    let color: Color
     @State private var pulses = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -9,7 +10,7 @@ struct DangerOverlay: View {
         ZStack {
             if isVisible {
                 Rectangle()
-                    .strokeBorder(.red, lineWidth: 36)
+                    .strokeBorder(color, lineWidth: 36)
                     .blur(radius: 28)
                     .opacity(pulses ? 0.35 : 0.75)
                     .transition(.opacity)

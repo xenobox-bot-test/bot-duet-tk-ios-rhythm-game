@@ -4,6 +4,7 @@ struct HUDView: View {
     let board: ScoreBoard
     let best: Int
     let lead: Int?
+    let isFever: Bool
     let progress: Double
     let onPause: () -> Void
     @State private var pops = false
@@ -64,6 +65,7 @@ struct HUDView: View {
                     .font(.headline)
                     .foregroundStyle(Color.accentColor)
             }
+            FeverGauge(progress: board.feverProgress, isActive: isFever)
         }
     }
 
@@ -87,6 +89,34 @@ struct HUDView: View {
                 pops = false
             }
         }
+    }
+}
+
+private struct FeverGauge: View {
+    let progress: Double
+    let isActive: Bool
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "bolt.fill")
+                .font(.caption)
+            if isActive {
+                Text("FEVER ×\(ScoreBoard.feverBonus)")
+                    .font(.subheadline.weight(.black))
+            } else {
+                Capsule()
+                    .fill(.white.opacity(0.15))
+                    .frame(width: 56, height: 6)
+                    .overlay(alignment: .leading) {
+                        Capsule().frame(width: 56 * progress, height: 6)
+                    }
+            }
+        }
+        .foregroundStyle(isActive || progress > 0 ? Color.orange : .white.opacity(0.4))
+        .accessibilityElement()
+        .accessibilityLabel("피버")
+        .accessibilityValue(isActive ? "점수 두 배" : progress.formatted(.percent.precision(.fractionLength(0))))
+        .accessibilityIdentifier("fever")
     }
 }
 
