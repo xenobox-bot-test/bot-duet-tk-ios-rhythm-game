@@ -53,7 +53,7 @@ struct ResultView: View {
                 .frame(maxWidth: 260)
             }
             HStack(spacing: 10) {
-                Text(recordText)
+                Text(result.recordText)
                     .foregroundStyle(result.isNewRecord || result.isFarthest ? Color.accentColor : .secondary)
                     .accessibilityIdentifier("best-score")
                 if result.isFullCombo {
@@ -149,16 +149,6 @@ struct ResultView: View {
             .buttonStyle(.bordered)
         }
         .controlSize(.large)
-    }
-
-    private var recordText: String {
-        if result.isUnranked {
-            return "실패 없이 하기 · 기록 안 됨"
-        }
-        if !result.cleared, result.best == 0 {
-            return result.isFarthest ? "지금까지 가장 멀리 갔어요!" : "가장 멀리 간 기록 \(result.previousPercent ?? 0)%"
-        }
-        return result.isNewRecord ? "신기록!" : "최고 점수 \(result.best.formatted())"
     }
 
     @ViewBuilder

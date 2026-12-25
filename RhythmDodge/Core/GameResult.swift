@@ -29,6 +29,7 @@ struct GameResult: Equatable, Sendable {
     let board: ScoreBoard
     var progress = 1.0
     var previousPercent: Int?
+    var previousBest = 0
     var best = 0
     var isNewRecord = false
     var isUnranked = false
@@ -54,6 +55,21 @@ struct GameResult: Equatable, Sendable {
             return reachedPercent < Self.easierSuggestionLimit ? difficulty.easier : nil
         }
         return rank == .s ? difficulty.harder : nil
+    }
+
+    var recordText: String {
+        if isUnranked {
+            return "실패 없이 하기 · 기록 안 됨"
+        }
+        if !cleared, best == 0 {
+            return isFarthest ? "지금까지 가장 멀리 갔어요!" : "가장 멀리 간 기록 \(previousPercent ?? 0)%"
+        }
+        if isNewRecord {
+            return previousBest > 0 ? "신기록! +\((board.score - previousBest).formatted())점" : "신기록!"
+        }
+        let gap = best - board.score
+        let text = "최고 점수 \(best.formatted())"
+        return cleared && gap > 0 ? "\(text) · \(gap.formatted())점 차이" : text
     }
 
     var isFarthest: Bool {
