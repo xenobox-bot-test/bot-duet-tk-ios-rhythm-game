@@ -18,12 +18,22 @@ final class AppFlow {
     }
 
     private(set) var screen = Screen.select
-    private(set) var song = Song.library[0]
     private(set) var previewedSong: Song?
     private(set) var progress: PlayerProgress
     private(set) var skin: PlayerSkin
     private(set) var stats: PlayerStats
-    var difficulty = Difficulty.normal
+
+    private(set) var song: Song {
+        didSet {
+            selectionStore?.save(song)
+        }
+    }
+
+    var difficulty: Difficulty {
+        didSet {
+            selectionStore?.save(difficulty)
+        }
+    }
 
     var settings: GameSettings {
         didSet {
@@ -40,6 +50,7 @@ final class AppFlow {
     @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private let progressStore: PlayerProgressStore
     @ObservationIgnored private let statsStore: PlayerStatsStore
+    @ObservationIgnored private let selectionStore: SelectionStore?
     @ObservationIgnored private let preview: SongPreview?
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
 
@@ -49,6 +60,7 @@ final class AppFlow {
         settingsStore: SettingsStore = SettingsStore(),
         progressStore: PlayerProgressStore = PlayerProgressStore(),
         statsStore: PlayerStatsStore = PlayerStatsStore(),
+        selectionStore: SelectionStore? = nil,
         preview: SongPreview? = nil,
         makeFeedback: @escaping @MainActor (Song, GameSettings) -> GameFeedback? = { _, _ in nil }
     ) {
@@ -57,6 +69,9 @@ final class AppFlow {
         self.settingsStore = settingsStore
         self.progressStore = progressStore
         self.statsStore = statsStore
+        self.selectionStore = selectionStore
+        song = selectionStore?.song ?? Song.library[0]
+        difficulty = selectionStore?.difficulty ?? .normal
         self.preview = preview
         progress = progressStore.load()
         skin = progressStore.loadSkin()

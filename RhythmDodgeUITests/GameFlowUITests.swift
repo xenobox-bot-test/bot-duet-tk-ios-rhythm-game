@@ -110,6 +110,9 @@ final class GameFlowUITests: XCTestCase {
         let app = launch()
         let settings = app.buttons["settings"]
         XCTAssertTrue(settings.waitForExistence(timeout: 20))
+        let song = app.buttons["song-red-wave"]
+        song.tap()
+        app.buttons["어려움"].tap()
         settings.tap()
         let music = app.switches["music"]
         XCTAssertTrue(music.waitForExistence(timeout: 10))
@@ -132,6 +135,9 @@ final class GameFlowUITests: XCTestCase {
 
         app.launch()
         XCTAssertTrue(settings.waitForExistence(timeout: 20))
+        XCTAssertTrue(song.isSelected)
+        XCTAssertTrue(app.buttons["어려움"].isSelected)
+        XCTAssertTrue(app.buttons["start"].label.contains("붉은 파도"))
         settings.tap()
         XCTAssertTrue(music.waitForExistence(timeout: 10))
         XCTAssertEqual(music.value as? String, after)

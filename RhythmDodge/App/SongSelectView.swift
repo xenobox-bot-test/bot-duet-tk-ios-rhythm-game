@@ -149,8 +149,10 @@ struct SongSelectView: View {
         Button {
             flow.start()
         } label: {
-            Text("시작")
+            Text("\(flow.song.title) 시작")
                 .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
