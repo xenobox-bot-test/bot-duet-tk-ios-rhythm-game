@@ -82,7 +82,7 @@ struct SongSelectView: View {
                         song: song,
                         best: flow.best(for: song),
                         rank: flow.bestRank(for: song),
-                        hasFullCombo: flow.hasFullCombo(for: song),
+                        badge: flow.comboBadge(for: song),
                         farthestPercent: flow.farthestPercent(for: song),
                         isSelected: song == flow.song,
                         isPreviewing: song == flow.previewedSong
@@ -149,8 +149,10 @@ struct SongSelectView: View {
         Button {
             flow.start()
         } label: {
-            Text("시작")
+            Text("\(flow.song.title) 시작")
                 .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
@@ -163,7 +165,7 @@ private struct SongRow: View {
     let song: Song
     let best: Int
     let rank: GameResult.Rank?
-    let hasFullCombo: Bool
+    let badge: ComboBadge?
     let farthestPercent: Int?
     let isSelected: Bool
     let isPreviewing: Bool
@@ -180,8 +182,8 @@ private struct SongRow: View {
                         .font(.headline)
                     HStack(spacing: 6) {
                         Text("\(Int(song.beatsPerMinute)) BPM")
-                        if hasFullCombo {
-                            Text("풀콤보")
+                        if let badge {
+                            Text(badge.rawValue)
                                 .bold()
                                 .foregroundStyle(.yellow)
                         }

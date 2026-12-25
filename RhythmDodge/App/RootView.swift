@@ -1,7 +1,11 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var flow = AppFlow(preview: LiveSongPreview(), makeFeedback: { LiveFeedback(song: $0, settings: $1) })
+    @State private var flow = AppFlow(
+        selectionStore: SelectionStore(),
+        preview: LiveSongPreview(),
+        makeFeedback: { LiveFeedback(song: $0, settings: $1) }
+    )
 
     var body: some View {
         ZStack {

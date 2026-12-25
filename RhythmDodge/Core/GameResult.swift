@@ -1,3 +1,8 @@
+enum ComboBadge: String, Sendable {
+    case fullCombo = "풀콤보"
+    case allPerfect = "올 퍼펙트"
+}
+
 struct GameResult: Equatable, Sendable {
     enum Rank: String, CaseIterable, Comparable, Sendable {
         case s = "S"
@@ -41,6 +46,13 @@ struct GameResult: Equatable, Sendable {
             && board.count(of: .miss) == 0
             && board.obstacleHits == 0
             && board.brokenHolds == 0
+    }
+
+    var comboBadge: ComboBadge? {
+        guard isFullCombo else {
+            return nil
+        }
+        return board.count(of: .good) == 0 ? .allPerfect : .fullCombo
     }
 
     var reachedPercent: Int? {
@@ -100,7 +112,7 @@ struct GameResult: Equatable, Sendable {
         if let reachedPercent {
             return "\(text) · 곡의 \(reachedPercent)%까지"
         }
-        return isFullCombo ? "\(text) · 풀콤보" : text
+        return comboBadge.map { "\(text) · \($0.rawValue)" } ?? text
     }
 
     var rank: Rank {
