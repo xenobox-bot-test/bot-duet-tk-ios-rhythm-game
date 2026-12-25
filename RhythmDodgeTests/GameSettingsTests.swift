@@ -1,0 +1,94 @@
+import XCTest
+@testable import RhythmDodge
+
+@MainActor
+private final class SettingsRecorder {
+    var settings: GameSettings?
+}
+
+@MainActor
+final class GameSettingsTests: XCTestCase {
+    private let note = Note(id: 0, kind: .beat, lane: .left, time: 1)
+
+    private func engine(offset: TimeInterval) -> GameEngine {
+        GameEngine(chart: Chart(notes: [note], approachTime: 1, duration: 5), inputOffset: offset)
+    }
+
+    private func board(offset: TimeInterval, hits: Int) -> ScoreBoard {
+        var board = ScoreBoard()
+        (0..<hits).forEach { _ in board.record(.good, offset: offset) }
+        return board
+    }
+
+    func testOffsetIsSteppedAndClamped() {
+        var settings = GameSettings()
+        settings.setInputOffset(milliseconds: 33)
+        XCTAssertEqual(settings.inputOffsetMilliseconds, 35)
+        XCTAssertEqual(settings.inputOffset, 0.035, accuracy: 0.0001)
+        settings.setInputOffset(milliseconds: -999)
+        XCTAssertEqual(settings.inputOffsetMilliseconds, -200)
+    }
+
+    func testLateOffsetTurnsAConstantDelayIntoPerfect() {
+        var game = engine(offset: 0.1)
+        _ = game.advance(to: 1.1)
+        XCTAssertEqual(game.tap(.left, at: 1.1), [.judged(note, .perfect)])
+    }
+
+    func testLateOffsetKeepsTheNoteUntilTheShiftedWindowEnds() {
+        var game = engine(offset: 0.1)
+        XCTAssertEqual(game.advance(to: 1.21), [])
+        XCTAssertEqual(game.tap(.left, at: 1.21), [.judged(note, .good, .late)])
+        var missed = engine(offset: 0.1)
+        XCTAssertEqual(missed.advance(to: 1.23), [.judged(note, .miss)])
+    }
+
+    func testEarlyOffsetShiftsTheJudgement() {
+        var game = engine(offset: -0.1)
+        XCTAssertEqual(game.tap(.left, at: 0.9), [.judged(note, .perfect)])
+    }
+
+    func testSuggestionNeedsEnoughConsistentHits() {
+        let settings = GameSettings()
+        XCTAssertNil(settings.suggestedOffset(for: board(offset: 0.06, hits: 9)))
+        XCTAssertNil(settings.suggestedOffset(for: board(offset: 0.01, hits: 30)))
+        XCTAssertEqual(settings.suggestedOffset(for: board(offset: 0.06, hits: 10)), 60)
+        XCTAssertEqual(settings.suggestedOffset(for: board(offset: -0.04, hits: 10)), -40)
+    }
+
+    func testSuggestionBuildsOnTheCurrentOffset() {
+        var settings = GameSettings()
+        settings.setInputOffset(milliseconds: 40)
+        XCTAssertEqual(settings.suggestedOffset(for: board(offset: 0.02, hits: 20)), 60)
+        settings.setInputOffset(milliseconds: 200)
+        XCTAssertNil(settings.suggestedOffset(for: board(offset: 0.05, hits: 20)))
+    }
+
+    func testFlowSavesSettingsAndUsesThem() throws {
+        let name = "settings-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = SettingsStore(defaults: defaults)
+        XCTAssertEqual(store.load(), GameSettings())
+
+        let recorder = SettingsRecorder()
+        let flow = AppFlow(settingsStore: store, makeFeedback: { _, settings in
+            recorder.settings = settings
+            return nil
+        })
+        flow.settings.playsMusic = false
+        flow.settings.setInputOffset(milliseconds: 25)
+        flow.start()
+        XCTAssertEqual(recorder.settings, flow.settings)
+        XCTAssertEqual(SettingsStore(defaults: defaults).load(), flow.settings)
+        XCTAssertFalse(store.load().playsMusic)
+    }
+
+    func testBrokenSettingsFallBackToDefaults() throws {
+        let name = "settings-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(Data("broken".utf8), forKey: "settings")
+        XCTAssertEqual(SettingsStore(defaults: defaults).load(), GameSettings())
+    }
+}

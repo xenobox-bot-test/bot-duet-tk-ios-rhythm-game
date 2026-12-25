@@ -17,6 +17,7 @@ struct GameEngine: Sendable {
     static let obstacleHalfWidth: TimeInterval = 0.08
 
     let chart: Chart
+    let inputOffset: TimeInterval
     private(set) var time: TimeInterval = 0
     private(set) var lane = Lane.center
     private(set) var board = ScoreBoard()
@@ -24,8 +25,9 @@ struct GameEngine: Sendable {
     private var track: NoteTrack
     private var obstacles: [Note]
 
-    init(chart: Chart, window: JudgementWindow = .standard) {
+    init(chart: Chart, window: JudgementWindow = .standard, inputOffset: TimeInterval = 0) {
         self.chart = chart
+        self.inputOffset = inputOffset
         track = NoteTrack(notes: chart.notes, window: window)
         obstacles = chart.notes.filter { $0.kind == .obstacle }
     }
@@ -59,7 +61,7 @@ struct GameEngine: Sendable {
         guard phase == .playing else {
             return events
         }
-        if let hit = track.hit(lane: newLane, at: tapTime) {
+        if let hit = track.hit(lane: newLane, at: inputTime - inputOffset) {
             board.record(hit.judgement, offset: hit.offset)
             events.append(.judged(hit.note, hit.judgement, hit.side))
         }
@@ -81,10 +83,14 @@ private extension GameEngine {
         }
     }
 
+    var lateAllowance: TimeInterval {
+        max(inputOffset, 0)
+    }
+
     func nextStep(until limit: TimeInterval) -> Step? {
         var best: Step?
-        if let note = track.pending.first, track.window.isExpired(noteTime: note.time, at: limit) {
-            best = .expireBeat(note, note.time + track.window.good)
+        if let note = track.pending.first, track.window.isExpired(noteTime: note.time + lateAllowance, at: limit) {
+            best = .expireBeat(note, note.time + lateAllowance + track.window.good)
         }
         for (index, note) in obstacles.enumerated() {
             let start = note.time - Self.obstacleHalfWidth

@@ -1,0 +1,51 @@
+import Foundation
+
+struct GameSettings: Codable, Equatable, Sendable {
+    static let offsetRange = -200...200
+    static let offsetStep = 5
+
+    var playsMusic = true
+    var playsEffects = true
+    var usesHaptics = true
+    private(set) var inputOffsetMilliseconds = 0
+
+    var inputOffset: TimeInterval {
+        Double(inputOffsetMilliseconds) / 1000
+    }
+
+    mutating func setInputOffset(milliseconds: Int) {
+        let stepped = Int((Double(milliseconds) / Double(Self.offsetStep)).rounded()) * Self.offsetStep
+        inputOffsetMilliseconds = min(max(stepped, Self.offsetRange.lowerBound), Self.offsetRange.upperBound)
+    }
+
+    func suggestedOffset(for board: ScoreBoard) -> Int? {
+        guard board.hitCount >= 10, let average = board.averageOffset, abs(average) >= 0.015 else {
+            return nil
+        }
+        var adjusted = self
+        adjusted.setInputOffset(milliseconds: inputOffsetMilliseconds + Int((average * 1000).rounded()))
+        return adjusted == self ? nil : adjusted.inputOffsetMilliseconds
+    }
+}
+
+struct SettingsStore {
+    private static let key = "settings"
+
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    func load() -> GameSettings {
+        guard let data = defaults.data(forKey: Self.key),
+              let settings = try? JSONDecoder().decode(GameSettings.self, from: data) else {
+            return GameSettings()
+        }
+        return settings
+    }
+
+    func save(_ settings: GameSettings) {
+        defaults.set(try? JSONEncoder().encode(settings), forKey: Self.key)
+    }
+}

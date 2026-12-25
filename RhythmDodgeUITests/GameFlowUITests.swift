@@ -57,6 +57,27 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 10))
     }
 
+    func testSettingsAreKeptAfterRelaunch() {
+        let app = launch()
+        let settings = app.buttons["settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 20))
+        settings.tap()
+        let music = app.switches["music"]
+        XCTAssertTrue(music.waitForExistence(timeout: 10))
+        let before = music.value as? String
+        music.switches.firstMatch.tap()
+        let after = music.value as? String
+        XCTAssertNotEqual(before, after)
+        capture("5-settings", of: app)
+        app.buttons["settings-done"].tap()
+
+        app.launch()
+        XCTAssertTrue(settings.waitForExistence(timeout: 20))
+        settings.tap()
+        XCTAssertTrue(music.waitForExistence(timeout: 10))
+        XCTAssertEqual(music.value as? String, after)
+    }
+
     func testAutoPlayReachesAPerfectResult() {
         let app = launch(autoPlays: true)
         let score = app.staticTexts["score"]

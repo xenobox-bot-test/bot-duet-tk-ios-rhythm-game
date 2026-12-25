@@ -2,12 +2,27 @@ import SwiftUI
 
 struct SongSelectView: View {
     @Bindable var flow: AppFlow
+    @State private var showsSettings = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Rhythm Dodge")
-                    .font(.largeTitle.bold())
+                HStack {
+                    Text("Rhythm Dodge")
+                        .font(.largeTitle.bold())
+                    Spacer()
+                    Button {
+                        showsSettings = true
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.title2)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("설정")
+                    .accessibilityIdentifier("settings")
+                }
                 Text("박자에 맞춰 레인을 탭하고, 빨간 장애물은 피하세요")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -43,6 +58,9 @@ struct SongSelectView: View {
             .accessibilityIdentifier("start")
         }
         .padding(24)
+        .sheet(isPresented: $showsSettings) {
+            SettingsView(settings: $flow.settings)
+        }
     }
 }
 

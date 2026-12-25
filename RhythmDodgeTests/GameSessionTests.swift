@@ -72,7 +72,7 @@ final class GameSessionTests: XCTestCase {
 
     func testQuittingStopsTheMusic() {
         let spy = FeedbackSpy()
-        let flow = AppFlow(makeFeedback: { _ in spy })
+        let flow = AppFlow(makeFeedback: { _, _ in spy })
         flow.start()
         flow.showSelection()
         XCTAssertEqual(spy.calls, ["prepare", "stop"])
