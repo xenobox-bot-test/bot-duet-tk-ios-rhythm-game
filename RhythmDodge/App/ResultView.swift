@@ -25,10 +25,17 @@ struct ResultView: View {
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .accessibilityIdentifier("final-score")
-            Text(result.isNewRecord ? "신기록!" : "최고 점수 \(result.best.formatted())")
-                .font(.headline)
-                .foregroundStyle(result.isNewRecord ? Color.accentColor : .secondary)
-                .accessibilityIdentifier("best-score")
+            HStack(spacing: 10) {
+                Text(result.isNewRecord ? "신기록!" : "최고 점수 \(result.best.formatted())")
+                    .foregroundStyle(result.isNewRecord ? Color.accentColor : .secondary)
+                    .accessibilityIdentifier("best-score")
+                if result.isFullCombo {
+                    Text("풀콤보!")
+                        .foregroundStyle(.yellow)
+                        .accessibilityIdentifier("full-combo")
+                }
+            }
+            .font(.headline)
 
             if !result.unlockedSkins.isEmpty {
                 Label(
