@@ -115,6 +115,12 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(fast.isHittable)
         fast.tap()
         XCTAssertTrue(fast.isSelected)
+        let neverFails = app.switches["never-fails"]
+        let original = neverFails.value as? String
+        neverFails.switches.firstMatch.tap()
+        XCTAssertNotEqual(neverFails.value as? String, original)
+        neverFails.switches.firstMatch.tap()
+        XCTAssertEqual(neverFails.value as? String, original)
         capture("5-settings", of: app)
         app.buttons["settings-done"].tap()
 
@@ -147,7 +153,7 @@ final class GameFlowUITests: XCTestCase {
             [outcome, app.staticTexts["rank"], app.staticTexts["final-score"], app.staticTexts["best-score"],
              app.staticTexts["full-combo"],
              app.otherElements["timing-chart"], app.staticTexts["timing-summary"], app.buttons["share"],
-             app.buttons["retry"], app.buttons["select-song"]],
+             app.buttons["retry"], app.buttons["select-song"], app.buttons["next-song"]],
             in: app
         )
 

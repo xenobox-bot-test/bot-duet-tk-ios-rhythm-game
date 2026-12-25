@@ -98,6 +98,18 @@ final class AppFlow {
         }
     }
 
+    var nextSong: Song {
+        guard let current, let index = Song.library.firstIndex(of: current.song) else {
+            return song
+        }
+        return Song.library[(index + 1) % Song.library.count]
+    }
+
+    func startNextSong() {
+        song = nextSong
+        start()
+    }
+
     func startDemo(_ song: Song) {
         self.song = song
         start(autoPlays: true)

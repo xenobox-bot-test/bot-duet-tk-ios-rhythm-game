@@ -3,7 +3,9 @@ import SwiftUI
 struct ResultView: View {
     let result: GameResult
     @Binding var settings: GameSettings
+    let nextSong: Song
     let onRetry: () -> Void
+    let onNextSong: () -> Void
     let onSelectSong: () -> Void
     @State private var appliedOffset: Int?
 
@@ -87,11 +89,21 @@ struct ResultView: View {
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(.black)
                 .accessibilityIdentifier("retry")
-                Button(action: onSelectSong) {
-                    Text("곡 선택").frame(maxWidth: .infinity)
+                HStack(spacing: 12) {
+                    Button(action: onSelectSong) {
+                        Text("곡 선택").frame(maxWidth: .infinity)
+                    }
+                    .accessibilityIdentifier("select-song")
+                    Button(action: onNextSong) {
+                        Label(nextSong.title, systemImage: "forward.fill")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .accessibilityLabel("다음 곡, \(nextSong.title)")
+                    .accessibilityIdentifier("next-song")
                 }
                 .buttonStyle(.bordered)
-                .accessibilityIdentifier("select-song")
             }
             .controlSize(.large)
         }
