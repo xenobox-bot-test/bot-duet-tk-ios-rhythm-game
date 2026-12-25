@@ -13,7 +13,7 @@ struct RootView: View {
                 GameView(
                     session: session,
                     onFinish: { flow.finish(cleared: $0) },
-                    onRestart: { flow.start() },
+                    onRestart: { flow.restart() },
                     onQuit: { flow.showSelection() }
                 )
                     .id(ObjectIdentifier(session))
@@ -27,7 +27,7 @@ struct RootView: View {
                 ResultView(
                     result: result,
                     settings: $flow.settings,
-                    onRetry: { flow.start() },
+                    onRetry: { flow.restart() },
                     onSelectSong: { flow.showSelection() }
                 )
             }

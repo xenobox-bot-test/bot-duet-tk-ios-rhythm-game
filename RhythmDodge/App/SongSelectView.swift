@@ -5,6 +5,23 @@ struct SongSelectView: View {
     @State private var showsSettings = false
 
     var body: some View {
+        ScrollView {
+            content
+                .padding(24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            actions
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(.black)
+        }
+        .sheet(isPresented: $showsSettings) {
+            SettingsView(settings: $flow.settings)
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
@@ -28,6 +45,12 @@ struct SongSelectView: View {
                     .foregroundStyle(.secondary)
             }
 
+            TimelineView(.everyMinute) { context in
+                DailyCard(status: flow.dailyStatus(on: context.date), date: context.date) {
+                    flow.startDaily(on: context.date)
+                }
+            }
+
             VStack(spacing: 12) {
                 ForEach(Song.library) { song in
                     SongRow(song: song, best: flow.best(for: song), isSelected: song == flow.song) {
@@ -42,9 +65,11 @@ struct SongSelectView: View {
                 }
             }
             .pickerStyle(.segmented)
+        }
+    }
 
-            Spacer()
-
+    private var actions: some View {
+        VStack(spacing: 12) {
             Button {
                 flow.startPractice()
             } label: {
@@ -67,10 +92,6 @@ struct SongSelectView: View {
             .controlSize(.large)
             .foregroundStyle(.black)
             .accessibilityIdentifier("start")
-        }
-        .padding(24)
-        .sheet(isPresented: $showsSettings) {
-            SettingsView(settings: $flow.settings)
         }
     }
 }
