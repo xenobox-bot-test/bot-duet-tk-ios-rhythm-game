@@ -26,7 +26,7 @@ struct GameView: View {
         ZStack {
             SpriteView(scene: scene, preferredFramesPerSecond: 120)
                 .ignoresSafeArea()
-            HUDView(board: session.board, onPause: { session.pause() })
+            HUDView(board: session.board, progress: session.progress, onPause: { session.pause() })
             if session.state.phase == .paused {
                 PauseMenu(onResume: { session.resume() }, onRestart: onRestart, onQuit: onQuit)
             }

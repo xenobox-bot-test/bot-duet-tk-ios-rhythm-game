@@ -9,7 +9,9 @@ final class NoteTrackTests: XCTestCase {
     func testHitConsumesOnlyTheMatchingLane() {
         var track = NoteTrack(notes: [beat(0, .left, 1), beat(1, .right, 1)])
         let hit = track.hit(lane: .right, at: 1.02)
-        XCTAssertEqual(hit, NoteTrack.Hit(note: beat(1, .right, 1), judgement: .perfect))
+        XCTAssertEqual(hit?.note, beat(1, .right, 1))
+        XCTAssertEqual(hit?.judgement, .perfect)
+        XCTAssertEqual(hit?.offset ?? 0, 0.02, accuracy: 0.0001)
         XCTAssertEqual(track.pending.map(\.id), [0])
     }
 

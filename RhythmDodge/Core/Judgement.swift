@@ -6,6 +6,11 @@ enum Judgement: String, CaseIterable, Codable, Sendable {
     case miss
 }
 
+enum TimingSide: String, Sendable {
+    case early
+    case late
+}
+
 struct JudgementWindow: Equatable, Sendable {
     static let standard = JudgementWindow(perfect: 0.05, good: 0.12)
 

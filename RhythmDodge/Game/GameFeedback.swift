@@ -88,13 +88,13 @@ final class LiveFeedback: GameFeedback {
 
     func play(_ event: GameEvent) {
         switch event {
-        case .judged(_, .perfect):
+        case .judged(_, .perfect, _):
             play(.perfect)
             lightImpact.impactOccurred()
-        case .judged(_, .good):
+        case .judged(_, .good, _):
             play(.good)
             lightImpact.impactOccurred(intensity: 0.6)
-        case .judged(_, .miss):
+        case .judged(_, .miss, _):
             play(.miss)
         case .obstacleHit:
             play(.obstacle)

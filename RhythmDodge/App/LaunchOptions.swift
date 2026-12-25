@@ -1,7 +1,7 @@
 import Foundation
 
 enum LaunchOptions {
-    static let demoSong = Song(id: "demo", title: "데모", beatsPerMinute: 110, beatCount: 12, seed: 11)
+    static let demoSong = Song(id: "demo", title: "데모", beatsPerMinute: 110, beatCount: 20, seed: 11)
 
     static var autoPlays: Bool {
         #if DEBUG

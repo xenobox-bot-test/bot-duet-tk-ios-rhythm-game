@@ -84,6 +84,8 @@ private extension GameScene {
         static let beat = SKColor(red: 0.20, green: 0.90, blue: 0.95, alpha: 1)
         static let obstacle = SKColor(red: 1.00, green: 0.25, blue: 0.35, alpha: 1)
         static let good = SKColor(red: 1.00, green: 0.85, blue: 0.30, alpha: 1)
+        static let early = SKColor(red: 0.45, green: 0.75, blue: 1.00, alpha: 1)
+        static let late = SKColor(red: 1.00, green: 0.60, blue: 0.35, alpha: 1)
         static let line = SKColor(white: 1, alpha: 0.14)
     }
 
@@ -164,8 +166,8 @@ private extension GameScene {
         movePlayerIfNeeded()
         for event in events {
             switch event {
-            case .judged(let note, let judgement):
-                show(judgement, for: note)
+            case .judged(let note, let judgement, let side):
+                show(judgement, side: side, for: note)
             case .obstacleHit(let note):
                 removeNode(for: note)
                 showObstacleHit()
@@ -189,7 +191,7 @@ private extension GameScene {
         activeNotes.removeValue(forKey: note.id)?.node.removeFromParent()
     }
 
-    func show(_ judgement: Judgement, for note: Note) {
+    func show(_ judgement: Judgement, side: TimingSide?, for note: Note) {
         let style: (color: SKColor, text: String) = switch judgement {
         case .perfect: (Palette.beat, "PERFECT")
         case .good: (Palette.good, "GOOD")
@@ -206,6 +208,14 @@ private extension GameScene {
         label.fontColor = style.color
         label.position = CGPoint(x: position.x, y: position.y + 48)
         label.zPosition = 4
+        if let side {
+            let detail = SKLabelNode(text: side == .early ? "빠름" : "느림")
+            detail.fontName = "AppleSDGothicNeo-Bold"
+            detail.fontSize = 14
+            detail.fontColor = side == .early ? Palette.early : Palette.late
+            detail.position = CGPoint(x: 0, y: -18)
+            label.addChild(detail)
+        }
         field.addChild(label)
         label.run(.sequence([
             .group([.moveBy(x: 0, y: 30, duration: 0.4), .fadeOut(withDuration: 0.4)]),

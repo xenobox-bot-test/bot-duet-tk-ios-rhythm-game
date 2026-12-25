@@ -8,6 +8,7 @@ final class GameSession {
     private(set) var phase = GameEngine.Phase.playing
     private(set) var state = PlayState()
     private(set) var countdown: Int?
+    private(set) var progress = 0.0
 
     @ObservationIgnored let chart: Chart
     @ObservationIgnored private var engine: GameEngine
@@ -45,6 +46,7 @@ final class GameSession {
         }
         events += engine.advance(to: time)
         publish(events)
+        updateProgress()
         return events
     }
 
@@ -94,6 +96,14 @@ final class GameSession {
             }
         case .running, .paused, .finished:
             break
+        }
+    }
+
+    private func updateProgress() {
+        let steps = 200.0
+        let current = (min(engine.time / chart.duration, 1) * steps).rounded(.down) / steps
+        if current != progress {
+            progress = current
         }
     }
 

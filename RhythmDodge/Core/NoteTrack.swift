@@ -4,6 +4,14 @@ struct NoteTrack: Sendable {
     struct Hit: Equatable, Sendable {
         let note: Note
         let judgement: Judgement
+        var offset: TimeInterval = 0
+
+        var side: TimingSide? {
+            guard judgement == .good else {
+                return nil
+            }
+            return offset < 0 ? .early : .late
+        }
     }
 
     let window: JudgementWindow
@@ -24,7 +32,7 @@ struct NoteTrack: Sendable {
             }
             if judgement != .miss {
                 pending.remove(at: index)
-                return Hit(note: note, judgement: judgement)
+                return Hit(note: note, judgement: judgement, offset: time - note.time)
             }
         }
         return nil
