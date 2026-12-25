@@ -11,7 +11,7 @@ final class AppFlowTests: XCTestCase {
 
     func testStartUsesTheChosenSongAndDifficulty() {
         let flow = AppFlow()
-        flow.song = Song.library[2]
+        flow.select(Song.library[2])
         flow.difficulty = .hard
         flow.start()
         guard case .playing(let session) = flow.screen else {

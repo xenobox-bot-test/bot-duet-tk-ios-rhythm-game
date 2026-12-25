@@ -39,6 +39,7 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 20))
         app.buttons["song-midnight-drive"].tap()
         XCTAssertTrue(app.buttons["song-midnight-drive"].isSelected)
+        assertSeparate([app.buttons["song-midnight-drive"], app.buttons["song-red-wave"]], in: app)
         app.buttons["쉬움"].tap()
         capture("1-select", of: app)
         start.tap()

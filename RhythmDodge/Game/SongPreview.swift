@@ -1,0 +1,52 @@
+import AVFoundation
+
+@MainActor
+protocol SongPreview: AnyObject {
+    func play(_ song: Song)
+    func stop()
+}
+
+@MainActor
+final class LiveSongPreview: SongPreview {
+    private let player = AVAudioPlayerNode()
+    private let format = AVAudioFormat(standardFormatWithSampleRate: 22_050, channels: 1)
+    private var engine: AVAudioEngine?
+
+    func play(_ song: Song) {
+        if engine != nil {
+            player.stop()
+        }
+        let samples = SongSynthesizer(song: song, sampleRate: 22_050).loop()
+        guard let buffer = AVAudioPCMBuffer.mono(samples, format: format), startEngine() else {
+            return
+        }
+        player.scheduleBuffer(buffer, at: nil, options: .loops)
+        player.play()
+    }
+
+    func stop() {
+        guard let engine else {
+            return
+        }
+        player.stop()
+        engine.stop()
+    }
+
+    private func startEngine() -> Bool {
+        let engine = self.engine ?? makeEngine()
+        self.engine = engine
+        if !engine.isRunning {
+            try? AVAudioSession.sharedInstance().setCategory(.ambient)
+            try? engine.start()
+        }
+        return engine.isRunning
+    }
+
+    private func makeEngine() -> AVAudioEngine {
+        let engine = AVAudioEngine()
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        player.volume = 0.7
+        return engine
+    }
+}

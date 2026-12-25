@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var flow = AppFlow(makeFeedback: { LiveFeedback(song: $0, settings: $1) })
+    @State private var flow = AppFlow(preview: LiveSongPreview(), makeFeedback: { LiveFeedback(song: $0, settings: $1) })
 
     var body: some View {
         ZStack {
@@ -38,8 +38,7 @@ struct RootView: View {
             if LaunchOptions.showsPractice {
                 flow.startPractice(autoPlays: true)
             } else if LaunchOptions.autoPlays {
-                flow.song = LaunchOptions.demoSong
-                flow.start(autoPlays: true)
+                flow.startDemo(LaunchOptions.demoSong)
             }
         }
     }
