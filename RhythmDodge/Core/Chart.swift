@@ -7,11 +7,13 @@ struct Chart: Equatable, Sendable {
     let notes: [Note]
     let approachTime: TimeInterval
     let duration: TimeInterval
+    let beatDuration: TimeInterval
 
-    init(notes: [Note], approachTime: TimeInterval, duration: TimeInterval) {
+    init(notes: [Note], approachTime: TimeInterval, duration: TimeInterval, beatDuration: TimeInterval = 0.5) {
         self.notes = notes.sorted { ($0.time, $0.id) < ($1.time, $1.id) }
         self.approachTime = approachTime
         self.duration = duration
+        self.beatDuration = beatDuration
     }
 
     init(song: Song, difficulty: Difficulty) {
@@ -38,7 +40,8 @@ struct Chart: Equatable, Sendable {
         self.init(
             notes: notes,
             approachTime: difficulty.approachTime,
-            duration: lastTime + 2 * song.beatDuration
+            duration: lastTime + 2 * song.beatDuration,
+            beatDuration: song.beatDuration
         )
     }
 
