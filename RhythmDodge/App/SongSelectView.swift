@@ -4,6 +4,7 @@ struct SongSelectView: View {
     @Bindable var flow: AppFlow
     @State private var showsSettings = false
     @State private var showsSkins = false
+    @State private var showsStats = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -25,6 +26,9 @@ struct SongSelectView: View {
         }
         .sheet(isPresented: $showsSkins) {
             SkinPickerView(flow: flow)
+        }
+        .sheet(isPresented: $showsStats) {
+            StatsView(stats: flow.stats)
         }
         .sheet(isPresented: $showsSettings) {
             SettingsView(settings: $flow.settings)
@@ -87,6 +91,17 @@ struct SongSelectView: View {
                     }
                 }
             }
+
+            Button {
+                showsStats = true
+            } label: {
+                Label("내 기록", systemImage: "chart.bar.fill")
+                    .font(.subheadline.bold())
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .accessibilityIdentifier("stats")
         }
     }
 

@@ -22,6 +22,7 @@ final class AppFlow {
     private(set) var previewedSong: Song?
     private(set) var progress: PlayerProgress
     private(set) var skin: PlayerSkin
+    private(set) var stats: PlayerStats
     var difficulty = Difficulty.normal
 
     var settings: GameSettings {
@@ -38,6 +39,7 @@ final class AppFlow {
     @ObservationIgnored private let streaks: DailyStreakStore
     @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private let progressStore: PlayerProgressStore
+    @ObservationIgnored private let statsStore: PlayerStatsStore
     @ObservationIgnored private let preview: SongPreview?
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
 
@@ -46,6 +48,7 @@ final class AppFlow {
         streaks: DailyStreakStore = DailyStreakStore(),
         settingsStore: SettingsStore = SettingsStore(),
         progressStore: PlayerProgressStore = PlayerProgressStore(),
+        statsStore: PlayerStatsStore = PlayerStatsStore(),
         preview: SongPreview? = nil,
         makeFeedback: @escaping @MainActor (Song, GameSettings) -> GameFeedback? = { _, _ in nil }
     ) {
@@ -53,9 +56,11 @@ final class AppFlow {
         self.streaks = streaks
         self.settingsStore = settingsStore
         self.progressStore = progressStore
+        self.statsStore = statsStore
         self.preview = preview
         progress = progressStore.load()
         skin = progressStore.loadSkin()
+        stats = statsStore.load()
         settings = settingsStore.load()
         self.makeFeedback = makeFeedback
         preview?.onInterruption = { [weak self] in
@@ -165,6 +170,7 @@ final class AppFlow {
         )
         guard !session.neverFails else {
             result.isUnranked = true
+            recordStats(result, seconds: session.time)
             screen = .result(result)
             return
         }
@@ -175,6 +181,7 @@ final class AppFlow {
         if cleared, let date = current.dailyDate {
             streaks.recordClear(on: date)
         }
+        recordStats(result, seconds: session.time)
         result.unlockedSkins = recordProgress(result, dailyDate: current.dailyDate)
         screen = .result(result)
     }
@@ -209,6 +216,11 @@ final class AppFlow {
             streak: streaks.streak(on: date),
             week: streaks.recentDays(endingOn: date).map(\.isCleared)
         )
+    }
+
+    private func recordStats(_ result: GameResult, seconds: TimeInterval) {
+        stats.add(result, seconds: seconds)
+        statsStore.save(stats)
     }
 
     private func recordProgress(_ result: GameResult, dailyDate: Date?) -> [PlayerSkin] {
