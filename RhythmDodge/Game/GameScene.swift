@@ -18,6 +18,7 @@ final class GameScene: SKScene {
     private let glow = SKSpriteNode(texture: GameScene.glowTexture)
     private let hitLine = SKShapeNode()
     private let laneLights = Lane.allCases.map { _ in SKSpriteNode(texture: GameScene.glowTexture) }
+    private let warning = SKSpriteNode(texture: GameScene.glowTexture)
     private let noteLayer = SKNode()
     private let player: SKShapeNode
     private let shield = SKShapeNode(circleOfRadius: 32)
@@ -64,6 +65,12 @@ final class GameScene: SKScene {
             light.alpha = 0
             field.addChild(light)
         }
+        warning.anchorPoint = .zero
+        warning.blendMode = .add
+        warning.color = Palette.obstacle
+        warning.colorBlendFactor = 1
+        warning.alpha = 0
+        field.addChild(warning)
         field.addChild(laneLayer)
         field.addChild(hitLine)
         field.addChild(noteLayer)
@@ -105,6 +112,10 @@ final class GameScene: SKScene {
         laneLights[lane.rawValue].alpha
     }
 
+    var warningStrength: CGFloat {
+        warning.alpha
+    }
+
     var heldTailLength: CGFloat? {
         heldNoteID
             .flatMap { activeNotes[$0]?.node.childNode(withName: "tail") }
@@ -135,6 +146,7 @@ final class GameScene: SKScene {
         render(events)
         placeNotes()
         updateBackground()
+        updateWarning()
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -212,10 +224,36 @@ private extension GameScene {
             light.size = CGSize(width: layout.laneWidth, height: size.height * 0.6)
             light.position = CGPoint(x: layout.laneWidth * CGFloat(lane.rawValue), y: 0)
         }
+        warning.size = CGSize(width: layout.laneWidth, height: size.height * 0.6)
         updateBackground()
+        updateWarning()
         player.removeAllActions()
         player.position = CGPoint(x: layout.x(of: shownLane), y: layout.hitLineY)
         placeNotes()
+    }
+
+    func updateWarning() {
+        let level = Threat.level(of: activeNotes.values.map { $0.note }, in: session.lane, at: session.time)
+        warning.position = CGPoint(x: layout.laneWidth * CGFloat(session.lane.rawValue), y: 0)
+        warning.alpha = 0.55 * CGFloat(level)
+    }
+
+    func addTrail(from start: CGPoint) {
+        guard !reducesMotion, let path = player.path else {
+            return
+        }
+        for index in 0..<3 {
+            let ghost = SKShapeNode(path: path)
+            let part = CGFloat(index) / 3
+            ghost.name = "trail"
+            ghost.position = CGPoint(x: start.x + (layout.x(of: shownLane) - start.x) * part, y: start.y)
+            ghost.fillColor = baseColor
+            ghost.strokeColor = .clear
+            ghost.alpha = 0.25 + 0.15 * part
+            ghost.zPosition = 1
+            field.addChild(ghost)
+            ghost.run(.sequence([.fadeOut(withDuration: 0.22), .removeFromParent()]))
+        }
     }
 
     func lightUp(_ lane: Lane) {
@@ -417,6 +455,7 @@ private extension GameScene {
             return
         }
         shownLane = session.lane
+        addTrail(from: player.position)
         player.run(.moveTo(x: layout.x(of: shownLane), duration: 0.06), withKey: "move")
     }
 
