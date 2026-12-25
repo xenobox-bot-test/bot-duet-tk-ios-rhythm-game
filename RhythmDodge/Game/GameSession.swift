@@ -22,6 +22,8 @@ final class GameSession {
     @ObservationIgnored let chart: Chart
     @ObservationIgnored let hue: Double
     @ObservationIgnored let best: Int
+    @ObservationIgnored private(set) var pace = ScorePace()
+    @ObservationIgnored private let rival: ScorePace?
     @ObservationIgnored private var engine: GameEngine
     @ObservationIgnored private var clock = GameClock()
     @ObservationIgnored private var autoPlayer: AutoPlayer?
@@ -36,11 +38,13 @@ final class GameSession {
         neverFails: Bool = false,
         hue: Double = 0.51,
         best: Int = 0,
+        rival: ScorePace? = nil,
         intro: Intro? = nil
     ) {
         self.intro = intro
         self.chart = chart
         self.best = best
+        self.rival = rival
         self.hue = hue
         self.feedback = feedback
         engine = GameEngine(chart: chart, inputOffset: autoPlays ? 0 : inputOffset, neverFails: neverFails)
@@ -57,6 +61,10 @@ final class GameSession {
 
     var reachedProgress: Double {
         chart.duration > 0 ? min(engine.time / chart.duration, 1) : 0
+    }
+
+    var lead: Int? {
+        rival?.score(at: progress).map { board.score - $0 }
     }
 
     var neverFails: Bool {
@@ -85,6 +93,7 @@ final class GameSession {
         events += engine.advance(to: time)
         publish(events)
         updateProgress()
+        pace.record(score: engine.board.score, progress: reachedProgress)
         if intro != nil, engine.time >= Intro.duration {
             intro = nil
         }

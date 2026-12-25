@@ -31,7 +31,13 @@ struct GameView: View {
             SpriteView(scene: scene, preferredFramesPerSecond: 120)
                 .ignoresSafeArea()
             DangerOverlay(isVisible: session.board.isInDanger)
-            HUDView(board: session.board, best: session.best, progress: session.progress, onPause: { session.pause() })
+            HUDView(
+                board: session.board,
+                best: session.best,
+                lead: session.lead,
+                progress: session.progress,
+                onPause: { session.pause() }
+            )
             if let intro = session.intro, session.state.phase == .running {
                 IntroBanner(intro: intro)
                     .transition(.opacity)

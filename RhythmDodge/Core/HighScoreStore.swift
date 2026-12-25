@@ -26,6 +26,13 @@ struct HighScoreStore {
         return hasFullCombo(for: song, difficulty: difficulty) ? .fullCombo : nil
     }
 
+    func pace(for song: Song, difficulty: Difficulty) -> ScorePace? {
+        guard let scores = defaults.array(forKey: paceKey(song, difficulty)) as? [Int], !scores.isEmpty else {
+            return nil
+        }
+        return ScorePace(scores: scores)
+    }
+
     func farthestPercent(for song: Song, difficulty: Difficulty) -> Int? {
         let percent = defaults.integer(forKey: farthestKey(song, difficulty))
         return percent > 0 ? min(percent, 99) : nil
@@ -44,6 +51,7 @@ struct HighScoreStore {
             return false
         }
         defaults.set(result.board.score, forKey: key(result.song, result.difficulty))
+        defaults.set(result.pace.scores, forKey: paceKey(result.song, result.difficulty))
         return true
     }
 
@@ -67,6 +75,10 @@ struct HighScoreStore {
 
     private func farthestKey(_ song: Song, _ difficulty: Difficulty) -> String {
         "farthest-percent.\(song.id).\(difficulty.rawValue)"
+    }
+
+    private func paceKey(_ song: Song, _ difficulty: Difficulty) -> String {
+        "best-pace.\(song.id).\(difficulty.rawValue)"
     }
 
     private func allPerfectKey(_ song: Song, _ difficulty: Difficulty) -> String {

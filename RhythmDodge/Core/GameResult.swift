@@ -33,6 +33,7 @@ struct GameResult: Equatable, Sendable {
     let cleared: Bool
     let board: ScoreBoard
     var progress = 1.0
+    var pace = ScorePace()
     var previousPercent: Int?
     var previousBest = 0
     var best = 0

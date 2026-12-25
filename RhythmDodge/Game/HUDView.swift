@@ -3,6 +3,7 @@ import SwiftUI
 struct HUDView: View {
     let board: ScoreBoard
     let best: Int
+    let lead: Int?
     let progress: Double
     let onPause: () -> Void
     @State private var pops = false
@@ -25,11 +26,11 @@ struct HUDView: View {
             Group {
                 SongProgressBar(progress: progress)
                 scoreRow
-                if let chase = board.chaseText(best: best) {
+                if let chase = board.chaseText(best: best, lead: lead) {
                     Text(chase)
                         .font(.caption.bold())
                         .monospacedDigit()
-                        .foregroundStyle(board.score > best ? Color.yellow : Color.white.opacity(0.6))
+                        .foregroundStyle(chaseColor)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("chase")
                 }
@@ -42,6 +43,13 @@ struct HUDView: View {
         }
         .padding(.horizontal, 20)
         .foregroundStyle(.white)
+    }
+
+    private var chaseColor: Color {
+        if board.score > best {
+            return .yellow
+        }
+        return (lead ?? -1) >= 0 ? .accentColor : .white.opacity(0.6)
     }
 
     private var scoreRow: some View {

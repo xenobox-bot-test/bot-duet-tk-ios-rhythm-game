@@ -30,9 +30,12 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var hitCount = 0
     private(set) var timeline: [TimingPoint] = []
 
-    func chaseText(best: Int) -> String? {
+    func chaseText(best: Int, lead: Int? = nil) -> String? {
         guard best > 0 else {
             return nil
+        }
+        if score <= best, let lead {
+            return "최고 기록보다 \(lead < 0 ? "-" : "+")\(abs(lead).formatted())"
         }
         return score > best ? "신기록 달성 중!" : "최고까지 \((best - score).formatted())"
     }

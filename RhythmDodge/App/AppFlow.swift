@@ -182,7 +182,8 @@ final class AppFlow {
             difficulty: current.difficulty,
             cleared: cleared,
             board: session.board,
-            progress: session.reachedProgress
+            progress: session.reachedProgress,
+            pace: session.pace
         )
         guard !session.neverFails else {
             result.isUnranked = true
@@ -264,6 +265,7 @@ final class AppFlow {
                 song: selection.song,
                 autoPlays: autoPlays,
                 best: best,
+                rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
                 intro: GameSession.Intro(
                     title: selection.song.title,
                     detail: "\(selection.difficulty.title) · \(Int(selection.song.beatsPerMinute)) BPM"
@@ -277,6 +279,7 @@ final class AppFlow {
         song: Song,
         autoPlays: Bool,
         best: Int = 0,
+        rival: ScorePace? = nil,
         intro: GameSession.Intro? = nil
     ) -> GameSession {
         GameSession(
@@ -287,6 +290,7 @@ final class AppFlow {
             neverFails: settings.neverFails,
             hue: song.hue,
             best: best,
+            rival: rival,
             intro: intro
         )
     }
