@@ -1,0 +1,59 @@
+import XCTest
+@testable import RhythmDodge
+
+final class ChartTests: XCTestCase {
+    private var allCharts: [(name: String, chart: Chart)] {
+        Song.library.flatMap { song in
+            Difficulty.allCases.map { (name: "\(song.id)-\($0.rawValue)", chart: Chart(song: song, difficulty: $0)) }
+        }
+    }
+
+    func testSameSongProducesTheSameChart() {
+        let song = Song.library[0]
+        XCTAssertEqual(Chart(song: song, difficulty: .hard), Chart(song: song, difficulty: .hard))
+        XCTAssertNotEqual(Chart(song: song, difficulty: .hard), Chart(song: song, difficulty: .easy))
+    }
+
+    func testNotesAreSortedWithUniqueIdentifiers() {
+        for (name, chart) in allCharts {
+            XCTAssertEqual(Set(chart.notes.map(\.id)).count, chart.notes.count, name)
+            XCTAssertEqual(chart.notes.map(\.time), chart.notes.map(\.time).sorted(), name)
+        }
+    }
+
+    func testFirstNoteLeavesTimeToAppear() {
+        for (name, chart) in allCharts {
+            XCTAssertGreaterThanOrEqual(chart.notes.first?.time ?? 0, chart.approachTime, name)
+        }
+    }
+
+    func testEveryChartHasBeatsAndObstacles() {
+        for (name, chart) in allCharts {
+            XCTAssertTrue(chart.notes.contains { $0.kind == .beat }, name)
+            XCTAssertTrue(chart.notes.contains { $0.kind == .obstacle }, name)
+        }
+    }
+
+    func testHarderDifficultyHasMoreNotes() {
+        for song in Song.library {
+            let counts = Difficulty.allCases.map { Chart(song: song, difficulty: $0).notes.count }
+            XCTAssertEqual(counts, counts.sorted(), song.id)
+            XCTAssertLessThan(counts[0], counts[2], song.id)
+        }
+    }
+
+    func testAutoPlayerClearsEveryChartPerfectly() {
+        for (name, chart) in allCharts {
+            var engine = GameEngine(chart: chart)
+            for move in AutoPlayer(chart: chart).moves {
+                _ = engine.tap(move.lane, at: move.time)
+            }
+            _ = engine.advance(to: chart.duration)
+            let beats = chart.notes.filter { $0.kind == .beat }.count
+            XCTAssertEqual(engine.phase, .cleared, name)
+            XCTAssertEqual(engine.board.count(of: .perfect), beats, name)
+            XCTAssertEqual(engine.board.obstacleHits, 0, name)
+            XCTAssertEqual(engine.board.health, ScoreBoard.maximumHealth, name)
+        }
+    }
+}

@@ -1,0 +1,54 @@
+import XCTest
+@testable import RhythmDodge
+
+final class ScoreBoardTests: XCTestCase {
+    func testMultiplierGrowsWithCombo() {
+        var board = ScoreBoard()
+        for _ in 0..<10 {
+            board.record(.perfect)
+        }
+        XCTAssertEqual(board.score, 10_000)
+        XCTAssertEqual(board.multiplier, 2)
+        board.record(.good)
+        XCTAssertEqual(board.score, 11_200)
+    }
+
+    func testMultiplierIsCapped() {
+        var board = ScoreBoard()
+        for _ in 0..<80 {
+            board.record(.perfect)
+        }
+        XCTAssertEqual(board.multiplier, 4)
+    }
+
+    func testMissBreaksComboButKeepsBest() {
+        var board = ScoreBoard()
+        board.record(.perfect)
+        board.record(.good)
+        board.record(.miss)
+        XCTAssertEqual(board.combo, 0)
+        XCTAssertEqual(board.maxCombo, 2)
+        XCTAssertEqual(board.health, 92)
+    }
+
+    func testHealthStaysInRange() {
+        var board = ScoreBoard()
+        board.record(.perfect)
+        XCTAssertEqual(board.health, 100)
+        for _ in 0..<9 {
+            board.recordObstacleHit()
+        }
+        XCTAssertEqual(board.health, 0)
+        XCTAssertEqual(board.obstacleHits, 9)
+    }
+
+    func testAccuracy() {
+        var board = ScoreBoard()
+        XCTAssertEqual(board.accuracy, 0)
+        board.record(.perfect)
+        board.record(.good)
+        board.record(.miss)
+        board.record(.miss)
+        XCTAssertEqual(board.accuracy, 0.4, accuracy: 0.0001)
+    }
+}

@@ -30,9 +30,10 @@ struct NoteTrack: Sendable {
         return nil
     }
 
-    mutating func removeExpired(at time: TimeInterval) -> [Note] {
-        let expired = pending.prefix { window.isExpired(noteTime: $0.time, at: time) }
-        pending.removeFirst(expired.count)
-        return Array(expired)
+    mutating func removeFirst() {
+        guard !pending.isEmpty else {
+            return
+        }
+        pending.removeFirst()
     }
 }

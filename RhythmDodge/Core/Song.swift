@@ -1,0 +1,43 @@
+import Foundation
+
+struct Song: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let beatsPerMinute: Double
+    let beatCount: Int
+    let seed: UInt64
+
+    var beatDuration: TimeInterval {
+        60 / beatsPerMinute
+    }
+
+    static let library: [Song] = [
+        Song(id: "neon-run", title: "네온 런", beatsPerMinute: 110, beatCount: 72, seed: 11),
+        Song(id: "midnight-drive", title: "심야 질주", beatsPerMinute: 126, beatCount: 96, seed: 23),
+        Song(id: "red-wave", title: "붉은 파도", beatsPerMinute: 142, beatCount: 112, seed: 47)
+    ]
+}
+
+enum Difficulty: String, CaseIterable, Identifiable, Codable, Sendable {
+    case easy
+    case normal
+    case hard
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .easy: "쉬움"
+        case .normal: "보통"
+        case .hard: "어려움"
+        }
+    }
+
+    var approachTime: TimeInterval {
+        switch self {
+        case .easy: 2.0
+        case .normal: 1.6
+        case .hard: 1.2
+        }
+    }
+}
