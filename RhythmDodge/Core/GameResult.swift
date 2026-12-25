@@ -25,6 +25,8 @@ struct GameResult: Equatable, Sendable {
     let difficulty: Difficulty
     let cleared: Bool
     let board: ScoreBoard
+    var progress = 1.0
+    var previousPercent: Int?
     var best = 0
     var isNewRecord = false
     var isUnranked = false
@@ -36,6 +38,17 @@ struct GameResult: Equatable, Sendable {
             && board.count(of: .miss) == 0
             && board.obstacleHits == 0
             && board.brokenHolds == 0
+    }
+
+    var reachedPercent: Int? {
+        cleared ? nil : min(max(Int(progress * 100), 0), 99)
+    }
+
+    var isFarthest: Bool {
+        guard !isUnranked, best == 0, let reachedPercent else {
+            return false
+        }
+        return reachedPercent > (previousPercent ?? 0)
     }
 
     var timingSummary: String? {
@@ -55,6 +68,9 @@ struct GameResult: Equatable, Sendable {
         let text = "Rhythm Dodge \(song.title)(\(difficulty.title)) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
         if isUnranked {
             return "\(text) · 실패 없이 하기"
+        }
+        if let reachedPercent {
+            return "\(text) · 곡의 \(reachedPercent)%까지"
         }
         return isFullCombo ? "\(text) · 풀콤보" : text
     }

@@ -41,6 +41,10 @@ final class GameSession {
         engine.time
     }
 
+    var reachedProgress: Double {
+        chart.duration > 0 ? min(engine.time / chart.duration, 1) : 0
+    }
+
     var neverFails: Bool {
         engine.neverFails
     }
@@ -130,7 +134,7 @@ final class GameSession {
 
     private func updateProgress() {
         let steps = 200.0
-        let current = (min(engine.time / chart.duration, 1) * steps).rounded(.down) / steps
+        let current = (reachedProgress * steps).rounded(.down) / steps
         if current != progress {
             progress = current
         }
