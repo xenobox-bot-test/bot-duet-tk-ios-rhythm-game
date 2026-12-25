@@ -13,7 +13,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var earlyCount = 0
     private(set) var lateCount = 0
     private var offsetTotal: TimeInterval = 0
-    private var offsetCount = 0
+    private(set) var hitCount = 0
 
     var multiplier: Int {
         min(1 + combo / 10, 4)
@@ -29,7 +29,7 @@ struct ScoreBoard: Equatable, Sendable {
     }
 
     var averageOffset: TimeInterval? {
-        offsetCount > 0 ? offsetTotal / Double(offsetCount) : nil
+        hitCount > 0 ? offsetTotal / Double(hitCount) : nil
     }
 
     func count(of judgement: Judgement) -> Int {
@@ -40,7 +40,7 @@ struct ScoreBoard: Equatable, Sendable {
         counts[judgement, default: 0] += 1
         if let offset {
             offsetTotal += offset
-            offsetCount += 1
+            hitCount += 1
             if judgement == .good {
                 earlyCount += offset < 0 ? 1 : 0
                 lateCount += offset < 0 ? 0 : 1

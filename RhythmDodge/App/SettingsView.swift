@@ -1,0 +1,60 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @Binding var settings: GameSettings
+    @Environment(\.dismiss) private var dismiss
+
+    private var offset: Binding<Double> {
+        Binding(
+            get: { Double(settings.inputOffsetMilliseconds) },
+            set: { settings.setInputOffset(milliseconds: Int($0)) }
+        )
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("소리와 진동") {
+                    Toggle("음악", isOn: $settings.playsMusic)
+                        .accessibilityIdentifier("music")
+                    Toggle("효과음", isOn: $settings.playsEffects)
+                        .accessibilityIdentifier("effects")
+                    Toggle("진동", isOn: $settings.usesHaptics)
+                        .accessibilityIdentifier("haptics")
+                }
+                Section {
+                    LabeledContent("보정") {
+                        Text("\(settings.inputOffsetMilliseconds)ms")
+                            .monospacedDigit()
+                            .accessibilityIdentifier("offset-value")
+                    }
+                    Slider(
+                        value: offset,
+                        in: Double(GameSettings.offsetRange.lowerBound)...Double(GameSettings.offsetRange.upperBound),
+                        step: Double(GameSettings.offsetStep)
+                    )
+                    .accessibilityLabel("타이밍 보정")
+                    .accessibilityIdentifier("offset")
+                    Button("0으로 되돌리기") {
+                        settings.setInputOffset(milliseconds: 0)
+                    }
+                    .disabled(settings.inputOffsetMilliseconds == 0)
+                } header: {
+                    Text("타이밍 보정")
+                } footer: {
+                    Text("느림이 자주 나오면 값을 올리고, 빠름이 자주 나오면 내리세요. 블루투스 이어폰을 쓰면 느림이 늘 수 있어요.")
+                }
+            }
+            .navigationTitle("설정")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("완료") {
+                        dismiss()
+                    }
+                    .accessibilityIdentifier("settings-done")
+                }
+            }
+        }
+    }
+}

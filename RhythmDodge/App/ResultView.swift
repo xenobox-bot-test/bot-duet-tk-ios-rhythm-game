@@ -2,8 +2,10 @@ import SwiftUI
 
 struct ResultView: View {
     let result: GameResult
+    @Binding var settings: GameSettings
     let onRetry: () -> Void
     let onSelectSong: () -> Void
+    @State private var appliedOffset: Int?
 
     var body: some View {
         VStack(spacing: 24) {
@@ -40,6 +42,7 @@ struct ResultView: View {
                     row("평균 타이밍", text)
                 }
             }
+            offsetSuggestion
             Spacer()
             VStack(spacing: 12) {
                 Button(action: onRetry) {
@@ -57,6 +60,22 @@ struct ResultView: View {
             .controlSize(.large)
         }
         .padding(24)
+    }
+
+    @ViewBuilder
+    private var offsetSuggestion: some View {
+        if let appliedOffset {
+            Label("타이밍 보정 \(appliedOffset)ms 적용됨", systemImage: "checkmark")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        } else if let suggestion = settings.suggestedOffset(for: result.board) {
+            Button("타이밍 보정 \(suggestion)ms로 맞추기") {
+                settings.setInputOffset(milliseconds: suggestion)
+                appliedOffset = suggestion
+            }
+            .font(.subheadline.bold())
+            .accessibilityIdentifier("apply-offset")
+        }
     }
 
     private func row(_ title: String, _ value: String) -> some View {

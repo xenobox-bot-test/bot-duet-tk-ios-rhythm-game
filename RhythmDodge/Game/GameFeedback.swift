@@ -20,6 +20,7 @@ final class LiveFeedback: GameFeedback {
         case obstacle
     }
 
+    private let settings: GameSettings
     private let engine = AVAudioEngine()
     private let music = AVAudioPlayerNode()
     private let effects = AVAudioPlayerNode()
@@ -28,7 +29,8 @@ final class LiveFeedback: GameFeedback {
     private let lightImpact = UIImpactFeedbackGenerator(style: .light)
     private let heavyImpact = UIImpactFeedbackGenerator(style: .heavy)
 
-    init(song: Song) {
+    init(song: Song, settings: GameSettings) {
+        self.settings = settings
         let synthesizer = SongSynthesizer(song: song, sampleRate: 22_050)
         let format = AVAudioFormat(standardFormatWithSampleRate: synthesizer.sampleRate, channels: 1)
         loop = Self.buffer(synthesizer.loop(), format: format)
@@ -53,7 +55,7 @@ final class LiveFeedback: GameFeedback {
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
         lightImpact.prepare()
         heavyImpact.prepare()
-        guard startEngine(), let loop else {
+        guard startEngine(), let loop, settings.playsMusic else {
             return
         }
         music.scheduleBuffer(loop, at: nil, options: .loops)
@@ -90,22 +92,28 @@ final class LiveFeedback: GameFeedback {
         switch event {
         case .judged(_, .perfect, _):
             play(.perfect)
-            lightImpact.impactOccurred()
+            vibrate(lightImpact)
         case .judged(_, .good, _):
             play(.good)
-            lightImpact.impactOccurred(intensity: 0.6)
+            vibrate(lightImpact, intensity: 0.6)
         case .judged(_, .miss, _):
             play(.miss)
         case .obstacleHit:
             play(.obstacle)
-            heavyImpact.impactOccurred()
+            vibrate(heavyImpact)
         case .obstacleDodged, .finished:
             break
         }
     }
 
+    private func vibrate(_ generator: UIImpactFeedbackGenerator, intensity: CGFloat = 1) {
+        if settings.usesHaptics {
+            generator.impactOccurred(intensity: intensity)
+        }
+    }
+
     private func play(_ effect: Effect) {
-        guard engine.isRunning, let buffer = effectBuffers[effect] else {
+        guard settings.playsEffects, engine.isRunning, let buffer = effectBuffers[effect] else {
             return
         }
         effects.scheduleBuffer(buffer, at: nil, options: .interrupts)

@@ -13,21 +13,38 @@ final class AppFlow {
     var song = Song.library[0]
     var difficulty = Difficulty.normal
 
+    var settings: GameSettings {
+        didSet {
+            settingsStore.save(settings)
+        }
+    }
+
     @ObservationIgnored private let store: HighScoreStore
-    @ObservationIgnored private let makeFeedback: @MainActor (Song) -> GameFeedback?
+    @ObservationIgnored private let settingsStore: SettingsStore
+    @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
 
     init(
         store: HighScoreStore = HighScoreStore(),
-        makeFeedback: @escaping @MainActor (Song) -> GameFeedback? = { _ in nil }
+        settingsStore: SettingsStore = SettingsStore(),
+        makeFeedback: @escaping @MainActor (Song, GameSettings) -> GameFeedback? = { _, _ in nil }
     ) {
         self.store = store
+        self.settingsStore = settingsStore
+        settings = settingsStore.load()
         self.makeFeedback = makeFeedback
     }
 
     func start(autoPlays: Bool = false) {
         stopCurrentGame()
         let chart = Chart(song: song, difficulty: difficulty)
-        screen = .playing(GameSession(chart: chart, feedback: makeFeedback(song), autoPlays: autoPlays))
+        screen = .playing(
+            GameSession(
+                chart: chart,
+                feedback: makeFeedback(song, settings),
+                inputOffset: settings.inputOffset,
+                autoPlays: autoPlays
+            )
+        )
     }
 
     func finish(cleared: Bool) {
