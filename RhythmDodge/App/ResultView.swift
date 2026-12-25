@@ -10,8 +10,21 @@ struct ResultView: View {
     @State private var appliedOffset: Int?
 
     var body: some View {
+        ScrollView {
+            summary
+                .padding(24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            actions
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(.black)
+        }
+    }
+
+    private var summary: some View {
         VStack(spacing: 14) {
-            Spacer(minLength: 0)
             VStack(spacing: 6) {
                 Text(result.cleared ? "클리어" : "실패")
                     .font(.title2.bold())
@@ -69,45 +82,47 @@ struct ResultView: View {
                 )
             }
             .font(.subheadline)
-            if let summary = result.timingSummary {
-                Text("평균 타이밍 \(summary)")
+            if let timing = result.timingSummary {
+                Text("평균 타이밍 \(timing)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("timing-summary")
             }
             offsetSuggestion
-            Spacer()
-            VStack(spacing: 12) {
-                ShareLink(item: result.shareText) {
-                    Label("결과 공유", systemImage: "square.and.arrow.up")
-                        .font(.subheadline.bold())
-                }
-                .accessibilityIdentifier("share")
-                Button(action: onRetry) {
-                    Text("다시 하기").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(.black)
-                .accessibilityIdentifier("retry")
-                HStack(spacing: 12) {
-                    Button(action: onSelectSong) {
-                        Text("곡 선택").frame(maxWidth: .infinity)
-                    }
-                    .accessibilityIdentifier("select-song")
-                    Button(action: onNextSong) {
-                        Label(nextSong.title, systemImage: "forward.fill")
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .accessibilityLabel("다음 곡, \(nextSong.title)")
-                    .accessibilityIdentifier("next-song")
-                }
-                .buttonStyle(.bordered)
-            }
-            .controlSize(.large)
         }
-        .padding(24)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var actions: some View {
+        VStack(spacing: 12) {
+            ShareLink(item: result.shareText) {
+                Label("결과 공유", systemImage: "square.and.arrow.up")
+                    .font(.subheadline.bold())
+            }
+            .accessibilityIdentifier("share")
+            Button(action: onRetry) {
+                Text("다시 하기").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .foregroundStyle(.black)
+            .accessibilityIdentifier("retry")
+            HStack(spacing: 12) {
+                Button(action: onSelectSong) {
+                    Text("곡 선택").frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier("select-song")
+                Button(action: onNextSong) {
+                    Label(nextSong.title, systemImage: "forward.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                }
+                .accessibilityLabel("다음 곡, \(nextSong.title)")
+                .accessibilityIdentifier("next-song")
+            }
+            .buttonStyle(.bordered)
+        }
+        .controlSize(.large)
     }
 
     private var recordText: String {
