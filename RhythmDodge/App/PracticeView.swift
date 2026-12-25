@@ -1,0 +1,77 @@
+import SwiftUI
+
+struct PracticeView: View {
+    let practice: Practice
+    let onStart: () -> Void
+    let onQuit: () -> Void
+
+    var body: some View {
+        ZStack {
+            if practice.status == .completed {
+                completed
+            } else {
+                GameView(
+                    session: practice.session,
+                    onFinish: { _ in practice.finishStage() },
+                    onRestart: { practice.restartStage() },
+                    onQuit: onQuit
+                )
+                .id(ObjectIdentifier(practice.session))
+                guide
+            }
+        }
+    }
+
+    private var guide: some View {
+        VStack(spacing: 8) {
+            Text("연습 \(practice.stage.rawValue + 1)/\(PracticeStage.allCases.count) · \(practice.stage.title)")
+                .font(.caption.bold())
+                .foregroundStyle(Color.accentColor)
+                .accessibilityIdentifier("practice-stage")
+            Text(practice.stage.guide)
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("practice-guide")
+            if practice.status == .retrying {
+                Text("괜찮아요, 한 번 더 해 볼게요")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(.black.opacity(0.6), in: .rect(cornerRadius: 16))
+        .padding(.horizontal, 20)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .padding(.top, 170)
+        .opacity(practice.session.state.phase == .paused ? 0 : 1)
+        .allowsHitTesting(false)
+    }
+
+    private var completed: some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 72))
+                .foregroundStyle(Color.accentColor)
+            Text("준비 끝!")
+                .font(.largeTitle.bold())
+                .accessibilityIdentifier("practice-done")
+            Text("이제 진짜 곡에 도전해 보세요")
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button(action: onStart) {
+                Text("첫 곡 시작").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .foregroundStyle(.black)
+            .accessibilityIdentifier("practice-start")
+            Button(action: onQuit) {
+                Text("곡 선택").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+        }
+        .controlSize(.large)
+        .padding(24)
+    }
+}

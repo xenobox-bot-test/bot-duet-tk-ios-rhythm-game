@@ -6,6 +6,7 @@ final class AppFlow {
     enum Screen {
         case select
         case playing(GameSession)
+        case practice(Practice)
         case result(GameResult)
     }
 
@@ -36,15 +37,25 @@ final class AppFlow {
 
     func start(autoPlays: Bool = false) {
         stopCurrentGame()
-        let chart = Chart(song: song, difficulty: difficulty)
         screen = .playing(
-            GameSession(
-                chart: chart,
-                feedback: makeFeedback(song, settings),
-                inputOffset: settings.inputOffset,
-                autoPlays: autoPlays
-            )
+            makeSession(chart: Chart(song: song, difficulty: difficulty), song: song, autoPlays: autoPlays)
         )
+    }
+
+    func startPractice(autoPlays: Bool = false) {
+        stopCurrentGame()
+        let song = Song.library[0]
+        screen = .practice(
+            Practice { [unowned self] chart in
+                self.makeSession(chart: chart, song: song, autoPlays: autoPlays)
+            }
+        )
+    }
+
+    func startFirstSong() {
+        song = Song.library[0]
+        difficulty = .easy
+        start()
     }
 
     func finish(cleared: Bool) {
@@ -66,9 +77,20 @@ final class AppFlow {
         store.best(for: song, difficulty: difficulty)
     }
 
+    private func makeSession(chart: Chart, song: Song, autoPlays: Bool) -> GameSession {
+        GameSession(
+            chart: chart,
+            feedback: makeFeedback(song, settings),
+            inputOffset: settings.inputOffset,
+            autoPlays: autoPlays
+        )
+    }
+
     private func stopCurrentGame() {
-        if case .playing(let session) = screen {
-            session.stop()
+        switch screen {
+        case .playing(let session): session.stop()
+        case .practice(let practice): practice.session.stop()
+        case .select, .result: break
         }
     }
 }

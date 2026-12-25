@@ -2,11 +2,14 @@ import XCTest
 
 @MainActor
 final class GameFlowUITests: XCTestCase {
-    private func launch(autoPlays: Bool = false) -> XCUIApplication {
+    private func launch(autoPlays: Bool = false, practices: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         if autoPlays {
             app.launchEnvironment["RHYTHM_AUTOPLAY"] = "1"
+        }
+        if practices {
+            app.launchEnvironment["RHYTHM_PRACTICE"] = "1"
         }
         app.launch()
         return app
@@ -55,6 +58,18 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(quit.waitForExistence(timeout: 10))
         quit.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 10))
+    }
+
+    func testPracticeLeadsToTheFirstSong() {
+        let app = launch(practices: true)
+        let guide = app.staticTexts["practice-guide"]
+        XCTAssertTrue(guide.waitForExistence(timeout: 20))
+        assertSeparate([app.staticTexts["score"], app.staticTexts["practice-stage"], guide], in: app)
+        capture("6-practice", of: app)
+        XCTAssertTrue(app.staticTexts["practice-done"].waitForExistence(timeout: 60))
+        capture("7-practice-done", of: app)
+        app.buttons["practice-start"].tap()
+        XCTAssertTrue(app.buttons["pause"].waitForExistence(timeout: 10))
     }
 
     func testSettingsAreKeptAfterRelaunch() {

@@ -46,6 +46,17 @@ struct SongSelectView: View {
             Spacer()
 
             Button {
+                flow.startPractice()
+            } label: {
+                Label("처음이신가요? 연습하기", systemImage: "graduationcap.fill")
+                    .font(.subheadline.bold())
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .accessibilityIdentifier("practice")
+
+            Button {
                 flow.start()
             } label: {
                 Text("시작")
