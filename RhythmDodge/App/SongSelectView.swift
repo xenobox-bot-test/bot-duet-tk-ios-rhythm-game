@@ -31,7 +31,7 @@ struct SongSelectView: View {
             StatsView(stats: flow.stats)
         }
         .sheet(isPresented: $showsSettings) {
-            SettingsView(settings: $flow.settings)
+            SettingsView(settings: $flow.settings, isReminderDenied: flow.isReminderDenied)
         }
     }
 

@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @State private var flow = AppFlow(
         selectionStore: SelectionStore(),
+        reminders: LiveReminderCenter(),
         preview: LiveSongPreview(),
         makeFeedback: { LiveFeedback(song: $0, settings: $1) }
     )
@@ -46,6 +47,7 @@ struct RootView: View {
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
         .onAppear {
+            flow.refreshReminders()
             if LaunchOptions.showsPractice {
                 flow.startPractice(autoPlays: true)
             } else if LaunchOptions.autoPlays {

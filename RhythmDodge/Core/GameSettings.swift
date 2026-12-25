@@ -22,6 +22,8 @@ struct GameSettings: Codable, Equatable, Sendable {
     var usesHaptics = true
     var noteSpeed = NoteSpeed.normal
     var neverFails = false
+    var remindsDaily = false
+    var reminderHour = 20
     private(set) var inputOffsetMilliseconds = 0
 
     var inputOffset: TimeInterval {
@@ -52,6 +54,8 @@ extension GameSettings {
         usesHaptics = try values.decodeIfPresent(Bool.self, forKey: .usesHaptics) ?? usesHaptics
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
+        remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily
+        reminderHour = try values.decodeIfPresent(Int.self, forKey: .reminderHour) ?? reminderHour
         setInputOffset(milliseconds: try values.decodeIfPresent(Int.self, forKey: .inputOffsetMilliseconds) ?? 0)
     }
 }
