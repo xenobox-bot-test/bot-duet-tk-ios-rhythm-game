@@ -117,6 +117,12 @@ final class AppFlow {
         start()
     }
 
+    func startCurrentSong(on difficulty: Difficulty) {
+        song = current?.song ?? song
+        self.difficulty = difficulty
+        start()
+    }
+
     func startDemo(_ song: Song) {
         self.song = song
         start(autoPlays: true)
