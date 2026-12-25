@@ -10,9 +10,15 @@ final class HighScoreStoreTests: XCTestCase {
         defaults.removePersistentDomain(forName: name)
     }
 
-    private func result(_ perfects: Int, cleared: Bool = true, difficulty: Difficulty = .normal) -> GameResult {
+    private func result(
+        _ perfects: Int,
+        goods: Int = 0,
+        cleared: Bool = true,
+        difficulty: Difficulty = .normal
+    ) -> GameResult {
         var board = ScoreBoard()
         (0..<perfects).forEach { _ in board.record(.perfect) }
+        (0..<goods).forEach { _ in board.record(.good) }
         return GameResult(song: Song.library[0], difficulty: difficulty, cleared: cleared, board: board)
     }
 
@@ -47,6 +53,42 @@ final class HighScoreStoreTests: XCTestCase {
         try withStore { store, defaults in
             _ = store.record(result(6))
             XCTAssertEqual(HighScoreStore(defaults: defaults).best(for: Song.library[0], difficulty: .normal), 6000)
+        }
+    }
+
+    func testRanksAreOrderedFromFailedToS() {
+        XCTAssertEqual(GameResult.Rank.allCases.sorted(), [.failed, .c, .b, .a, .s])
+    }
+
+    func testTheBestRankIsKeptSeparatelyFromTheScore() throws {
+        try withStore { store, defaults in
+            let song = Song.library[0]
+            XCTAssertNil(store.bestRank(for: song, difficulty: .normal))
+            _ = store.record(result(20, goods: 20))
+            XCTAssertEqual(store.bestRank(for: song, difficulty: .normal), .b)
+            XCTAssertFalse(store.record(result(5)))
+            XCTAssertEqual(store.bestRank(for: song, difficulty: .normal), .s)
+            XCTAssertTrue(store.record(result(30, goods: 30)))
+            XCTAssertEqual(HighScoreStore(defaults: defaults).bestRank(for: song, difficulty: .normal), .s)
+            XCTAssertNil(store.bestRank(for: song, difficulty: .hard))
+        }
+    }
+
+    func testFailedRunsLeaveNoRank() throws {
+        try withStore { store, _ in
+            _ = store.record(result(5, cleared: false))
+            XCTAssertNil(store.bestRank(for: Song.library[0], difficulty: .normal))
+        }
+    }
+
+    func testFlowShowsTheRankOfTheChosenDifficulty() throws {
+        try withStore { store, _ in
+            _ = store.record(result(5, difficulty: .hard))
+            let flow = AppFlow(store: store)
+            flow.difficulty = .hard
+            XCTAssertEqual(flow.bestRank(for: Song.library[0]), .s)
+            flow.difficulty = .easy
+            XCTAssertNil(flow.bestRank(for: Song.library[0]))
         }
     }
 

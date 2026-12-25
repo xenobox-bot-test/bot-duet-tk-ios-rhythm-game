@@ -1,10 +1,24 @@
 struct GameResult: Equatable, Sendable {
-    enum Rank: String, CaseIterable, Sendable {
+    enum Rank: String, CaseIterable, Comparable, Sendable {
         case s = "S"
         case a = "A"
         case b = "B"
         case c = "C"
         case failed = "F"
+
+        private var level: Int {
+            switch self {
+            case .s: 4
+            case .a: 3
+            case .b: 2
+            case .c: 1
+            case .failed: 0
+            }
+        }
+
+        static func < (left: Rank, right: Rank) -> Bool {
+            left.level < right.level
+        }
     }
 
     let song: Song
