@@ -8,12 +8,20 @@ final class FrameRateTests: XCTestCase {
         let phase: GameEngine.Phase
     }
 
-    private func clumsyMoves(for chart: Chart, seed: UInt64) -> [AutoPlayer.Move] {
+    private struct Style {
+        static let careful = Style(skipRate: 0.03, jitter: -0.06...0.025)
+        static let clumsy = Style(skipRate: 0.08, jitter: -0.1...0.1)
+
+        let skipRate: Double
+        let jitter: ClosedRange<Double>
+    }
+
+    private func moves(for chart: Chart, style: Style, seed: UInt64) -> [AutoPlayer.Move] {
         var generator = SeededGenerator(seed: seed)
         return AutoPlayer(chart: chart).moves
-            .filter { _ in Double.random(in: 0..<1, using: &generator) > 0.08 }
+            .filter { _ in Double.random(in: 0..<1, using: &generator) >= style.skipRate }
             .map { move in
-                AutoPlayer.Move(lane: move.lane, time: move.time + Double.random(in: -0.1...0.1, using: &generator))
+                AutoPlayer.Move(lane: move.lane, time: move.time + Double.random(in: style.jitter, using: &generator))
             }
             .sorted { $0.time < $1.time }
     }
@@ -38,23 +46,42 @@ final class FrameRateTests: XCTestCase {
         for song in Song.library {
             for difficulty in Difficulty.allCases {
                 let chart = Chart(song: song, difficulty: difficulty)
-                let moves = clumsyMoves(for: chart, seed: song.seed)
-                let reference = play(chart, moves: moves) { 1.0 / 120 }
-                for rate in [60.0, 30, 7] {
-                    let result = play(chart, moves: moves) { 1 / rate }
-                    XCTAssertEqual(result, reference, "\(song.id) \(difficulty) \(rate)")
+                for style in [Style.careful, .clumsy] {
+                    let input = moves(for: chart, style: style, seed: song.seed)
+                    let reference = play(chart, moves: input) { 1.0 / 120 }
+                    for rate in [60.0, 30, 7] {
+                        let result = play(chart, moves: input) { 1 / rate }
+                        XCTAssertEqual(result, reference, "\(song.id) \(difficulty) \(rate)")
+                    }
                 }
             }
         }
     }
 
+    func testCarefulPlayLastsTheWholeSong() {
+        var misses = 0
+        var goods = 0
+        for song in Song.library {
+            for difficulty in Difficulty.allCases {
+                let chart = Chart(song: song, difficulty: difficulty)
+                let result = play(chart, moves: moves(for: chart, style: .careful, seed: song.seed)) { 1.0 / 60 }
+                XCTAssertEqual(result.phase, .cleared, "\(song.id) \(difficulty)")
+                misses += result.board.count(of: .miss)
+                goods += result.board.count(of: .good)
+            }
+        }
+        XCTAssertGreaterThan(misses, 0)
+        XCTAssertGreaterThan(goods, 0)
+    }
+
     func testDroppedFramesDoNotChangeTheResult() {
         let chart = Chart(song: Song.library[2], difficulty: .hard)
-        let moves = clumsyMoves(for: chart, seed: 5)
-        let reference = play(chart, moves: moves) { 1.0 / 120 }
+        let input = moves(for: chart, style: .careful, seed: Song.library[2].seed)
+        let reference = play(chart, moves: input) { 1.0 / 120 }
+        XCTAssertEqual(reference.phase, .cleared)
         for seed in UInt64(1)...10 {
             var generator = SeededGenerator(seed: seed)
-            let result = play(chart, moves: moves) {
+            let result = play(chart, moves: input) {
                 Double.random(in: 0..<1, using: &generator) < 0.05
                     ? Double.random(in: 0.1...0.6, using: &generator)
                     : 1.0 / 60
