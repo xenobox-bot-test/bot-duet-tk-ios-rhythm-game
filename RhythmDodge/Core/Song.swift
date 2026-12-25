@@ -49,6 +49,22 @@ enum Difficulty: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
+    var harder: Difficulty? {
+        switch self {
+        case .easy: .normal
+        case .normal: .hard
+        case .hard: nil
+        }
+    }
+
+    var easier: Difficulty? {
+        switch self {
+        case .easy: nil
+        case .normal: .easy
+        case .hard: .normal
+        }
+    }
+
     var approachTime: TimeInterval {
         switch self {
         case .easy: 2.0

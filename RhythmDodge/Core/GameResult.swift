@@ -21,6 +21,8 @@ struct GameResult: Equatable, Sendable {
         }
     }
 
+    static let easierSuggestionLimit = 60
+
     let song: Song
     let difficulty: Difficulty
     let cleared: Bool
@@ -42,6 +44,16 @@ struct GameResult: Equatable, Sendable {
 
     var reachedPercent: Int? {
         cleared ? nil : min(max(Int(progress * 100), 0), 99)
+    }
+
+    var suggestedDifficulty: Difficulty? {
+        guard !isUnranked, Song.library.contains(song) else {
+            return nil
+        }
+        if let reachedPercent {
+            return reachedPercent < Self.easierSuggestionLimit ? difficulty.easier : nil
+        }
+        return rank == .s ? difficulty.harder : nil
     }
 
     var isFarthest: Bool {

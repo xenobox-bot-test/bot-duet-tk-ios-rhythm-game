@@ -5,6 +5,7 @@ struct ResultView: View {
     @Binding var settings: GameSettings
     let nextSong: Song
     let onRetry: () -> Void
+    let onChangeDifficulty: (Difficulty) -> Void
     let onNextSong: () -> Void
     let onSelectSong: () -> Void
     @State private var appliedOffset: Int?
@@ -62,6 +63,20 @@ struct ResultView: View {
                 }
             }
             .font(.headline)
+
+            if let difficulty = result.suggestedDifficulty {
+                Button {
+                    onChangeDifficulty(difficulty)
+                } label: {
+                    Label(
+                        result.cleared ? "\(difficulty.title)에 도전하기" : "\(difficulty.title)으로 해 보기",
+                        systemImage: result.cleared ? "arrow.up.circle.fill" : "arrow.down.circle.fill"
+                    )
+                    .font(.subheadline.bold())
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("change-difficulty")
+            }
 
             if !result.unlockedSkins.isEmpty {
                 Label(

@@ -31,6 +31,7 @@ struct RootView: View {
                     settings: $flow.settings,
                     nextSong: flow.nextSong,
                     onRetry: { flow.restart() },
+                    onChangeDifficulty: { flow.startCurrentSong(on: $0) },
                     onNextSong: { flow.startNextSong() },
                     onSelectSong: { flow.showSelection() }
                 )
