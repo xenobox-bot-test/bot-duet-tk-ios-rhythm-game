@@ -15,4 +15,13 @@ struct Note: Identifiable, Hashable, Codable, Sendable {
     let kind: Kind
     let lane: Lane
     let time: TimeInterval
+    var hold: TimeInterval = 0
+
+    var isHold: Bool {
+        hold > 0
+    }
+
+    var endTime: TimeInterval {
+        time + hold
+    }
 }

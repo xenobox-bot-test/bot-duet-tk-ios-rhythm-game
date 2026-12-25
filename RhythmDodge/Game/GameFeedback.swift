@@ -106,6 +106,11 @@ final class LiveFeedback: GameFeedback {
             vibrate(lightImpact, intensity: 0.6)
         case .judged(_, .miss, _):
             play(.miss)
+        case .holdCompleted:
+            play(.shield)
+            vibrate(lightImpact)
+        case .holdBroken:
+            play(.miss)
         case .obstacleBlocked:
             play(.block)
             vibrate(lightImpact)

@@ -63,6 +63,15 @@ final class GameSession {
         return events
     }
 
+    func release(_ lane: Lane, at now: TimeInterval) -> [GameEvent] {
+        guard state.acceptsInput, autoPlayer == nil else {
+            return []
+        }
+        let events = engine.release(lane, at: clock.elapsed(at: now))
+        publish(events)
+        return events
+    }
+
     func pause() {
         guard state.pause() else {
             return

@@ -98,7 +98,7 @@ final class FrameRateTests: XCTestCase {
                 switch event {
                 case .judged(let note, _, _), .obstacleHit(let note), .obstacleBlocked(let note),
                      .obstacleDodged(let note, _): note.id
-                case .finished: nil
+                case .holdCompleted, .holdBroken, .finished: nil
                 }
             }
             XCTAssertEqual(resolved.sorted(), chart.notes.map(\.id).sorted(), song.id)
