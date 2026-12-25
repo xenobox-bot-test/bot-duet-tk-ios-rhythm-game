@@ -22,6 +22,7 @@ final class GameSession {
     @ObservationIgnored let chart: Chart
     @ObservationIgnored let hue: Double
     @ObservationIgnored let best: Int
+    @ObservationIgnored let startTime: TimeInterval
     @ObservationIgnored private(set) var pace = ScorePace()
     @ObservationIgnored private let rival: ScorePace?
     @ObservationIgnored private var engine: GameEngine
@@ -39,8 +40,10 @@ final class GameSession {
         hue: Double = 0.51,
         best: Int = 0,
         rival: ScorePace? = nil,
-        intro: Intro? = nil
+        intro: Intro? = nil,
+        startTime: TimeInterval = 0
     ) {
+        self.startTime = startTime
         self.intro = intro
         self.chart = chart
         self.best = best
@@ -52,7 +55,7 @@ final class GameSession {
         feedback?.onInterruption = { [weak self] in
             self?.interrupt()
         }
-        feedback?.prepare()
+        feedback?.prepare(at: startTime)
     }
 
     var time: TimeInterval {
@@ -94,7 +97,7 @@ final class GameSession {
         publish(events)
         updateProgress()
         pace.record(score: engine.board.score, progress: reachedProgress)
-        if intro != nil, engine.time >= Intro.duration {
+        if intro != nil, engine.time >= startTime + Intro.duration {
             intro = nil
         }
         return events
@@ -155,7 +158,7 @@ final class GameSession {
         switch state.phase {
         case .ready:
             if state.start() {
-                clock.start(at: now)
+                clock.start(at: now - startTime)
                 feedback?.start()
             }
         case .resuming(let end):
