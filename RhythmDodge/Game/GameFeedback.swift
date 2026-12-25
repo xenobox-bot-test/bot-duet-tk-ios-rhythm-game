@@ -35,7 +35,7 @@ final class LiveFeedback: GameFeedback {
         self.settings = settings
         let synthesizer = SongSynthesizer(song: song, sampleRate: 22_050)
         let format = AVAudioFormat(standardFormatWithSampleRate: synthesizer.sampleRate, channels: 1)
-        loop = Self.buffer(synthesizer.loop(), format: format)
+        loop = AVAudioPCMBuffer.mono(synthesizer.loop(), format: format)
         var buffers: [Effect: AVAudioPCMBuffer] = [:]
         for effect in Effect.allCases {
             let samples = switch effect {
@@ -46,7 +46,7 @@ final class LiveFeedback: GameFeedback {
             case .block: synthesizer.tone(frequency: 520, duration: 0.25, volume: 0.45)
             case .obstacle: synthesizer.tone(frequency: 90, duration: 0.3, volume: 0.7)
             }
-            buffers[effect] = Self.buffer(samples, format: format)
+            buffers[effect] = AVAudioPCMBuffer.mono(samples, format: format)
         }
         effectBuffers = buffers
         engine.attach(music)
@@ -135,18 +135,5 @@ final class LiveFeedback: GameFeedback {
             try? engine.start()
         }
         return engine.isRunning
-    }
-
-    private static func buffer(_ samples: [Float], format: AVAudioFormat?) -> AVAudioPCMBuffer? {
-        guard let format,
-              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
-              let channel = buffer.floatChannelData?[0] else {
-            return nil
-        }
-        buffer.frameLength = AVAudioFrameCount(samples.count)
-        for (index, sample) in samples.enumerated() {
-            channel[index] = sample
-        }
-        return buffer
     }
 }

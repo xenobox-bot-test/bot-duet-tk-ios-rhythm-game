@@ -18,12 +18,16 @@ final class AppFlow {
     }
 
     private(set) var screen = Screen.select
-    var song = Song.library[0]
+    private(set) var song = Song.library[0]
+    private(set) var previewedSong: Song?
     var difficulty = Difficulty.normal
 
     var settings: GameSettings {
         didSet {
             settingsStore.save(settings)
+            if !settings.playsMusic {
+                stopPreview()
+            }
         }
     }
 
@@ -31,19 +35,40 @@ final class AppFlow {
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
     @ObservationIgnored private let settingsStore: SettingsStore
+    @ObservationIgnored private let preview: SongPreview?
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
 
     init(
         store: HighScoreStore = HighScoreStore(),
         streaks: DailyStreakStore = DailyStreakStore(),
         settingsStore: SettingsStore = SettingsStore(),
+        preview: SongPreview? = nil,
         makeFeedback: @escaping @MainActor (Song, GameSettings) -> GameFeedback? = { _, _ in nil }
     ) {
         self.store = store
         self.streaks = streaks
         self.settingsStore = settingsStore
+        self.preview = preview
         settings = settingsStore.load()
         self.makeFeedback = makeFeedback
+    }
+
+    func select(_ song: Song) {
+        self.song = song
+        guard settings.playsMusic, previewedSong != song else {
+            stopPreview()
+            return
+        }
+        previewedSong = song
+        preview?.play(song)
+    }
+
+    func stopPreview() {
+        guard previewedSong != nil else {
+            return
+        }
+        previewedSong = nil
+        preview?.stop()
     }
 
     func start(autoPlays: Bool = false) {
@@ -64,6 +89,11 @@ final class AppFlow {
         } else {
             start()
         }
+    }
+
+    func startDemo(_ song: Song) {
+        self.song = song
+        start(autoPlays: true)
     }
 
     func startPractice(autoPlays: Bool = false) {
@@ -136,6 +166,7 @@ final class AppFlow {
     }
 
     private func stopCurrentGame() {
+        stopPreview()
         switch screen {
         case .playing(let session): session.stop()
         case .practice(let practice): practice.session.stop()

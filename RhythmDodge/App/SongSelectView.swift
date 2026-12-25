@@ -3,6 +3,7 @@ import SwiftUI
 struct SongSelectView: View {
     @Bindable var flow: AppFlow
     @State private var showsSettings = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ScrollView {
@@ -15,6 +16,11 @@ struct SongSelectView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
                 .background(.black)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                flow.stopPreview()
+            }
         }
         .sheet(isPresented: $showsSettings) {
             SettingsView(settings: $flow.settings)
@@ -53,8 +59,13 @@ struct SongSelectView: View {
 
             VStack(spacing: 12) {
                 ForEach(Song.library) { song in
-                    SongRow(song: song, best: flow.best(for: song), isSelected: song == flow.song) {
-                        flow.song = song
+                    SongRow(
+                        song: song,
+                        best: flow.best(for: song),
+                        isSelected: song == flow.song,
+                        isPreviewing: song == flow.previewedSong
+                    ) {
+                        flow.select(song)
                     }
                 }
             }
@@ -100,6 +111,7 @@ private struct SongRow: View {
     let song: Song
     let best: Int
     let isSelected: Bool
+    let isPreviewing: Bool
     let onSelect: () -> Void
 
     var body: some View {
@@ -108,9 +120,16 @@ private struct SongRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(song.title)
                         .font(.headline)
-                    Text("\(Int(song.beatsPerMinute)) BPM")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 6) {
+                        Text("\(Int(song.beatsPerMinute)) BPM")
+                        if isPreviewing {
+                            Label("미리듣기", systemImage: "speaker.wave.2.fill")
+                                .foregroundStyle(Color.accentColor)
+                                .symbolEffect(.variableColor.iterative)
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
                 Spacer()
                 if best > 0 {
@@ -131,6 +150,7 @@ private struct SongRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("song-\(song.id)")
+        .accessibilityValue(isPreviewing ? "미리듣기 재생 중" : "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
