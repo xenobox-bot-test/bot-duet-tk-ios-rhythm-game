@@ -64,7 +64,7 @@ struct GameEngine: Sendable {
             return events
         }
         if let hit = track.hit(lane: newLane, at: inputTime - inputOffset) {
-            board.record(hit.judgement, offset: hit.offset)
+            board.record(hit.judgement, offset: hit.offset, at: hit.note.time)
             hasShield = hasShield || hit.note.kind == .shield
             events.append(.judged(hit.note, hit.judgement, hit.side))
         }
@@ -121,7 +121,7 @@ private extension GameEngine {
         switch step {
         case .expireBeat(let note, _):
             track.removeFirst()
-            board.record(.miss)
+            board.record(.miss, at: note.time)
             events.append(.judged(note, .miss))
         case .hitObstacle(let index, _):
             let note = obstacles.remove(at: index)

@@ -8,8 +8,8 @@ struct ResultView: View {
     @State private var appliedOffset: Int?
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        VStack(spacing: 14) {
+            Spacer(minLength: 0)
             VStack(spacing: 6) {
                 Text(result.cleared ? "클리어" : "실패")
                     .font(.title2.bold())
@@ -18,7 +18,7 @@ struct ResultView: View {
                     .foregroundStyle(.secondary)
             }
             Text(result.rank.rawValue)
-                .font(.system(size: 96, weight: .black, design: .rounded))
+                .font(.system(size: 80, weight: .black, design: .rounded))
                 .foregroundStyle(result.cleared ? Color.accentColor : .red)
                 .accessibilityIdentifier("rank")
             Text(result.board.score, format: .number)
@@ -30,24 +30,40 @@ struct ResultView: View {
                 .foregroundStyle(result.isNewRecord ? Color.accentColor : .secondary)
                 .accessibilityIdentifier("best-score")
 
-            Grid(horizontalSpacing: 32, verticalSpacing: 10) {
-                row("정확도", result.board.accuracy.formatted(.percent.precision(.fractionLength(1))))
-                row("최대 콤보", "\(result.board.maxCombo)")
-                row("Perfect", "\(result.board.count(of: .perfect))")
-                row("Good", "\(result.board.count(of: .good))")
-                row("Miss", "\(result.board.count(of: .miss))")
-                row("장애물 충돌", "\(result.board.obstacleHits)")
-                if result.board.blockedObstacles > 0 {
-                    row("보호막으로 막음", "\(result.board.blockedObstacles)")
-                }
-                row("빠름 · 느림", "\(result.board.earlyCount) · \(result.board.lateCount)")
-                if let text = result.timingSummary {
-                    row("평균 타이밍", text)
-                }
+            TimingChart(points: result.board.timeline)
+            Grid(horizontalSpacing: 14, verticalSpacing: 8) {
+                row(
+                    ("정확도", result.board.accuracy.formatted(.percent.precision(.fractionLength(1)))),
+                    ("최대 콤보", "\(result.board.maxCombo)")
+                )
+                row(
+                    ("Perfect", "\(result.board.count(of: .perfect))"),
+                    ("Good", "\(result.board.count(of: .good))")
+                )
+                row(
+                    ("Miss", "\(result.board.count(of: .miss))"),
+                    ("충돌", "\(result.board.obstacleHits)")
+                )
+                row(
+                    ("빠름 · 느림", "\(result.board.earlyCount) · \(result.board.lateCount)"),
+                    ("보호막", "\(result.board.blockedObstacles)")
+                )
+            }
+            .font(.subheadline)
+            if let summary = result.timingSummary {
+                Text("평균 타이밍 \(summary)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("timing-summary")
             }
             offsetSuggestion
             Spacer()
             VStack(spacing: 12) {
+                ShareLink(item: result.shareText) {
+                    Label("결과 공유", systemImage: "square.and.arrow.up")
+                        .font(.subheadline.bold())
+                }
+                .accessibilityIdentifier("share")
                 Button(action: onRetry) {
                     Text("다시 하기").frame(maxWidth: .infinity)
                 }
@@ -81,14 +97,16 @@ struct ResultView: View {
         }
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
+    private func row(_ first: (String, String), _ second: (String, String)) -> some View {
         GridRow {
-            Text(title)
-                .foregroundStyle(.secondary)
-                .gridColumnAlignment(.leading)
-            Text(value)
-                .monospacedDigit()
-                .gridColumnAlignment(.trailing)
+            ForEach([first, second], id: \.0) { title, value in
+                Text(title)
+                    .foregroundStyle(.secondary)
+                    .gridColumnAlignment(.leading)
+                Text(value)
+                    .monospacedDigit()
+                    .gridColumnAlignment(.trailing)
+            }
         }
     }
 }
