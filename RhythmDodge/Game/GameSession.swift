@@ -12,6 +12,7 @@ final class GameSession {
 
     @ObservationIgnored let chart: Chart
     @ObservationIgnored let hue: Double
+    @ObservationIgnored let best: Int
     @ObservationIgnored private var engine: GameEngine
     @ObservationIgnored private var clock = GameClock()
     @ObservationIgnored private var autoPlayer: AutoPlayer?
@@ -24,9 +25,11 @@ final class GameSession {
         inputOffset: TimeInterval = 0,
         autoPlays: Bool = false,
         neverFails: Bool = false,
-        hue: Double = 0.51
+        hue: Double = 0.51,
+        best: Int = 0
     ) {
         self.chart = chart
+        self.best = best
         self.hue = hue
         self.feedback = feedback
         engine = GameEngine(chart: chart, inputOffset: autoPlays ? 0 : inputOffset, neverFails: neverFails)

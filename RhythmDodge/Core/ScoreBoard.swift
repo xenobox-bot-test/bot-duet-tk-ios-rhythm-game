@@ -29,6 +29,13 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var hitCount = 0
     private(set) var timeline: [TimingPoint] = []
 
+    func chaseText(best: Int) -> String? {
+        guard best > 0 else {
+            return nil
+        }
+        return score > best ? "신기록 달성 중!" : "최고까지 \((best - score).formatted())"
+    }
+
     var isInDanger: Bool {
         (1...Self.dangerHealth).contains(health)
     }

@@ -42,6 +42,18 @@ final class ScoreBoardTests: XCTestCase {
         XCTAssertEqual(board.obstacleHits, 9)
     }
 
+    func testChaseTextCountsDownToTheBest() {
+        var board = ScoreBoard()
+        XCTAssertNil(board.chaseText(best: 0))
+        XCTAssertEqual(board.chaseText(best: 2000), "최고까지 \(2000.formatted())")
+        board.record(.perfect)
+        XCTAssertEqual(board.chaseText(best: 2000), "최고까지 \(1000.formatted())")
+        board.record(.perfect)
+        XCTAssertEqual(board.chaseText(best: 2000), "최고까지 0")
+        board.record(.good)
+        XCTAssertEqual(board.chaseText(best: 2000), "신기록 달성 중!")
+    }
+
     func testDangerStartsAtLowHealthAndEndsAfterRecovering() {
         var board = ScoreBoard()
         for _ in 0..<3 {

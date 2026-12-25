@@ -159,5 +159,9 @@ final class GameFlowUITests: XCTestCase {
 
         app.buttons["retry"].tap()
         XCTAssertTrue(app.buttons["pause"].waitForExistence(timeout: 10))
+        let chase = app.staticTexts["chase"]
+        XCTAssertTrue(chase.waitForExistence(timeout: 10))
+        assertSeparate([app.otherElements["progress"], score, chase], in: app)
+        capture("11-chase", of: app)
     }
 }
