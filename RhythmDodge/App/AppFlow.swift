@@ -210,8 +210,8 @@ final class AppFlow {
         store.best(for: song, difficulty: difficulty)
     }
 
-    func hasFullCombo(for song: Song) -> Bool {
-        store.hasFullCombo(for: song, difficulty: difficulty)
+    func comboBadge(for song: Song) -> ComboBadge? {
+        store.comboBadge(for: song, difficulty: difficulty)
     }
 
     func bestRank(for song: Song) -> GameResult.Rank? {

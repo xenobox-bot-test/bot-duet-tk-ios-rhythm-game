@@ -46,6 +46,26 @@ final class FullComboTests: XCTestCase {
         XCTAssertFalse(store.hasFullCombo(for: song, difficulty: .hard))
         let flow = AppFlow(store: store)
         flow.difficulty = .normal
-        XCTAssertTrue(flow.hasFullCombo(for: song))
+        XCTAssertEqual(flow.comboBadge(for: song), .fullCombo)
+    }
+
+    func testOnlyPerfectHitsEarnTheHigherBadge() throws {
+        var board = ScoreBoard()
+        board.record(.perfect, offset: 0)
+        let perfect = GameResult(song: Song.library[0], difficulty: .normal, cleared: true, board: board)
+        XCTAssertEqual(perfect.comboBadge, .allPerfect)
+        XCTAssertTrue(perfect.shareText.hasSuffix("올 퍼펙트"))
+        XCTAssertEqual(result().comboBadge, .fullCombo)
+        XCTAssertNil(result { $0.record(.miss) }.comboBadge)
+
+        let name = "all-perfect-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = HighScoreStore(defaults: defaults)
+        XCTAssertNil(store.comboBadge(for: Song.library[0], difficulty: .normal))
+        _ = store.record(perfect)
+        _ = store.record(result())
+        XCTAssertEqual(store.comboBadge(for: Song.library[0], difficulty: .normal), .allPerfect)
+        XCTAssertNil(store.comboBadge(for: Song.library[0], difficulty: .hard))
     }
 }

@@ -56,8 +56,8 @@ struct ResultView: View {
                 Text(result.recordText)
                     .foregroundStyle(result.isNewRecord || result.isFarthest ? Color.accentColor : .secondary)
                     .accessibilityIdentifier("best-score")
-                if result.isFullCombo {
-                    Text("풀콤보!")
+                if let badge = result.comboBadge {
+                    Text("\(badge.rawValue)!")
                         .foregroundStyle(.yellow)
                         .accessibilityIdentifier("full-combo")
                 }
