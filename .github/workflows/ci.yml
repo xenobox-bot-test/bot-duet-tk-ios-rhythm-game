@@ -16,7 +16,7 @@ concurrency:
 env:
   PROJECT: RhythmDodge.xcodeproj
   SCHEME: RhythmDodge
-  DESTINATION: platform=iOS Simulator,name=iPhone 17
+  BUNDLE_ID: com.xenoboxbottest.rhythmdodge
 
 jobs:
   build-and-test:
@@ -34,6 +34,14 @@ jobs:
           ls -ld "$DD" || true
           ls "$DD/" 2>/dev/null || true
           du -sh "$DD/" 2>/dev/null || true
+
+      - name: Start simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries | sort_by(.key)[] | select(.key | contains("iOS")) | .value[] | select(.name == "iPhone 17")] | last | .udid')
+          echo "Simulator $UDID"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          echo "DESTINATION=platform=iOS Simulator,id=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
 
       - name: Build app and tests
         run: |
@@ -60,6 +68,26 @@ jobs:
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult" > "$RUNNER_TEMP/summary.json"
           jq '{result, totalTestCount, passedTests, failedTests, skippedTests}' "$RUNNER_TEMP/summary.json"
           jq -e '.passedTests > 0 and .failedTests == 0' "$RUNNER_TEMP/summary.json"
+
+      - name: Capture gameplay
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(xcodebuild -project "$PROJECT" -scheme "$SCHEME" -destination "$DESTINATION" -showBuildSettings -json | jq -r '.[0].buildSettings | .TARGET_BUILD_DIR + "/" + .WRAPPER_NAME')
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p "$RUNNER_TEMP/screens"
+          SIMCTL_CHILD_RHYTHM_AUTOPLAY=1 xcrun simctl launch "$UDID" "$BUNDLE_ID"
+          for SHOT in 1 2 3; do
+            sleep 3
+            xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/screens/game-$SHOT.png"
+          done
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: warn
 
       - name: Show build cache after the build
         if: always()
