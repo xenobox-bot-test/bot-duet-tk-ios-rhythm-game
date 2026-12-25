@@ -30,7 +30,8 @@ struct DailyMark: Equatable, Sendable {
 }
 
 struct DailyStreakStore {
-    private static let dayKey = "daily.last-day"
+    private static let legacyDayKey = "daily.last-day"
+    private static let dayKey = "daily.last-day-number"
     private static let countKey = "daily.streak"
     private static let historyKey = "daily.history"
     static let historyLength = 7
@@ -49,9 +50,10 @@ struct DailyStreakStore {
             return
         }
         let recent = recentDays(endingOn: date).filter(\.isCleared).map(\.day)
-        defaults.set(recent + [DailyChallenge(date: date, calendar: calendar).day], forKey: Self.historyKey)
+        let day = DailyChallenge(date: date, calendar: calendar).day
+        defaults.set(recent + [day], forKey: Self.historyKey)
         defaults.set(streak(on: date) + 1, forKey: Self.countKey)
-        defaults.set(today.timeIntervalSinceReferenceDate, forKey: Self.dayKey)
+        defaults.set(day, forKey: Self.dayKey)
     }
 
     func isCleared(on date: Date) -> Bool {
@@ -87,6 +89,11 @@ struct DailyStreakStore {
     }
 
     private var lastClear: Date? {
-        (defaults.object(forKey: Self.dayKey) as? Double).map(Date.init(timeIntervalSinceReferenceDate:))
+        if let day = defaults.object(forKey: Self.dayKey) as? Int {
+            let parts = DateComponents(year: day / 10_000, month: day / 100 % 100, day: day % 100)
+            return calendar.date(from: parts).map { calendar.startOfDay(for: $0) }
+        }
+        return (defaults.object(forKey: Self.legacyDayKey) as? Double)
+            .map { calendar.startOfDay(for: Date(timeIntervalSinceReferenceDate: $0)) }
     }
 }

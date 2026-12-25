@@ -89,6 +89,31 @@ final class DailyChallengeTests: XCTestCase {
         }
     }
 
+    func testFlyingToAnotherTimeZoneKeepsTheStreak() throws {
+        try withDefaults { defaults in
+            var seoul = Calendar(identifier: .gregorian)
+            seoul.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Seoul"))
+            var newYork = Calendar(identifier: .gregorian)
+            newYork.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+            func noon(_ day: Int, in calendar: Calendar) throws -> Date {
+                try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 12)))
+            }
+
+            let home = DailyStreakStore(defaults: defaults, calendar: seoul)
+            home.recordClear(on: try noon(24, in: seoul))
+            home.recordClear(on: try noon(25, in: seoul))
+            let away = DailyStreakStore(defaults: defaults, calendar: newYork)
+            XCTAssertTrue(away.isCleared(on: try noon(25, in: newYork)))
+            XCTAssertEqual(away.streak(on: try noon(26, in: newYork)), 2)
+            away.recordClear(on: try noon(26, in: newYork))
+            XCTAssertEqual(away.streak(on: try noon(26, in: newYork)), 3)
+            XCTAssertEqual(
+                away.recentDays(endingOn: try noon(26, in: newYork)).filter(\.isCleared).map(\.day),
+                [20_261_224, 20_261_225, 20_261_226]
+            )
+        }
+    }
+
     func testAStreakFromAnOlderVersionStillFillsTheWeek() throws {
         try withDefaults { defaults in
             let last = try date(2026, 12, 25)
@@ -100,6 +125,10 @@ final class DailyChallengeTests: XCTestCase {
                 store.recentDays(endingOn: last).filter(\.isCleared).map(\.day),
                 [20_261_223, 20_261_224, 20_261_225]
             )
+            XCTAssertEqual(store.streak(on: last), 3)
+            let next = try date(2026, 12, 26)
+            store.recordClear(on: next)
+            XCTAssertEqual(store.streak(on: next), 4)
         }
     }
 
