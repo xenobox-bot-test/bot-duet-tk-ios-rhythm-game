@@ -10,6 +10,10 @@ struct SongSynthesizer: Sendable {
         Int((Double(Self.beatsPerLoop) * song.beatDuration * sampleRate).rounded())
     }
 
+    func loopPosition(at time: TimeInterval) -> Int {
+        Int((max(time, 0) * sampleRate).rounded()) % loopLength
+    }
+
     func loop() -> [Float] {
         var samples = [Float](repeating: 0, count: loopLength)
         var generator = SeededGenerator(seed: song.seed)

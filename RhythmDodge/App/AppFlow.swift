@@ -58,6 +58,9 @@ final class AppFlow {
         skin = progressStore.loadSkin()
         settings = settingsStore.load()
         self.makeFeedback = makeFeedback
+        preview?.onInterruption = { [weak self] in
+            self?.stopPreview()
+        }
     }
 
     func select(_ song: Song) {

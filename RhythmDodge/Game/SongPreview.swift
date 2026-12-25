@@ -2,12 +2,16 @@ import AVFoundation
 
 @MainActor
 protocol SongPreview: AnyObject {
+    var onInterruption: (() -> Void)? { get set }
     func play(_ song: Song)
     func stop()
 }
 
 @MainActor
 final class LiveSongPreview: SongPreview {
+    var onInterruption: (() -> Void)?
+
+    private let watcher = AudioInterruptionWatcher()
     private let player = AVAudioPlayerNode()
     private let format = AVAudioFormat(standardFormatWithSampleRate: 22_050, channels: 1)
     private var engine: AVAudioEngine?
@@ -22,14 +26,25 @@ final class LiveSongPreview: SongPreview {
         }
         player.scheduleBuffer(buffer, at: nil, options: .loops)
         player.play()
+        watcher.start(for: engine) { [weak self] interruption in
+            self?.handle(interruption)
+        }
     }
 
     func stop() {
+        watcher.stop()
         guard let engine else {
             return
         }
         player.stop()
         engine.stop()
+    }
+
+    private func handle(_ interruption: AudioInterruption) {
+        guard interruption != .engineReset || engine?.isRunning != true else {
+            return
+        }
+        onInterruption?()
     }
 
     private func startEngine() -> Bool {

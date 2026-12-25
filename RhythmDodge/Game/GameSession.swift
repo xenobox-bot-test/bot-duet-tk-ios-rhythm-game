@@ -9,6 +9,7 @@ final class GameSession {
     private(set) var state = PlayState()
     private(set) var countdown: Int?
     private(set) var progress = 0.0
+    private(set) var isInterrupted = false
 
     @ObservationIgnored let chart: Chart
     @ObservationIgnored let hue: Double
@@ -34,6 +35,9 @@ final class GameSession {
         self.feedback = feedback
         engine = GameEngine(chart: chart, inputOffset: autoPlays ? 0 : inputOffset, neverFails: neverFails)
         autoPlayer = autoPlays ? AutoPlayer(chart: chart) : nil
+        feedback?.onInterruption = { [weak self] in
+            self?.interrupt()
+        }
         feedback?.prepare()
     }
 
@@ -101,10 +105,19 @@ final class GameSession {
         feedback?.pause()
     }
 
+    func interrupt() {
+        guard state.phase != .paused else {
+            return
+        }
+        pause()
+        isInterrupted = state.phase == .paused
+    }
+
     func resume() {
         guard state.resume(at: lastFrame) else {
             return
         }
+        isInterrupted = false
         countdown = state.countdown(at: lastFrame)
     }
 
@@ -123,7 +136,7 @@ final class GameSession {
             if now >= end, state.completeResume(at: now) {
                 clock.resume(at: now)
                 countdown = nil
-                feedback?.resume()
+                feedback?.resume(at: engine.time)
             } else if countdown != state.countdown(at: now) {
                 countdown = state.countdown(at: now)
             }

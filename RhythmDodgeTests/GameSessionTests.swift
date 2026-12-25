@@ -3,13 +3,14 @@ import XCTest
 
 @MainActor
 private final class FeedbackSpy: GameFeedback {
+    var onInterruption: (() -> Void)?
     private(set) var calls: [String] = []
     private(set) var events: [GameEvent] = []
 
     func prepare() { calls.append("prepare") }
     func start() { calls.append("start") }
     func pause() { calls.append("pause") }
-    func resume() { calls.append("resume") }
+    func resume(at time: TimeInterval) { calls.append("resume \(time)") }
     func stop() { calls.append("stop") }
     func play(_ event: GameEvent) { events.append(event) }
 }
@@ -65,9 +66,40 @@ final class GameSessionTests: XCTestCase {
         _ = session.frame(at: 4)
         _ = session.tap(.left, at: 5)
         _ = session.frame(at: 8)
-        XCTAssertEqual(spy.calls, ["prepare", "start", "pause", "resume", "stop"])
+        XCTAssertEqual(spy.calls, ["prepare", "start", "pause", "resume 1.0", "stop"])
         XCTAssertEqual(spy.events, [.judged(note, .perfect), .finished(cleared: true)])
         XCTAssertEqual(session.state.phase, .finished)
+    }
+
+    func testLosingTheSoundPausesAndSaysWhy() {
+        let spy = FeedbackSpy()
+        let session = makeSession(spy)
+        spy.onInterruption?()
+        XCTAssertFalse(session.isInterrupted)
+        _ = session.frame(at: 0)
+        _ = session.frame(at: 1)
+        spy.onInterruption?()
+        XCTAssertEqual(session.state.phase, .paused)
+        XCTAssertTrue(session.isInterrupted)
+        session.resume()
+        XCTAssertFalse(session.isInterrupted)
+        _ = session.frame(at: 2)
+        spy.onInterruption?()
+        XCTAssertNil(session.countdown)
+        XCTAssertTrue(session.isInterrupted)
+        session.resume()
+        _ = session.frame(at: 5)
+        XCTAssertEqual(spy.calls, ["prepare", "start", "pause", "pause", "resume 1.0"])
+    }
+
+    func testPausingByHandGivesNoReason() {
+        let spy = FeedbackSpy()
+        let session = makeSession(spy)
+        _ = session.frame(at: 0)
+        session.pause()
+        spy.onInterruption?()
+        XCTAssertFalse(session.isInterrupted)
+        XCTAssertEqual(session.state.phase, .paused)
     }
 
     func testQuittingStopsTheMusic() {

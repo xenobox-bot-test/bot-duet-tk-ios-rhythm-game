@@ -3,6 +3,7 @@ import XCTest
 
 @MainActor
 private final class PreviewSpy: SongPreview {
+    var onInterruption: (() -> Void)?
     private(set) var calls: [String] = []
 
     func play(_ song: Song) { calls.append(song.id) }
@@ -47,6 +48,16 @@ final class SongPreviewTests: XCTestCase {
                 spy.calls,
                 ["midnight-drive", "stop", "midnight-drive", "stop", "midnight-drive", "stop"]
             )
+        }
+    }
+
+    func testLosingTheSoundStopsThePreview() throws {
+        try withFlow { flow, spy in
+            flow.select(Song.library[1])
+            spy.onInterruption?()
+            XCTAssertNil(flow.previewedSong)
+            XCTAssertEqual(flow.song, Song.library[1])
+            XCTAssertEqual(spy.calls, ["midnight-drive", "stop"])
         }
     }
 
