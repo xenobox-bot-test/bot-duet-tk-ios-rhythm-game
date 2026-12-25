@@ -134,6 +134,10 @@ final class GameSession {
         countdown = state.countdown(at: lastFrame)
     }
 
+    func apply(_ settings: GameSettings) {
+        feedback?.apply(settings)
+    }
+
     func stop() {
         feedback?.stop()
     }

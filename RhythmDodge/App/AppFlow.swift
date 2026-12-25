@@ -38,6 +38,7 @@ final class AppFlow {
     var settings: GameSettings {
         didSet {
             settingsStore.save(settings)
+            currentSession?.apply(settings)
             if !settings.playsMusic {
                 stopPreview()
             }
@@ -292,10 +293,14 @@ final class AppFlow {
 
     private func stopCurrentGame() {
         stopPreview()
+        currentSession?.stop()
+    }
+
+    private var currentSession: GameSession? {
         switch screen {
-        case .playing(let session): session.stop()
-        case .practice(let practice): practice.session.stop()
-        case .select, .result: break
+        case .playing(let session): session
+        case .practice(let practice): practice.session
+        case .select, .result: nil
         }
     }
 }
