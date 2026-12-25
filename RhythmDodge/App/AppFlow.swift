@@ -257,10 +257,27 @@ final class AppFlow {
         current = selection
         let chart = Chart(song: selection.song, difficulty: selection.difficulty).paced(by: settings.noteSpeed)
         let best = settings.neverFails ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
-        screen = .playing(makeSession(chart: chart, song: selection.song, autoPlays: autoPlays, best: best))
+        screen = .playing(
+            makeSession(
+                chart: chart,
+                song: selection.song,
+                autoPlays: autoPlays,
+                best: best,
+                intro: GameSession.Intro(
+                    title: selection.song.title,
+                    detail: "\(selection.difficulty.title) · \(Int(selection.song.beatsPerMinute)) BPM"
+                )
+            )
+        )
     }
 
-    private func makeSession(chart: Chart, song: Song, autoPlays: Bool, best: Int = 0) -> GameSession {
+    private func makeSession(
+        chart: Chart,
+        song: Song,
+        autoPlays: Bool,
+        best: Int = 0,
+        intro: GameSession.Intro? = nil
+    ) -> GameSession {
         GameSession(
             chart: chart,
             feedback: makeFeedback(song, settings),
@@ -268,7 +285,8 @@ final class AppFlow {
             autoPlays: autoPlays,
             neverFails: settings.neverFails,
             hue: song.hue,
-            best: best
+            best: best,
+            intro: intro
         )
     }
 

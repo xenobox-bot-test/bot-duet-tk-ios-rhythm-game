@@ -29,6 +29,10 @@ struct GameView: View {
                 .ignoresSafeArea()
             DangerOverlay(isVisible: session.board.isInDanger)
             HUDView(board: session.board, best: session.best, progress: session.progress, onPause: { session.pause() })
+            if let intro = session.intro, session.state.phase == .running {
+                IntroBanner(intro: intro)
+                    .transition(.opacity)
+            }
             if session.state.phase == .paused {
                 PauseMenu(
                     isInterrupted: session.isInterrupted,
@@ -43,11 +47,32 @@ struct GameView: View {
                     .accessibilityIdentifier("countdown")
             }
         }
+        .animation(.easeOut(duration: 0.3), value: session.intro)
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 session.pause()
             }
         }
+    }
+}
+
+private struct IntroBanner: View {
+    let intro: GameSession.Intro
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(intro.title)
+                .font(.system(.largeTitle, design: .rounded, weight: .black))
+                .multilineTextAlignment(.center)
+            Text(intro.detail)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+        }
+        .padding(24)
+        .frame(maxHeight: .infinity, alignment: .center)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("intro")
     }
 }
 

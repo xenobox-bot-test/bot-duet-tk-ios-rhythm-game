@@ -4,12 +4,20 @@ import Observation
 @MainActor
 @Observable
 final class GameSession {
+    struct Intro: Equatable, Sendable {
+        static let duration: TimeInterval = 1.4
+
+        let title: String
+        let detail: String
+    }
+
     private(set) var board = ScoreBoard()
     private(set) var phase = GameEngine.Phase.playing
     private(set) var state = PlayState()
     private(set) var countdown: Int?
     private(set) var progress = 0.0
     private(set) var isInterrupted = false
+    private(set) var intro: Intro?
 
     @ObservationIgnored let chart: Chart
     @ObservationIgnored let hue: Double
@@ -27,8 +35,10 @@ final class GameSession {
         autoPlays: Bool = false,
         neverFails: Bool = false,
         hue: Double = 0.51,
-        best: Int = 0
+        best: Int = 0,
+        intro: Intro? = nil
     ) {
+        self.intro = intro
         self.chart = chart
         self.best = best
         self.hue = hue
@@ -75,6 +85,9 @@ final class GameSession {
         events += engine.advance(to: time)
         publish(events)
         updateProgress()
+        if intro != nil, engine.time >= Intro.duration {
+            intro = nil
+        }
         return events
     }
 
