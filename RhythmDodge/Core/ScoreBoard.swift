@@ -9,6 +9,7 @@ struct TimingPoint: Equatable, Sendable {
 struct ScoreBoard: Equatable, Sendable {
     static let maximumHealth = 100
     static let obstacleDamage = 20
+    static let dangerHealth = 30
     static let closeDodgePoints = 500
     static let holdPoints = 1000
 
@@ -27,6 +28,10 @@ struct ScoreBoard: Equatable, Sendable {
     private var offsetTotal: TimeInterval = 0
     private(set) var hitCount = 0
     private(set) var timeline: [TimingPoint] = []
+
+    var isInDanger: Bool {
+        (1...Self.dangerHealth).contains(health)
+    }
 
     var multiplier: Int {
         min(1 + combo / 10, 4)

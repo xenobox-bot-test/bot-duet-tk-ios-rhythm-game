@@ -105,7 +105,7 @@ private struct HealthBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.15))
                 Capsule()
-                    .fill(fraction > 0.3 ? Color.accentColor : .red)
+                    .fill(health > ScoreBoard.dangerHealth ? Color.accentColor : .red)
                     .frame(width: proxy.size.width * fraction)
             }
         }

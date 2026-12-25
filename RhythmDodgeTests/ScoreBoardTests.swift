@@ -42,6 +42,32 @@ final class ScoreBoardTests: XCTestCase {
         XCTAssertEqual(board.obstacleHits, 9)
     }
 
+    func testDangerStartsAtLowHealthAndEndsAfterRecovering() {
+        var board = ScoreBoard()
+        for _ in 0..<3 {
+            board.recordObstacleHit()
+        }
+        XCTAssertEqual(board.health, 40)
+        XCTAssertFalse(board.isInDanger)
+        board.recordObstacleHit()
+        XCTAssertTrue(board.isInDanger)
+        for _ in 0..<5 {
+            board.record(.perfect)
+        }
+        XCTAssertEqual(board.health, ScoreBoard.dangerHealth)
+        XCTAssertTrue(board.isInDanger)
+        board.record(.good)
+        XCTAssertFalse(board.isInDanger)
+    }
+
+    func testNoHealthIsNotDanger() {
+        var board = ScoreBoard()
+        for _ in 0..<5 {
+            board.recordObstacleHit()
+        }
+        XCTAssertFalse(board.isInDanger)
+    }
+
     func testAccuracy() {
         var board = ScoreBoard()
         XCTAssertEqual(board.accuracy, 0)
