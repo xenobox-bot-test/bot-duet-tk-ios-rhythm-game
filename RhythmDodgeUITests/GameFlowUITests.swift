@@ -78,11 +78,17 @@ final class GameFlowUITests: XCTestCase {
         let daily = app.buttons["daily"]
         XCTAssertTrue(daily.waitForExistence(timeout: 20))
         assertSeparate(
-            [app.buttons["settings"], daily, app.buttons["song-neon-run"], app.buttons["song-midnight-drive"],
+            [app.buttons["skins"], app.buttons["settings"], daily, app.buttons["song-neon-run"], app.buttons["song-midnight-drive"],
              app.buttons["song-red-wave"], app.buttons["쉬움"], app.buttons["practice"], app.buttons["start"]],
             in: app
         )
         capture("8-daily", of: app)
+        app.buttons["skins"].tap()
+        XCTAssertTrue(app.buttons["skin-arrow"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["skin-arrow"].isSelected)
+        capture("9-skins", of: app)
+        app.buttons["skins-done"].tap()
+        XCTAssertTrue(app.buttons["skins-done"].waitForNonExistence(timeout: 10))
         daily.tap()
         XCTAssertTrue(app.buttons["pause"].waitForExistence(timeout: 10))
     }

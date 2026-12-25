@@ -12,6 +12,7 @@ struct RootView: View {
             case .playing(let session):
                 GameView(
                     session: session,
+                    skin: flow.skin,
                     onFinish: { flow.finish(cleared: $0) },
                     onRestart: { flow.restart() },
                     onQuit: { flow.showSelection() }
@@ -20,6 +21,7 @@ struct RootView: View {
             case .practice(let practice):
                 PracticeView(
                     practice: practice,
+                    skin: flow.skin,
                     onStart: { flow.startFirstSong() },
                     onQuit: { flow.showSelection() }
                 )

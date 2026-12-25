@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PracticeView: View {
     let practice: Practice
+    let skin: PlayerSkin
     let onStart: () -> Void
     let onQuit: () -> Void
 
@@ -12,6 +13,7 @@ struct PracticeView: View {
             } else {
                 GameView(
                     session: practice.session,
+                    skin: skin,
                     onFinish: { _ in practice.finishStage() },
                     onRestart: { practice.restartStage() },
                     onQuit: onQuit

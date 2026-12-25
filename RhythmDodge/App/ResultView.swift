@@ -30,6 +30,16 @@ struct ResultView: View {
                 .foregroundStyle(result.isNewRecord ? Color.accentColor : .secondary)
                 .accessibilityIdentifier("best-score")
 
+            if !result.unlockedSkins.isEmpty {
+                Label(
+                    "새 모양: \(result.unlockedSkins.map(\.title).joined(separator: ", "))",
+                    systemImage: "sparkles"
+                )
+                .font(.subheadline.bold())
+                .foregroundStyle(.yellow)
+                .accessibilityIdentifier("unlocked")
+            }
+
             TimingChart(points: result.board.timeline)
             Grid(horizontalSpacing: 14, verticalSpacing: 8) {
                 row(

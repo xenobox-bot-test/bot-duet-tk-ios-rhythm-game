@@ -15,7 +15,7 @@ final class GameScene: SKScene {
     private let glow = SKSpriteNode(texture: GameScene.glowTexture)
     private let hitLine = SKShapeNode()
     private let noteLayer = SKNode()
-    private let player = SKShapeNode(path: GameScene.playerPath)
+    private let player: SKShapeNode
     private let shield = SKShapeNode(circleOfRadius: 32)
 
     var onFinish: ((Bool) -> Void)?
@@ -23,10 +23,12 @@ final class GameScene: SKScene {
     init(
         session: GameSession,
         size: CGSize,
+        skin: PlayerSkin = .arrow,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
         self.reducesMotion = reducesMotion
+        player = SKShapeNode(path: skin.path)
         pulse = BeatPulse(beatDuration: session.chart.beatDuration)
         spawner = NoteSpawner(chart: session.chart)
         layout = FieldLayout(size: size)
@@ -131,16 +133,6 @@ private extension GameScene {
             SKColor(red: 1.00, green: 0.35, blue: 0.90, alpha: 1)
         ]
         static let line = SKColor(white: 1, alpha: 0.14)
-    }
-
-    static var playerPath: CGPath {
-        let path = CGMutablePath()
-        path.move(to: CGPoint(x: 0, y: 22))
-        path.addLine(to: CGPoint(x: 20, y: -18))
-        path.addLine(to: CGPoint(x: 0, y: -8))
-        path.addLine(to: CGPoint(x: -20, y: -18))
-        path.closeSubpath()
-        return path
     }
 
     func rebuildField() {
