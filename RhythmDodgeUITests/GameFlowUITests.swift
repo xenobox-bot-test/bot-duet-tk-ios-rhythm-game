@@ -104,6 +104,10 @@ final class GameFlowUITests: XCTestCase {
         music.switches.firstMatch.tap()
         let after = music.value as? String
         XCTAssertNotEqual(before, after)
+        let fast = app.buttons["1.25×"]
+        XCTAssertTrue(fast.isHittable)
+        fast.tap()
+        XCTAssertTrue(fast.isSelected)
         capture("5-settings", of: app)
         app.buttons["settings-done"].tap()
 
@@ -112,6 +116,7 @@ final class GameFlowUITests: XCTestCase {
         settings.tap()
         XCTAssertTrue(music.waitForExistence(timeout: 10))
         XCTAssertEqual(music.value as? String, after)
+        XCTAssertTrue(fast.isSelected)
     }
 
     func testAutoPlayReachesAPerfectResult() {

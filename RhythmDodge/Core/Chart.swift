@@ -47,6 +47,16 @@ struct Chart: Equatable, Sendable {
         )
     }
 
+    func paced(by speed: NoteSpeed) -> Chart {
+        let firstTime = notes.first?.time ?? .infinity
+        return Chart(
+            notes: notes,
+            approachTime: min(approachTime / speed.rawValue, max(firstTime, approachTime)),
+            duration: duration,
+            beatDuration: beatDuration
+        )
+    }
+
     private static func beatPositions(
         count: Int,
         difficulty: Difficulty,
