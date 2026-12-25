@@ -9,6 +9,8 @@ struct ResultView: View {
     let onNextSong: () -> Void
     let onSelectSong: () -> Void
     @State private var appliedOffset: Int?
+    @State private var isRevealed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
@@ -21,6 +23,14 @@ struct ResultView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
                 .background(.black)
+        }
+        .sensoryFeedback(trigger: isRevealed) { _, _ in
+            settings.usesHaptics && result.deservesCelebration ? .success : nil
+        }
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.25)) {
+                isRevealed = true
+            }
         }
     }
 
@@ -36,8 +46,11 @@ struct ResultView: View {
             Text(result.rank.rawValue)
                 .font(.system(size: 80, weight: .black, design: .rounded))
                 .foregroundStyle(result.cleared ? Color.accentColor : .red)
+                .scaleEffect(isRevealed ? 1 : 0.4)
+                .opacity(isRevealed ? 1 : 0)
                 .accessibilityIdentifier("rank")
-            Text(result.board.score, format: .number)
+            Text(isRevealed ? result.board.score : 0, format: .number)
+                .contentTransition(.numericText(value: Double(isRevealed ? result.board.score : 0)))
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .accessibilityIdentifier("final-score")
