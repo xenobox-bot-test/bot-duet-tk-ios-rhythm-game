@@ -13,6 +13,7 @@ struct ScoreBoard: Equatable, Sendable {
     static let dangerHealth = 30
     static let closeDodgePoints = 500
     static let holdPoints = 1000
+    static let milestoneInterval = 50
 
     private(set) var score = 0
     private(set) var combo = 0
@@ -42,6 +43,11 @@ struct ScoreBoard: Equatable, Sendable {
 
     var isInDanger: Bool {
         (1...Self.dangerHealth).contains(health)
+    }
+
+    static func milestone(from old: Int, to new: Int) -> Int? {
+        let reached = new / milestoneInterval
+        return new > old && reached > old / milestoneInterval ? reached * milestoneInterval : nil
     }
 
     var multiplier: Int {

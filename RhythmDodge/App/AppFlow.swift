@@ -108,6 +108,7 @@ final class AppFlow {
 
     func startDaily(on date: Date = .now, autoPlays: Bool = false) {
         let daily = DailyChallenge(date: date)
+        store.forgetDailies(except: daily.song)
         play(
             Selection(song: daily.song, difficulty: daily.difficulty, dailyDate: date),
             autoPlays: autoPlays

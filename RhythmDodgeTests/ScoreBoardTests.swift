@@ -2,6 +2,15 @@ import XCTest
 @testable import RhythmDodge
 
 final class ScoreBoardTests: XCTestCase {
+    func testEveryFiftyInARowIsAMilestone() {
+        XCTAssertNil(ScoreBoard.milestone(from: 48, to: 49))
+        XCTAssertEqual(ScoreBoard.milestone(from: 49, to: 50), 50)
+        XCTAssertNil(ScoreBoard.milestone(from: 50, to: 51))
+        XCTAssertEqual(ScoreBoard.milestone(from: 98, to: 101), 100)
+        XCTAssertNil(ScoreBoard.milestone(from: 100, to: 0))
+        XCTAssertNil(ScoreBoard.milestone(from: 0, to: 0))
+    }
+
     func testMultiplierGrowsWithCombo() {
         var board = ScoreBoard()
         for _ in 0..<10 {
