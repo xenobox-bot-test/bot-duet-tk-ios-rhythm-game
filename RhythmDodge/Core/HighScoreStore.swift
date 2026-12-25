@@ -55,6 +55,13 @@ struct HighScoreStore {
         return true
     }
 
+    func forgetDailies(except song: Song) {
+        let keys = defaults.dictionaryRepresentation().keys
+        for key in keys where key.contains(".daily-") && !key.contains(".\(song.id).") {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
     private func recordRank(_ result: GameResult) {
         guard result.cleared else {
             return

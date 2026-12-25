@@ -56,6 +56,24 @@ final class HighScoreStoreTests: XCTestCase {
         }
     }
 
+    func testOnlyTheDailyBeingPlayedIsKept() throws {
+        try withStore { store, defaults in
+            let days = [0.0, 86_400, 172_800].map { DailyChallenge(date: Date(timeIntervalSince1970: 1_798_000_000 + $0)) }
+            var board = ScoreBoard()
+            board.record(.perfect)
+            for daily in days {
+                _ = store.record(
+                    GameResult(song: daily.song, difficulty: daily.difficulty, cleared: true, board: board)
+                )
+            }
+            _ = store.record(result(3))
+            store.forgetDailies(except: days[2].song)
+            XCTAssertEqual(days.map { store.best(for: $0.song, difficulty: $0.difficulty) }, [0, 0, 1000])
+            XCTAssertEqual(store.best(for: Song.library[0], difficulty: .normal), 3000)
+            XCTAssertNotNil(store.bestRank(for: days[2].song, difficulty: days[2].difficulty))
+        }
+    }
+
     func testRanksAreOrderedFromFailedToS() {
         XCTAssertEqual(GameResult.Rank.allCases.sorted(), [.failed, .c, .b, .a, .s])
     }

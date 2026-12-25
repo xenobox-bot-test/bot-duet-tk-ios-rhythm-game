@@ -9,6 +9,7 @@ final class GameScene: SKScene {
     private var touchLanes: [ObjectIdentifier: Lane] = [:]
     private var shownLane = Lane.center
     private var shownMultiplier = 1
+    private var shownCombo = 0
     private let pulse: BeatPulse
     private let reducesMotion: Bool
 
@@ -90,6 +91,10 @@ final class GameScene: SKScene {
 
     var showsShield: Bool {
         !shield.isHidden
+    }
+
+    var shownMilestone: String? {
+        (field.childNode(withName: "milestone") as? SKLabelNode)?.text
     }
 
     var showsCloseDodge: Bool {
@@ -255,6 +260,37 @@ private extension GameScene {
             showTier(multiplier, color: color)
         }
         shownMultiplier = multiplier
+        if let milestone = ScoreBoard.milestone(from: shownCombo, to: session.board.combo) {
+            showMilestone(milestone)
+        }
+        shownCombo = session.board.combo
+    }
+
+    func showMilestone(_ combo: Int) {
+        let label = SKLabelNode(text: "\(combo) 콤보!")
+        label.name = "milestone"
+        label.fontName = "AppleSDGothicNeo-Bold"
+        label.fontSize = 40
+        label.fontColor = Palette.good
+        label.position = CGPoint(x: size.width / 2, y: size.height * 0.38)
+        label.zPosition = 4
+        field.addChild(label)
+        label.run(.sequence([.wait(forDuration: 0.5), .fadeOut(withDuration: 0.5), .removeFromParent()]))
+        guard !reducesMotion else {
+            return
+        }
+        for lane in Lane.allCases {
+            let ring = SKShapeNode(circleOfRadius: 30)
+            ring.position = CGPoint(x: layout.x(of: lane), y: layout.hitLineY)
+            ring.strokeColor = Palette.good
+            ring.lineWidth = 5
+            ring.zPosition = 1
+            field.addChild(ring)
+            ring.run(.sequence([
+                .group([.scale(to: 3, duration: 0.5), .fadeOut(withDuration: 0.5)]),
+                .removeFromParent()
+            ]))
+        }
     }
 
     func showTier(_ multiplier: Int, color: SKColor) {
