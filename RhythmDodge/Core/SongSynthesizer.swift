@@ -13,7 +13,6 @@ struct SongSynthesizer: Sendable {
     func loop() -> [Float] {
         var samples = [Float](repeating: 0, count: loopLength)
         var generator = SeededGenerator(seed: song.seed)
-        let scale: [Double] = [0, 3, 5, 7, 10]
 
         for step in 0..<(Self.beatsPerLoop * 2) {
             let start = Int((Double(step) / 2 * song.beatDuration * sampleRate).rounded())
@@ -22,7 +21,7 @@ struct SongSynthesizer: Sendable {
             } else {
                 mix(hat(using: &generator), into: &samples, at: start)
             }
-            let semitone = scale.randomElement(using: &generator) ?? 0
+            let semitone = song.mood.scale.randomElement(using: &generator) ?? 0
             mix(bass(semitone: semitone), into: &samples, at: start)
         }
         return samples.map { min(max($0, -1), 1) }

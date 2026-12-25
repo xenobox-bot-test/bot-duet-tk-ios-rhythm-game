@@ -1,11 +1,24 @@
 import Foundation
 
 struct Song: Identifiable, Hashable, Sendable {
+    enum Mood: Sendable {
+        case dark
+        case bright
+
+        var scale: [Double] {
+            switch self {
+            case .dark: [0, 3, 5, 7, 10]
+            case .bright: [0, 2, 4, 7, 9]
+            }
+        }
+    }
+
     let id: String
     let title: String
     let beatsPerMinute: Double
     let beatCount: Int
     let seed: UInt64
+    var mood = Mood.dark
 
     var beatDuration: TimeInterval {
         60 / beatsPerMinute
@@ -14,7 +27,9 @@ struct Song: Identifiable, Hashable, Sendable {
     static let library: [Song] = [
         Song(id: "neon-run", title: "네온 런", beatsPerMinute: 110, beatCount: 72, seed: 11),
         Song(id: "midnight-drive", title: "심야 질주", beatsPerMinute: 126, beatCount: 96, seed: 23),
-        Song(id: "red-wave", title: "붉은 파도", beatsPerMinute: 142, beatCount: 112, seed: 47)
+        Song(id: "red-wave", title: "붉은 파도", beatsPerMinute: 142, beatCount: 112, seed: 47),
+        Song(id: "dawn-walk", title: "새벽 산책", beatsPerMinute: 96, beatCount: 64, seed: 71, mood: .bright),
+        Song(id: "star-storm", title: "별빛 폭풍", beatsPerMinute: 148, beatCount: 128, seed: 89, mood: .bright)
     ]
 }
 
