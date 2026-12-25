@@ -35,6 +35,17 @@ final class GameSceneTests: XCTestCase {
         XCTAssertEqual(session.lane, .center)
     }
 
+    func testATapLightsOnlyItsLane() {
+        let scene = makeScene([])
+        scene.tap(.left, at: 99)
+        XCTAssertEqual(scene.brightness(of: .left), 0)
+        scene.update(100)
+        scene.tap(.left, at: 100.2)
+        XCTAssertGreaterThan(scene.brightness(of: .left), 0)
+        XCTAssertEqual(scene.brightness(of: .center), 0)
+        XCTAssertEqual(scene.brightness(of: .right), 0)
+    }
+
     func testResizeKeepsThePlayerOnTheHitLine() {
         let scene = makeScene([])
         scene.size = CGSize(width: 600, height: 1000)
