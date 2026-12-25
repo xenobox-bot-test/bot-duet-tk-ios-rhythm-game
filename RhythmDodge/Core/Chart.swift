@@ -52,6 +52,7 @@ struct Chart: Equatable, Sendable {
         }
 
         let lastTime = notes.last?.time ?? 0
+        notes += Self.secondWalls(for: notes, rate: difficulty.doubleWallRate, seed: song.seed)
         self.init(
             notes: notes,
             approachTime: difficulty.approachTime,
@@ -90,6 +91,23 @@ struct Chart: Equatable, Sendable {
         }
     }
 
+    private static func secondWalls(for notes: [Note], rate: Double, seed: UInt64) -> [Note] {
+        guard rate > 0 else {
+            return []
+        }
+        var generator = SeededGenerator(seed: ~seed)
+        var walls: [Note] = []
+        for (index, note) in notes.enumerated() where note.kind == .obstacle {
+            guard Double.random(in: 0..<1, using: &generator) < rate,
+                  let next = notes[(index + 1)...].first(where: { $0.kind.isHittable }),
+                  let lane = Lane.allCases.first(where: { $0 != note.lane && $0 != next.lane }) else {
+                continue
+            }
+            walls.append(Note(id: notes.count + walls.count, kind: .obstacle, lane: lane, time: note.time))
+        }
+        return walls
+    }
+
     private static func isHold(_ index: Int) -> Bool {
         (index + 1) % holdInterval == holdOffset
     }
@@ -110,5 +128,9 @@ private extension Difficulty {
         case .normal: 0.45
         case .hard: 0.7
         }
+    }
+
+    var doubleWallRate: Double {
+        self == .hard ? 0.35 : 0
     }
 }

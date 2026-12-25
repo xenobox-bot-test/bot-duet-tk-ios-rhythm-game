@@ -52,6 +52,25 @@ final class ChartTests: XCTestCase {
         }
     }
 
+    func testOnlyHardChartsBlockTwoLanesAndLeaveTheNextNoteOpen() {
+        for song in Song.library {
+            for difficulty in Difficulty.allCases {
+                let name = "\(song.id)-\(difficulty.rawValue)"
+                let notes = Chart(song: song, difficulty: difficulty).notes
+                let walls = Dictionary(grouping: notes.filter { $0.kind == .obstacle }, by: \.time)
+                let doubles = walls.filter { $0.value.count > 1 }
+                XCTAssertEqual(doubles.isEmpty, difficulty != .hard, name)
+                XCTAssertLessThan(doubles.count, walls.count, name)
+                for (time, pair) in doubles {
+                    let next = notes.first { $0.time > time && $0.kind.isHittable }
+                    XCTAssertEqual(pair.count, 2, name)
+                    XCTAssertEqual(Set(pair.map(\.lane)).count, 2, name)
+                    XCTAssertFalse(pair.contains { $0.lane == next?.lane }, name)
+                }
+            }
+        }
+    }
+
     func testHarderDifficultyHasMoreNotes() {
         for song in Song.library {
             let counts = Difficulty.allCases.map { Chart(song: song, difficulty: $0).notes.count }
