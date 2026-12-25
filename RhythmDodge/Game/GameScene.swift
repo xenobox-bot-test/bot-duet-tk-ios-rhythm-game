@@ -6,16 +6,27 @@ final class GameScene: SKScene {
     private var layout: FieldLayout
     private var activeNotes: [Int: (note: Note, node: SKShapeNode)] = [:]
     private var shownLane = Lane.center
+    private var shownMultiplier = 1
+    private let pulse: BeatPulse
+    private let reducesMotion: Bool
 
     private let field = SKNode()
     private let laneLayer = SKNode()
+    private let glow = SKSpriteNode(texture: GameScene.glowTexture)
+    private let hitLine = SKShapeNode()
     private let noteLayer = SKNode()
     private let player = SKShapeNode(path: GameScene.playerPath)
 
     var onFinish: ((Bool) -> Void)?
 
-    init(session: GameSession, size: CGSize) {
+    init(
+        session: GameSession,
+        size: CGSize,
+        reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
+    ) {
         self.session = session
+        self.reducesMotion = reducesMotion
+        pulse = BeatPulse(beatDuration: session.chart.beatDuration)
         spawner = NoteSpawner(chart: session.chart)
         layout = FieldLayout(size: size)
         super.init(size: size)
@@ -27,7 +38,14 @@ final class GameScene: SKScene {
         player.glowWidth = 4
         player.zPosition = 3
         noteLayer.zPosition = 2
+        glow.anchorPoint = .zero
+        glow.blendMode = .add
+        glow.colorBlendFactor = 1
+        glow.zPosition = -1
+        hitLine.lineWidth = 3
+        field.addChild(glow)
         field.addChild(laneLayer)
+        field.addChild(hitLine)
         field.addChild(noteLayer)
         field.addChild(player)
         addChild(field)
@@ -41,6 +59,14 @@ final class GameScene: SKScene {
 
     var visibleNoteIDs: Set<Int> {
         Set(activeNotes.keys)
+    }
+
+    var glowStrength: CGFloat {
+        glow.alpha
+    }
+
+    var glowColor: UIColor {
+        glow.color
     }
 
     var playerPosition: CGPoint {
@@ -66,6 +92,7 @@ final class GameScene: SKScene {
         }
         render(events)
         placeNotes()
+        updateBackground()
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -86,6 +113,12 @@ private extension GameScene {
         static let good = SKColor(red: 1.00, green: 0.85, blue: 0.30, alpha: 1)
         static let early = SKColor(red: 0.45, green: 0.75, blue: 1.00, alpha: 1)
         static let late = SKColor(red: 1.00, green: 0.60, blue: 0.35, alpha: 1)
+        static let tiers = [
+            beat,
+            SKColor(red: 0.35, green: 1.00, blue: 0.55, alpha: 1),
+            SKColor(red: 1.00, green: 0.80, blue: 0.25, alpha: 1),
+            SKColor(red: 1.00, green: 0.35, blue: 0.90, alpha: 1)
+        ]
         static let line = SKColor(white: 1, alpha: 0.14)
     }
 
@@ -105,16 +138,59 @@ private extension GameScene {
             let x = layout.laneWidth * CGFloat(index)
             laneLayer.addChild(line(from: CGPoint(x: x, y: 0), to: CGPoint(x: x, y: size.height), width: 1))
         }
-        let hitLine = line(
-            from: CGPoint(x: 0, y: layout.hitLineY),
-            to: CGPoint(x: size.width, y: layout.hitLineY),
-            width: 3
-        )
-        hitLine.strokeColor = Palette.beat.withAlphaComponent(0.6)
-        laneLayer.addChild(hitLine)
+        let hitPath = CGMutablePath()
+        hitPath.move(to: CGPoint(x: 0, y: layout.hitLineY))
+        hitPath.addLine(to: CGPoint(x: size.width, y: layout.hitLineY))
+        hitLine.path = hitPath
+        glow.size = CGSize(width: size.width, height: size.height * 0.75)
+        updateBackground()
         player.removeAllActions()
         player.position = CGPoint(x: layout.x(of: shownLane), y: layout.hitLineY)
         placeNotes()
+    }
+
+    static var glowTexture: SKTexture {
+        let size = CGSize(width: 4, height: 256)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            let colors = [UIColor.white.withAlphaComponent(0).cgColor, UIColor.white.cgColor] as CFArray
+            guard let gradient = CGGradient(colorsSpace: nil, colors: colors, locations: [0, 1]) else {
+                return
+            }
+            context.cgContext.drawLinearGradient(
+                gradient,
+                start: .zero,
+                end: CGPoint(x: 0, y: size.height),
+                options: []
+            )
+        }
+        return SKTexture(image: image)
+    }
+
+    func updateBackground() {
+        let multiplier = session.board.multiplier
+        let color = Palette.tiers[min(multiplier, Palette.tiers.count) - 1]
+        let strength = reducesMotion ? 0.3 : pulse.strength(at: session.time)
+        glow.color = color
+        glow.alpha = (0.05 + 0.05 * CGFloat(multiplier)) * CGFloat(0.4 + 0.6 * strength)
+        hitLine.strokeColor = color
+        hitLine.alpha = 0.5 + 0.5 * CGFloat(strength)
+        if multiplier > shownMultiplier {
+            showTier(multiplier, color: color)
+        }
+        shownMultiplier = multiplier
+    }
+
+    func showTier(_ multiplier: Int, color: SKColor) {
+        let label = SKLabelNode(text: "×\(multiplier)")
+        label.name = "tier"
+        label.fontName = "AvenirNext-Heavy"
+        label.fontSize = 72
+        label.fontColor = color
+        label.position = CGPoint(x: size.width / 2, y: size.height * 0.45)
+        label.zPosition = 4
+        field.addChild(label)
+        let rise = reducesMotion ? SKAction.wait(forDuration: 0.6) : .scale(to: 1.5, duration: 0.6)
+        label.run(.sequence([.group([rise, .fadeOut(withDuration: 0.6)]), .removeFromParent()]))
     }
 
     func line(from start: CGPoint, to end: CGPoint, width: CGFloat) -> SKShapeNode {
@@ -237,6 +313,10 @@ private extension GameScene {
     }
 
     func showObstacleHit() {
+        addBurst(at: player.position, color: Palette.obstacle)
+        guard !reducesMotion else {
+            return
+        }
         field.removeAction(forKey: "shake")
         field.position = .zero
         field.run(.sequence([
@@ -244,6 +324,5 @@ private extension GameScene {
             .moveTo(x: 10, duration: 0.06),
             .moveTo(x: 0, duration: 0.04)
         ]), withKey: "shake")
-        addBurst(at: player.position, color: Palette.obstacle)
     }
 }

@@ -4,6 +4,8 @@ struct HUDView: View {
     let board: ScoreBoard
     let progress: Double
     let onPause: () -> Void
+    @State private var pops = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 10) {
@@ -57,7 +59,17 @@ struct HUDView: View {
                 .font(.caption.bold())
         }
         .opacity(0.8)
+        .scaleEffect(pops ? 1.15 : 1)
         .padding(.top, 24)
+        .onChange(of: board.combo) {
+            guard !reduceMotion else {
+                return
+            }
+            pops = true
+            withAnimation(.easeOut(duration: 0.18)) {
+                pops = false
+            }
+        }
     }
 }
 
