@@ -67,6 +67,10 @@ final class GameSession {
         chart.duration > 0 ? min(engine.time / chart.duration, 1) : 0
     }
 
+    var statusText: String {
+        "곡의 \(Int(reachedProgress * 100))% · \(board.score.formatted())점"
+    }
+
     var lead: Int? {
         rival?.score(at: progress).map { board.score - $0 }
     }

@@ -45,6 +45,15 @@ final class GameSessionTests: XCTestCase {
         XCTAssertEqual(session.tap(.left, at: 154), [.judged(note, .perfect)])
     }
 
+    func testTheStatusShowsProgressAndScore() {
+        let session = makeSession()
+        XCTAssertEqual(session.statusText, "곡의 0% · 0점")
+        _ = session.frame(at: 0)
+        _ = session.tap(.left, at: 2)
+        _ = session.frame(at: 3)
+        XCTAssertEqual(session.statusText, "곡의 75% · \(1000.formatted())점")
+    }
+
     func testBackgroundGapAfterPauseIsNotCounted() {
         let session = makeSession()
         _ = session.frame(at: 100)
