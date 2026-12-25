@@ -98,29 +98,48 @@ struct SongSelectView: View {
             }
             .pickerStyle(.segmented)
 
-            Button {
-                flow.startPractice()
-            } label: {
-                Label("처음이신가요? 연습하기", systemImage: "graduationcap.fill")
-                    .font(.subheadline.bold())
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
-            .accessibilityIdentifier("practice")
-
-            Button {
-                flow.start()
-            } label: {
-                Text("시작")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .foregroundStyle(.black)
-            .accessibilityIdentifier("start")
+            startButtons
+                .controlSize(.large)
         }
+    }
+
+    @ViewBuilder
+    private var startButtons: some View {
+        if flow.isNewcomer {
+            practiceButton(title: "처음이신가요? 연습하기")
+            startButton
+        } else {
+            HStack(spacing: 12) {
+                practiceButton(title: "연습")
+                    .fixedSize(horizontal: true, vertical: false)
+                startButton
+            }
+        }
+    }
+
+    private func practiceButton(title: String) -> some View {
+        Button {
+            flow.startPractice()
+        } label: {
+            Label(title, systemImage: "graduationcap.fill")
+                .font(.subheadline.bold())
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityIdentifier("practice")
+    }
+
+    private var startButton: some View {
+        Button {
+            flow.start()
+        } label: {
+            Text("시작")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .foregroundStyle(.black)
+        .accessibilityIdentifier("start")
     }
 }
 

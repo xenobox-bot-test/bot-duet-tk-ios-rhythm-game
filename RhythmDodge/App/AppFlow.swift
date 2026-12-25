@@ -98,6 +98,10 @@ final class AppFlow {
         }
     }
 
+    var isNewcomer: Bool {
+        progress.clears == 0
+    }
+
     var nextSong: Song {
         guard let current, let index = Song.library.firstIndex(of: current.song) else {
             return song
