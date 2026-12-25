@@ -30,7 +30,12 @@ struct GameView: View {
             DangerOverlay(isVisible: session.board.isInDanger)
             HUDView(board: session.board, best: session.best, progress: session.progress, onPause: { session.pause() })
             if session.state.phase == .paused {
-                PauseMenu(onResume: { session.resume() }, onRestart: onRestart, onQuit: onQuit)
+                PauseMenu(
+                    isInterrupted: session.isInterrupted,
+                    onResume: { session.resume() },
+                    onRestart: onRestart,
+                    onQuit: onQuit
+                )
             }
             if let countdown = session.countdown {
                 Text("\(countdown)")
@@ -47,6 +52,7 @@ struct GameView: View {
 }
 
 private struct PauseMenu: View {
+    let isInterrupted: Bool
     let onResume: () -> Void
     let onRestart: () -> Void
     let onQuit: () -> Void
@@ -57,12 +63,18 @@ private struct PauseMenu: View {
             VStack(spacing: 12) {
                 Text("일시정지")
                     .font(.title.bold())
-                    .padding(.bottom, 12)
+                if isInterrupted {
+                    Label("소리 연결이 바뀌어서 멈췄어요", systemImage: "headphones")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("interrupted")
+                }
                 Button(action: onResume) {
                     Text("계속하기").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(.black)
+                .padding(.top, 12)
                 .accessibilityIdentifier("resume")
                 Button(action: onRestart) {
                     Text("다시 시작").frame(maxWidth: .infinity)

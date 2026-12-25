@@ -3,10 +3,11 @@ import UIKit
 
 @MainActor
 protocol GameFeedback: AnyObject {
+    var onInterruption: (() -> Void)? { get set }
     func prepare()
     func start()
     func pause()
-    func resume()
+    func resume(at time: TimeInterval)
     func stop()
     func play(_ event: GameEvent)
 }
@@ -22,11 +23,16 @@ final class LiveFeedback: GameFeedback {
         case block
     }
 
+    var onInterruption: (() -> Void)?
+
     private let settings: GameSettings
+    private let synthesizer: SongSynthesizer
+    private let watcher = AudioInterruptionWatcher()
     private let engine = AVAudioEngine()
     private let music = AVAudioPlayerNode()
     private let effects = AVAudioPlayerNode()
-    private let loop: AVAudioPCMBuffer?
+    private let format: AVAudioFormat?
+    private let samples: [Float]
     private let effectBuffers: [Effect: AVAudioPCMBuffer]
     private let lightImpact = UIImpactFeedbackGenerator(style: .light)
     private let heavyImpact = UIImpactFeedbackGenerator(style: .heavy)
@@ -35,7 +41,9 @@ final class LiveFeedback: GameFeedback {
         self.settings = settings
         let synthesizer = SongSynthesizer(song: song, sampleRate: 22_050)
         let format = AVAudioFormat(standardFormatWithSampleRate: synthesizer.sampleRate, channels: 1)
-        loop = AVAudioPCMBuffer.mono(synthesizer.loop(), format: format)
+        self.synthesizer = synthesizer
+        self.format = format
+        samples = settings.playsMusic ? synthesizer.loop() : []
         var buffers: [Effect: AVAudioPCMBuffer] = [:]
         for effect in Effect.allCases {
             let samples = switch effect {
@@ -59,10 +67,12 @@ final class LiveFeedback: GameFeedback {
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
         lightImpact.prepare()
         heavyImpact.prepare()
-        guard startEngine(), let loop, settings.playsMusic else {
-            return
+        watcher.start(for: engine) { [weak self] interruption in
+            self?.handle(interruption)
         }
-        music.scheduleBuffer(loop, at: nil, options: .loops)
+        if startEngine() {
+            scheduleMusic(from: 0)
+        }
     }
 
     func start() {
@@ -78,15 +88,21 @@ final class LiveFeedback: GameFeedback {
         effects.pause()
     }
 
-    func resume() {
+    func resume(at time: TimeInterval) {
+        let wasStopped = !engine.isRunning
         guard startEngine() else {
             return
+        }
+        if wasStopped {
+            music.stop()
+            scheduleMusic(from: time)
         }
         music.play()
         effects.play()
     }
 
     func stop() {
+        watcher.stop()
         music.stop()
         effects.stop()
         engine.stop()
@@ -122,6 +138,24 @@ final class LiveFeedback: GameFeedback {
         case .obstacleDodged, .finished:
             break
         }
+    }
+
+    private func handle(_ interruption: AudioInterruption) {
+        guard interruption != .engineReset || !engine.isRunning else {
+            return
+        }
+        onInterruption?()
+    }
+
+    private func scheduleMusic(from time: TimeInterval) {
+        guard settings.playsMusic, let loop = AVAudioPCMBuffer.mono(samples, format: format) else {
+            return
+        }
+        let position = synthesizer.loopPosition(at: time)
+        if position > 0, let rest = AVAudioPCMBuffer.mono(Array(samples[position...]), format: format) {
+            music.scheduleBuffer(rest, at: nil, options: [])
+        }
+        music.scheduleBuffer(loop, at: nil, options: .loops)
     }
 
     private func vibrate(_ generator: UIImpactFeedbackGenerator, intensity: CGFloat = 1) {
