@@ -2,6 +2,7 @@ import SwiftUI
 
 struct StatsView: View {
     let stats: PlayerStats
+    let progress: PlayerProgress
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -51,7 +52,41 @@ struct StatsView: View {
                 row("풀콤보", "\(stats.fullCombos.formatted())번", icon: "crown.fill")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
             }
+            Section("업적 \(Achievement.earned(with: stats, progress).count)/\(Achievement.allCases.count)") {
+                ForEach(Achievement.allCases) { achievement in
+                    row(for: achievement)
+                }
+            }
         }
+    }
+
+    private func row(for achievement: Achievement) -> some View {
+        let count = achievement.count(in: stats, progress)
+        let isEarned = count >= achievement.target
+        return HStack(spacing: 14) {
+            Image(systemName: isEarned ? achievement.icon : "lock.fill")
+                .foregroundStyle(isEarned ? Color.yellow : .secondary)
+                .frame(width: 26)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(achievement.title)
+                    .foregroundStyle(isEarned ? .primary : .secondary)
+                Text(achievement.requirement)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if !isEarned, achievement.target > 1 {
+                    ProgressView(value: Double(count), total: Double(achievement.target))
+                        .accessibilityHidden(true)
+                }
+            }
+            Spacer()
+            Text(isEarned ? "달성" : "\(count.formatted())/\(achievement.target.formatted())")
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(isEarned ? Color.yellow : .secondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("achievement-\(achievement.rawValue)")
     }
 
     private func row(_ title: String, _ value: String, icon: String) -> some View {

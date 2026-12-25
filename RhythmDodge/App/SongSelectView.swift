@@ -28,7 +28,7 @@ struct SongSelectView: View {
             SkinPickerView(flow: flow)
         }
         .sheet(isPresented: $showsStats) {
-            StatsView(stats: flow.stats)
+            StatsView(stats: flow.stats, progress: flow.progress)
         }
         .sheet(isPresented: $showsSettings) {
             SettingsView(settings: $flow.settings, isReminderDenied: flow.isReminderDenied)

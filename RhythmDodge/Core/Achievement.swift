@@ -1,0 +1,90 @@
+enum Achievement: String, CaseIterable, Identifiable, Sendable {
+    case firstClear
+    case regular
+    case combo
+    case fullCombo
+    case flawless
+    case perfects
+    case topRanks
+    case closeDodges
+    case streak
+    case hour
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .firstClear: "첫 클리어"
+        case .regular: "단골손님"
+        case .combo: "끊기지 않는 흐름"
+        case .fullCombo: "흠잡을 데 없음"
+        case .flawless: "풀콤보 장인"
+        case .perfects: "정확한 손끝"
+        case .topRanks: "S등급 수집가"
+        case .closeDodges: "간발의 차"
+        case .streak: "일주일 개근"
+        case .hour: "한 시간의 리듬"
+        }
+    }
+
+    var requirement: String {
+        switch self {
+        case .firstClear: "곡 1번 클리어"
+        case .regular: "곡 50번 클리어"
+        case .combo: "한 판에서 100콤보"
+        case .fullCombo: "풀콤보 1번"
+        case .flawless: "풀콤보 10번"
+        case .perfects: "Perfect 1000개"
+        case .topRanks: "S등급 5번"
+        case .closeDodges: "아슬아슬하게 100번 피하기"
+        case .streak: "오늘의 도전 7일 연속"
+        case .hour: "60분 플레이"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .firstClear: "flag.fill"
+        case .regular: "music.note.list"
+        case .combo: "flame.fill"
+        case .fullCombo: "checkmark.seal.fill"
+        case .flawless: "crown.fill"
+        case .perfects: "star.fill"
+        case .topRanks: "trophy.fill"
+        case .closeDodges: "wind"
+        case .streak: "calendar"
+        case .hour: "clock.fill"
+        }
+    }
+
+    var target: Int {
+        switch self {
+        case .firstClear, .fullCombo: 1
+        case .topRanks: 5
+        case .streak: 7
+        case .flawless: 10
+        case .regular: 50
+        case .hour: 60
+        case .combo, .closeDodges: 100
+        case .perfects: 1000
+        }
+    }
+
+    func count(in stats: PlayerStats, _ progress: PlayerProgress) -> Int {
+        let count = switch self {
+        case .firstClear, .regular: progress.clears
+        case .combo: stats.bestCombo
+        case .fullCombo, .flawless: stats.fullCombos
+        case .perfects: stats.perfects
+        case .topRanks: progress.topRanks
+        case .closeDodges: stats.closeDodges
+        case .streak: progress.bestStreak
+        case .hour: Int(stats.seconds / 60)
+        }
+        return min(count, target)
+    }
+
+    static func earned(with stats: PlayerStats, _ progress: PlayerProgress) -> [Achievement] {
+        allCases.filter { $0.count(in: stats, progress) >= $0.target }
+    }
+}
