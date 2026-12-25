@@ -16,6 +16,7 @@ final class GameScene: SKScene {
     private let laneLayer = SKNode()
     private let glow = SKSpriteNode(texture: GameScene.glowTexture)
     private let hitLine = SKShapeNode()
+    private let laneLights = Lane.allCases.map { _ in SKSpriteNode(texture: GameScene.glowTexture) }
     private let noteLayer = SKNode()
     private let player: SKShapeNode
     private let shield = SKShapeNode(circleOfRadius: 32)
@@ -54,6 +55,14 @@ final class GameScene: SKScene {
         glow.zPosition = -1
         hitLine.lineWidth = 3
         field.addChild(glow)
+        for light in laneLights {
+            light.anchorPoint = .zero
+            light.blendMode = .add
+            light.color = Palette.beat
+            light.colorBlendFactor = 1
+            light.alpha = 0
+            field.addChild(light)
+        }
         field.addChild(laneLayer)
         field.addChild(hitLine)
         field.addChild(noteLayer)
@@ -85,6 +94,10 @@ final class GameScene: SKScene {
 
     var showsCloseDodge: Bool {
         field.childNode(withName: "close-dodge") != nil
+    }
+
+    func brightness(of lane: Lane) -> CGFloat {
+        laneLights[lane.rawValue].alpha
     }
 
     var heldTailLength: CGFloat? {
@@ -136,6 +149,9 @@ final class GameScene: SKScene {
     }
 
     func tap(_ lane: Lane, at timestamp: TimeInterval) {
+        if session.state.acceptsInput {
+            lightUp(lane)
+        }
         render(session.tap(lane, at: timestamp))
     }
 
@@ -149,6 +165,7 @@ final class GameScene: SKScene {
                   !touchLanes.values.contains(lane) else {
                 continue
             }
+            fadeLight(of: lane)
             release(lane, at: touch.timestamp)
         }
     }
@@ -182,10 +199,28 @@ private extension GameScene {
         hitPath.addLine(to: CGPoint(x: size.width, y: layout.hitLineY))
         hitLine.path = hitPath
         glow.size = CGSize(width: size.width, height: size.height * 0.75)
+        for lane in Lane.allCases {
+            let light = laneLights[lane.rawValue]
+            light.size = CGSize(width: layout.laneWidth, height: size.height * 0.6)
+            light.position = CGPoint(x: layout.laneWidth * CGFloat(lane.rawValue), y: 0)
+        }
         updateBackground()
         player.removeAllActions()
         player.position = CGPoint(x: layout.x(of: shownLane), y: layout.hitLineY)
         placeNotes()
+    }
+
+    func lightUp(_ lane: Lane) {
+        let light = laneLights[lane.rawValue]
+        light.removeAllActions()
+        light.alpha = 0.4
+        if !touchLanes.values.contains(lane) {
+            fadeLight(of: lane)
+        }
+    }
+
+    func fadeLight(of lane: Lane) {
+        laneLights[lane.rawValue].run(.fadeOut(withDuration: 0.25))
     }
 
     static var glowTexture: SKTexture {
