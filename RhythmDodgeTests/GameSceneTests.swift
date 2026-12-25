@@ -46,6 +46,21 @@ final class GameSceneTests: XCTestCase {
         XCTAssertEqual(scene.brightness(of: .right), 0)
     }
 
+    func testTheLaneGlowsRedBeforeAnObstacleArrives() {
+        let scene = makeScene([Note(id: 0, kind: .obstacle, lane: .center, time: 2)])
+        scene.update(100)
+        scene.update(101.2)
+        XCTAssertEqual(scene.warningStrength, 0)
+        scene.update(101.6)
+        let early = scene.warningStrength
+        XCTAssertGreaterThan(early, 0)
+        scene.update(101.85)
+        XCTAssertGreaterThan(scene.warningStrength, early)
+        scene.tap(.left, at: 101.86)
+        scene.update(101.87)
+        XCTAssertEqual(scene.warningStrength, 0)
+    }
+
     func testResizeKeepsThePlayerOnTheHitLine() {
         let scene = makeScene([])
         scene.size = CGSize(width: 600, height: 1000)
