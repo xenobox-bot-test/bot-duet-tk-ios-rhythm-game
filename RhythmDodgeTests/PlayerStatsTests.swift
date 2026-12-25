@@ -29,6 +29,28 @@ final class PlayerStatsTests: XCTestCase {
         XCTAssertEqual(stats.timeText, "2분")
     }
 
+    func testTheAccuracyTrendKeepsTheLatestGames() {
+        var stats = PlayerStats()
+        XCTAssertEqual(stats.accuracyTrend, [])
+        stats.add(result(0, misses: 1, cleared: false), seconds: 1)
+        XCTAssertEqual(stats.accuracyTrend, [0])
+        (0..<PlayerStats.trendLimit - 1).forEach { _ in stats.add(result(1, misses: 1), seconds: 1) }
+        XCTAssertEqual(stats.accuracyTrend.count, PlayerStats.trendLimit)
+        XCTAssertEqual(stats.accuracyTrend.first, 0)
+        stats.add(result(4), seconds: 1)
+        XCTAssertEqual(stats.accuracyTrend.count, PlayerStats.trendLimit)
+        XCTAssertEqual(stats.accuracyTrend.first, 0.5)
+        XCTAssertEqual(stats.accuracyTrend.last, 1)
+    }
+
+    func testStatsSavedBeforeTheTrendAreStillRead() throws {
+        let saved = #"{"plays":7,"clears":3,"fullCombos":1,"perfects":90,"bestCombo":40,"closeDodges":2,"seconds":300}"#
+        let stats = try JSONDecoder().decode(PlayerStats.self, from: Data(saved.utf8))
+        XCTAssertEqual(stats.plays, 7)
+        XCTAssertEqual(stats.bestCombo, 40)
+        XCTAssertEqual(stats.accuracyTrend, [])
+    }
+
     func testLongPlayIsShownInHours() {
         var stats = PlayerStats()
         stats.add(result(1), seconds: 3_600 + 5 * 60)
