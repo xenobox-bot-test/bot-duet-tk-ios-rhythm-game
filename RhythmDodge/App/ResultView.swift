@@ -56,7 +56,7 @@ struct ResultView: View {
                 )
                 row(
                     ("빠름 · 느림", "\(result.board.earlyCount) · \(result.board.lateCount)"),
-                    ("보호막", "\(result.board.blockedObstacles)")
+                    ("보호막 · 아슬", "\(result.board.blockedObstacles) · \(result.board.closeDodges)")
                 )
             }
             .font(.subheadline)

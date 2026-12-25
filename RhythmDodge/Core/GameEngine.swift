@@ -4,7 +4,7 @@ enum GameEvent: Equatable, Sendable {
     case judged(Note, Judgement, TimingSide? = nil)
     case obstacleHit(Note)
     case obstacleBlocked(Note)
-    case obstacleDodged(Note)
+    case obstacleDodged(Note, isClose: Bool = false)
     case finished(cleared: Bool)
 }
 
@@ -16,6 +16,7 @@ struct GameEngine: Sendable {
     }
 
     static let obstacleHalfWidth: TimeInterval = 0.08
+    static let closeDodgeWindow: TimeInterval = 0.15
 
     let chart: Chart
     let inputOffset: TimeInterval
@@ -26,6 +27,7 @@ struct GameEngine: Sendable {
     private(set) var hasShield = false
     private var track: NoteTrack
     private var obstacles: [Note]
+    private var departures: [Lane: TimeInterval] = [:]
 
     init(chart: Chart, window: JudgementWindow = .standard, inputOffset: TimeInterval = 0) {
         self.chart = chart
@@ -58,7 +60,10 @@ struct GameEngine: Sendable {
         guard phase == .playing else {
             return events
         }
-        lane = newLane
+        if lane != newLane {
+            departures[lane] = tapTime
+            lane = newLane
+        }
         events += advance(to: tapTime)
         guard phase == .playing else {
             return events
@@ -134,11 +139,24 @@ private extension GameEngine {
                 events.append(.obstacleHit(note))
             }
         case .passObstacle(let index, _):
-            events.append(.obstacleDodged(obstacles.remove(at: index)))
+            let note = obstacles.remove(at: index)
+            let isClose = isCloseDodge(note)
+            if isClose {
+                board.recordCloseDodge()
+            }
+            events.append(.obstacleDodged(note, isClose: isClose))
         }
         if board.health == 0 {
             finish(as: .failed, events: &events)
         }
+    }
+
+    func isCloseDodge(_ note: Note) -> Bool {
+        guard let departure = departures[note.lane] else {
+            return false
+        }
+        let margin = note.time - Self.obstacleHalfWidth - departure
+        return (0...Self.closeDodgeWindow).contains(margin)
     }
 
     mutating func finish(as result: Phase, events: inout [GameEvent]) {

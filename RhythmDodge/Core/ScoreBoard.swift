@@ -9,6 +9,7 @@ struct TimingPoint: Equatable, Sendable {
 struct ScoreBoard: Equatable, Sendable {
     static let maximumHealth = 100
     static let obstacleDamage = 20
+    static let closeDodgePoints = 500
 
     private(set) var score = 0
     private(set) var combo = 0
@@ -16,6 +17,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var health = ScoreBoard.maximumHealth
     private(set) var obstacleHits = 0
     private(set) var blockedObstacles = 0
+    private(set) var closeDodges = 0
     private(set) var counts: [Judgement: Int] = [:]
     private(set) var earlyCount = 0
     private(set) var lateCount = 0
@@ -68,6 +70,11 @@ struct ScoreBoard: Equatable, Sendable {
 
     mutating func recordBlockedObstacle() {
         blockedObstacles += 1
+    }
+
+    mutating func recordCloseDodge() {
+        closeDodges += 1
+        score += Self.closeDodgePoints
     }
 
     mutating func recordObstacleHit() {

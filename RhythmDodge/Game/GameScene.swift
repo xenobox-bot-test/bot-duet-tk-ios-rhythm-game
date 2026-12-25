@@ -81,6 +81,10 @@ final class GameScene: SKScene {
         !shield.isHidden
     }
 
+    var showsCloseDodge: Bool {
+        field.childNode(withName: "close-dodge") != nil
+    }
+
     var playerPosition: CGPoint {
         player.position
     }
@@ -262,8 +266,10 @@ private extension GameScene {
             case .obstacleHit(let note):
                 removeNode(for: note)
                 showObstacleHit()
-            case .obstacleDodged:
-                break
+            case .obstacleDodged(_, let isClose):
+                if isClose {
+                    showCloseDodge()
+                }
             case .finished(let cleared):
                 onFinish?(cleared)
             }
@@ -312,6 +318,19 @@ private extension GameScene {
             .group([.moveBy(x: 0, y: 30, duration: 0.4), .fadeOut(withDuration: 0.4)]),
             .removeFromParent()
         ]))
+    }
+
+    func showCloseDodge() {
+        let label = SKLabelNode(text: "아슬아슬! +\(ScoreBoard.closeDodgePoints)")
+        label.name = "close-dodge"
+        label.fontName = "AppleSDGothicNeo-Bold"
+        label.fontSize = 18
+        label.fontColor = Palette.good
+        label.position = CGPoint(x: size.width / 2, y: layout.hitLineY - 64)
+        label.zPosition = 4
+        field.childNode(withName: "close-dodge")?.removeFromParent()
+        field.addChild(label)
+        label.run(.sequence([.wait(forDuration: 0.3), .fadeOut(withDuration: 0.4), .removeFromParent()]))
     }
 
     func addBurst(at position: CGPoint, color: SKColor) {

@@ -41,7 +41,7 @@ final class GameEngineTests: XCTestCase {
         let block = obstacle(0, .center, 1)
         var game = engine([block])
         XCTAssertEqual(game.tap(.right, at: 0.9), [])
-        XCTAssertEqual(game.advance(to: 1.2), [.obstacleDodged(block)])
+        XCTAssertEqual(game.advance(to: 1.2), [.obstacleDodged(block, isClose: true)])
         XCTAssertEqual(game.board.health, 100)
     }
 

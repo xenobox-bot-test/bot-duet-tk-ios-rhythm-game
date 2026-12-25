@@ -112,6 +112,8 @@ final class LiveFeedback: GameFeedback {
         case .obstacleHit:
             play(.obstacle)
             vibrate(heavyImpact)
+        case .obstacleDodged(_, isClose: true):
+            vibrate(lightImpact)
         case .obstacleDodged, .finished:
             break
         }

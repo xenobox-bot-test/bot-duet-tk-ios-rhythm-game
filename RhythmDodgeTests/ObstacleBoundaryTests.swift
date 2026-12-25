@@ -13,7 +13,7 @@ final class ObstacleBoundaryTests: XCTestCase {
     func testLeavingJustBeforeContactIsSafe() {
         var game = engine([block])
         XCTAssertEqual(game.tap(.left, at: contactStart - 0.001), [])
-        XCTAssertEqual(game.advance(to: 2), [.obstacleDodged(block)])
+        XCTAssertEqual(game.advance(to: 2), [.obstacleDodged(block, isClose: true)])
     }
 
     func testLeavingExactlyAtContactIsTooLate() {
@@ -54,7 +54,7 @@ final class ObstacleBoundaryTests: XCTestCase {
         XCTAssertEqual(game.tap(.left, at: 0.9), [])
         XCTAssertEqual(
             game.advance(to: 2),
-            [.obstacleHit(blocks[0]), .obstacleDodged(blocks[1]), .obstacleDodged(blocks[2])]
+            [.obstacleHit(blocks[0]), .obstacleDodged(blocks[1], isClose: true), .obstacleDodged(blocks[2])]
         )
     }
 
