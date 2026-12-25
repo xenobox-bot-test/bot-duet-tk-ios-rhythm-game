@@ -55,6 +55,10 @@ struct GameResult: Equatable, Sendable {
         return board.count(of: .good) == 0 ? .allPerfect : .fullCombo
     }
 
+    var deservesCelebration: Bool {
+        !isUnranked && (isNewRecord || isFullCombo || isFarthest || !unlockedSkins.isEmpty)
+    }
+
     var reachedPercent: Int? {
         cleared ? nil : min(max(Int(progress * 100), 0), 99)
     }

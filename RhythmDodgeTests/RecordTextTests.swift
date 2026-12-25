@@ -38,6 +38,21 @@ final class RecordTextTests: XCTestCase {
         XCTAssertEqual(outcome.recordText, "실패 없이 하기 · 기록 안 됨")
     }
 
+    func testOnlySpecialResultsAreCelebrated() {
+        var outcome = result(3)
+        outcome.previousBest = 9000
+        outcome.best = 9000
+        XCTAssertFalse(outcome.deservesCelebration)
+        outcome.unlockedSkins = [.diamond]
+        XCTAssertTrue(outcome.deservesCelebration)
+        outcome.unlockedSkins = []
+        outcome.isNewRecord = true
+        XCTAssertTrue(outcome.deservesCelebration)
+        outcome.isUnranked = true
+        XCTAssertFalse(outcome.deservesCelebration)
+        XCTAssertTrue(result(1, cleared: false).deservesCelebration)
+    }
+
     func testTheGameComparesWithTheScoreBeforeIt() throws {
         let name = "record-text-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
