@@ -10,6 +10,7 @@ struct GameView: View {
 
     init(
         session: GameSession,
+        skin: PlayerSkin,
         onFinish: @escaping (Bool) -> Void,
         onRestart: @escaping () -> Void,
         onQuit: @escaping () -> Void
@@ -17,7 +18,7 @@ struct GameView: View {
         self.session = session
         self.onRestart = onRestart
         self.onQuit = onQuit
-        let scene = GameScene(session: session, size: CGSize(width: 390, height: 844))
+        let scene = GameScene(session: session, size: CGSize(width: 390, height: 844), skin: skin)
         scene.onFinish = onFinish
         _scene = State(initialValue: scene)
     }

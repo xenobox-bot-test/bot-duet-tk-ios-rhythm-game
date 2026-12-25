@@ -13,6 +13,7 @@ struct GameResult: Equatable, Sendable {
     let board: ScoreBoard
     var best = 0
     var isNewRecord = false
+    var unlockedSkins: [PlayerSkin] = []
 
     var timingSummary: String? {
         guard let offset = board.averageOffset else {

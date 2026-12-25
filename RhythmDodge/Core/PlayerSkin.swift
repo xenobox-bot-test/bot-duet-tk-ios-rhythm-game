@@ -1,0 +1,107 @@
+import CoreGraphics
+import Foundation
+
+struct PlayerProgress: Equatable, Sendable {
+    var clears = 0
+    var topRanks = 0
+    var bestStreak = 0
+}
+
+enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
+    case arrow
+    case diamond
+    case bolt
+    case star
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .arrow: "화살"
+        case .diamond: "다이아"
+        case .bolt: "번개"
+        case .star: "별"
+        }
+    }
+
+    var requirement: String {
+        switch self {
+        case .arrow: "처음부터 사용 가능"
+        case .diamond: "곡 1번 클리어"
+        case .bolt: "S등급 1번"
+        case .star: "오늘의 도전 3일 연속"
+        }
+    }
+
+    func isUnlocked(by progress: PlayerProgress) -> Bool {
+        switch self {
+        case .arrow: true
+        case .diamond: progress.clears >= 1
+        case .bolt: progress.topRanks >= 1
+        case .star: progress.bestStreak >= 3
+        }
+    }
+
+    var path: CGPath {
+        let path = CGMutablePath()
+        path.addLines(between: points)
+        path.closeSubpath()
+        return path
+    }
+
+    private var points: [CGPoint] {
+        switch self {
+        case .arrow:
+            [CGPoint(x: 0, y: 22), CGPoint(x: 20, y: -18), CGPoint(x: 0, y: -8), CGPoint(x: -20, y: -18)]
+        case .diamond:
+            [CGPoint(x: 0, y: 24), CGPoint(x: 17, y: 0), CGPoint(x: 0, y: -22), CGPoint(x: -17, y: 0)]
+        case .bolt:
+            [
+                CGPoint(x: 7, y: 24), CGPoint(x: -14, y: -3), CGPoint(x: -2, y: -3),
+                CGPoint(x: -7, y: -23), CGPoint(x: 14, y: 5), CGPoint(x: 2, y: 5)
+            ]
+        case .star:
+            (0..<10).map { index in
+                let radius: CGFloat = index.isMultiple(of: 2) ? 24 : 11
+                let angle = CGFloat.pi / 2 + CGFloat(index) * .pi / 5
+                return CGPoint(x: cos(angle) * radius, y: sin(angle) * radius)
+            }
+        }
+    }
+}
+
+struct PlayerProgressStore {
+    private static let clearsKey = "progress.clears"
+    private static let topRanksKey = "progress.top-ranks"
+    private static let streakKey = "progress.best-streak"
+    private static let skinKey = "progress.skin"
+
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    func load() -> PlayerProgress {
+        PlayerProgress(
+            clears: defaults.integer(forKey: Self.clearsKey),
+            topRanks: defaults.integer(forKey: Self.topRanksKey),
+            bestStreak: defaults.integer(forKey: Self.streakKey)
+        )
+    }
+
+    func save(_ progress: PlayerProgress) {
+        defaults.set(progress.clears, forKey: Self.clearsKey)
+        defaults.set(progress.topRanks, forKey: Self.topRanksKey)
+        defaults.set(progress.bestStreak, forKey: Self.streakKey)
+    }
+
+    func loadSkin() -> PlayerSkin {
+        let saved = defaults.string(forKey: Self.skinKey).flatMap(PlayerSkin.init(rawValue:)) ?? .arrow
+        return saved.isUnlocked(by: load()) ? saved : .arrow
+    }
+
+    func save(_ skin: PlayerSkin) {
+        defaults.set(skin.rawValue, forKey: Self.skinKey)
+    }
+}

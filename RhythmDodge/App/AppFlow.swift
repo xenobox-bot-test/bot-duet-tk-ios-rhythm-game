@@ -20,6 +20,8 @@ final class AppFlow {
     private(set) var screen = Screen.select
     private(set) var song = Song.library[0]
     private(set) var previewedSong: Song?
+    private(set) var progress: PlayerProgress
+    private(set) var skin: PlayerSkin
     var difficulty = Difficulty.normal
 
     var settings: GameSettings {
@@ -35,6 +37,7 @@ final class AppFlow {
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
     @ObservationIgnored private let settingsStore: SettingsStore
+    @ObservationIgnored private let progressStore: PlayerProgressStore
     @ObservationIgnored private let preview: SongPreview?
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
 
@@ -42,13 +45,17 @@ final class AppFlow {
         store: HighScoreStore = HighScoreStore(),
         streaks: DailyStreakStore = DailyStreakStore(),
         settingsStore: SettingsStore = SettingsStore(),
+        progressStore: PlayerProgressStore = PlayerProgressStore(),
         preview: SongPreview? = nil,
         makeFeedback: @escaping @MainActor (Song, GameSettings) -> GameFeedback? = { _, _ in nil }
     ) {
         self.store = store
         self.streaks = streaks
         self.settingsStore = settingsStore
+        self.progressStore = progressStore
         self.preview = preview
+        progress = progressStore.load()
+        skin = progressStore.loadSkin()
         settings = settingsStore.load()
         self.makeFeedback = makeFeedback
     }
@@ -96,6 +103,14 @@ final class AppFlow {
         start(autoPlays: true)
     }
 
+    func choose(_ skin: PlayerSkin) {
+        guard skin.isUnlocked(by: progress) else {
+            return
+        }
+        self.skin = skin
+        progressStore.save(skin)
+    }
+
     func startPractice(autoPlays: Bool = false) {
         stopCurrentGame()
         let song = Song.library[0]
@@ -127,6 +142,7 @@ final class AppFlow {
         if cleared, let date = current.dailyDate {
             streaks.recordClear(on: date)
         }
+        result.unlockedSkins = recordProgress(result, dailyDate: current.dailyDate)
         screen = .result(result)
     }
 
@@ -147,6 +163,20 @@ final class AppFlow {
             isCleared: streaks.isCleared(on: date),
             streak: streaks.streak(on: date)
         )
+    }
+
+    private func recordProgress(_ result: GameResult, dailyDate: Date?) -> [PlayerSkin] {
+        guard result.cleared else {
+            return []
+        }
+        let before = progress
+        progress.clears += 1
+        progress.topRanks += result.rank == .s ? 1 : 0
+        if let dailyDate {
+            progress.bestStreak = max(progress.bestStreak, streaks.streak(on: dailyDate))
+        }
+        progressStore.save(progress)
+        return PlayerSkin.allCases.filter { !$0.isUnlocked(by: before) && $0.isUnlocked(by: progress) }
     }
 
     private func play(_ selection: Selection, autoPlays: Bool) {

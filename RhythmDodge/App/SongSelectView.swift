@@ -3,6 +3,7 @@ import SwiftUI
 struct SongSelectView: View {
     @Bindable var flow: AppFlow
     @State private var showsSettings = false
+    @State private var showsSkins = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -22,6 +23,9 @@ struct SongSelectView: View {
                 flow.stopPreview()
             }
         }
+        .sheet(isPresented: $showsSkins) {
+            SkinPickerView(flow: flow)
+        }
         .sheet(isPresented: $showsSettings) {
             SettingsView(settings: $flow.settings)
         }
@@ -34,6 +38,17 @@ struct SongSelectView: View {
                     Text("Rhythm Dodge")
                         .font(.largeTitle.bold())
                     Spacer()
+                    Button {
+                        showsSkins = true
+                    } label: {
+                        Image(systemName: "paintbrush.fill")
+                            .font(.title2)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("플레이어 모양")
+                    .accessibilityIdentifier("skins")
                     Button {
                         showsSettings = true
                     } label: {
