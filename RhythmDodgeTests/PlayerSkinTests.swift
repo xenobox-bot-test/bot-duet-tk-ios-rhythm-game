@@ -44,8 +44,10 @@ final class PlayerSkinTests: XCTestCase {
 
     func testAPerfectClearUnlocksSkinsOnceAndTheChoiceIsKept() throws {
         try withFlow { flow, defaults in
+            XCTAssertTrue(flow.isNewcomer)
             flow.start(autoPlays: true)
             XCTAssertEqual(try finishPerfectly(flow).unlockedSkins, [.diamond, .bolt])
+            XCTAssertFalse(flow.isNewcomer)
             flow.start(autoPlays: true)
             XCTAssertEqual(try finishPerfectly(flow).unlockedSkins, [])
             flow.choose(.bolt)
@@ -73,6 +75,7 @@ final class PlayerSkinTests: XCTestCase {
             flow.start()
             flow.finish(cleared: false)
             XCTAssertEqual(flow.progress, PlayerProgress())
+            XCTAssertTrue(flow.isNewcomer)
         }
     }
 
