@@ -5,6 +5,7 @@ struct DailyStatus: Equatable {
     let best: Int
     let isCleared: Bool
     let streak: Int
+    let week: [Bool]
 }
 
 struct DailyCard: View {
@@ -24,6 +25,15 @@ struct DailyCard: View {
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    HStack(spacing: 5) {
+                        ForEach(Array(status.week.enumerated()), id: \.offset) { _, isCleared in
+                            Circle()
+                                .fill(isCleared ? Color.orange : Color.white.opacity(0.18))
+                                .frame(width: 7, height: 7)
+                        }
+                    }
+                    .accessibilityElement()
+                    .accessibilityLabel("최근 7일 가운데 \(status.week.filter { $0 }.count)일 성공")
                 }
                 Spacer()
                 if status.streak > 0 {

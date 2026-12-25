@@ -74,6 +74,35 @@ final class DailyChallengeTests: XCTestCase {
         }
     }
 
+    func testTheLastSevenDaysAreRemembered() throws {
+        try withDefaults { defaults in
+            let store = DailyStreakStore(defaults: defaults)
+            XCTAssertEqual(store.recentDays(endingOn: try date(2026, 12, 25)).filter(\.isCleared), [])
+            for day in [20, 25, 26, 28] {
+                store.recordClear(on: try date(2026, 12, day))
+            }
+            let week = store.recentDays(endingOn: try date(2026, 12, 28))
+            XCTAssertEqual(week.map(\.day), Array(20_261_222...20_261_228))
+            XCTAssertEqual(week.filter(\.isCleared).map(\.day), [20_261_225, 20_261_226, 20_261_228])
+            let later = store.recentDays(endingOn: try date(2027, 1, 2))
+            XCTAssertEqual(later.filter(\.isCleared).map(\.day), [20_261_228])
+        }
+    }
+
+    func testAStreakFromAnOlderVersionStillFillsTheWeek() throws {
+        try withDefaults { defaults in
+            let last = try date(2026, 12, 25)
+            let start = DailyChallenge.calendar.startOfDay(for: last)
+            defaults.set(start.timeIntervalSinceReferenceDate, forKey: "daily.last-day")
+            defaults.set(3, forKey: "daily.streak")
+            let store = DailyStreakStore(defaults: defaults)
+            XCTAssertEqual(
+                store.recentDays(endingOn: last).filter(\.isCleared).map(\.day),
+                [20_261_223, 20_261_224, 20_261_225]
+            )
+        }
+    }
+
     func testFlowRecordsTheDailyAndRestartsTheSameSong() throws {
         try withDefaults { defaults in
             let day = try date(2026, 12, 25)
@@ -93,6 +122,7 @@ final class DailyChallengeTests: XCTestCase {
             let status = flow.dailyStatus(on: day)
             XCTAssertTrue(status.isCleared)
             XCTAssertEqual(status.streak, 1)
+            XCTAssertEqual(status.week, [false, false, false, false, false, false, true])
             XCTAssertEqual(status.best, session.board.score)
             XCTAssertEqual(flow.song, picked)
 
