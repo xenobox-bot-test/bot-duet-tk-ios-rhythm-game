@@ -12,6 +12,7 @@ struct SkinPickerView: View {
                         SkinTile(
                             skin: skin,
                             isUnlocked: skin.isUnlocked(by: flow.progress),
+                            count: skin.count(in: flow.progress),
                             isSelected: skin == flow.skin
                         ) {
                             flow.choose(skin)
@@ -38,6 +39,7 @@ struct SkinPickerView: View {
 private struct SkinTile: View {
     let skin: PlayerSkin
     let isUnlocked: Bool
+    let count: Int
     let isSelected: Bool
     let onChoose: () -> Void
 
@@ -56,6 +58,16 @@ private struct SkinTile: View {
                 )
                 .font(.caption)
                 .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                if !isUnlocked {
+                    ProgressView(value: Double(count), total: Double(skin.target)) {
+                        EmptyView()
+                    } currentValueLabel: {
+                        Text("\(count)/\(skin.target)")
+                            .font(.caption2)
+                            .monospacedDigit()
+                    }
+                    .padding(.horizontal, 20)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 18)

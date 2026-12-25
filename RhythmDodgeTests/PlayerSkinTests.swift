@@ -79,6 +79,19 @@ final class PlayerSkinTests: XCTestCase {
         }
     }
 
+    func testLockedSkinsShowHowCloseTheyAre() {
+        let progress = PlayerProgress(clears: 12, topRanks: 10, bestStreak: 5)
+        XCTAssertEqual(PlayerSkin.heart.count(in: progress), 12)
+        XCTAssertFalse(PlayerSkin.heart.isUnlocked(by: progress))
+        XCTAssertTrue(PlayerSkin.crown.isUnlocked(by: progress))
+        XCTAssertEqual(PlayerSkin.star.count(in: progress), 3)
+        XCTAssertTrue(PlayerSkin.heart.isUnlocked(by: PlayerProgress(clears: 20)))
+        for skin in PlayerSkin.allCases where skin != .arrow {
+            XCTAssertTrue(skin.requirement.contains("\(skin.target)"), skin.title)
+            XCTAssertFalse(skin.isUnlocked(by: PlayerProgress()), skin.title)
+        }
+    }
+
     func testEverySkinFitsInsideTheShield() {
         for skin in PlayerSkin.allCases {
             let bounds = skin.path.boundingBoxOfPath

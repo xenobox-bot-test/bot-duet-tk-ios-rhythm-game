@@ -12,6 +12,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
     case diamond
     case bolt
     case star
+    case heart
+    case crown
 
     var id: String { rawValue }
 
@@ -21,6 +23,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .diamond: "다이아"
         case .bolt: "번개"
         case .star: "별"
+        case .heart: "하트"
+        case .crown: "왕관"
         }
     }
 
@@ -30,16 +34,33 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .diamond: "곡 1번 클리어"
         case .bolt: "S등급 1번"
         case .star: "오늘의 도전 3일 연속"
+        case .heart: "곡 20번 클리어"
+        case .crown: "S등급 10번"
         }
     }
 
-    func isUnlocked(by progress: PlayerProgress) -> Bool {
+    var target: Int {
         switch self {
-        case .arrow: true
-        case .diamond: progress.clears >= 1
-        case .bolt: progress.topRanks >= 1
-        case .star: progress.bestStreak >= 3
+        case .arrow: 0
+        case .diamond, .bolt: 1
+        case .star: 3
+        case .heart: 20
+        case .crown: 10
         }
+    }
+
+    func count(in progress: PlayerProgress) -> Int {
+        let count = switch self {
+        case .arrow: 0
+        case .diamond, .heart: progress.clears
+        case .bolt, .crown: progress.topRanks
+        case .star: progress.bestStreak
+        }
+        return min(count, target)
+    }
+
+    func isUnlocked(by progress: PlayerProgress) -> Bool {
+        count(in: progress) >= target
     }
 
     var path: CGPath {
@@ -66,6 +87,18 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
                 let angle = CGFloat.pi / 2 + CGFloat(index) * .pi / 5
                 return CGPoint(x: cos(angle) * radius, y: sin(angle) * radius)
             }
+        case .heart:
+            (0..<32).map { index in
+                let angle = CGFloat(index) * .pi / 16
+                let x = 16 * pow(sin(angle), 3)
+                let y = 13 * cos(angle) - 5 * cos(2 * angle) - 2 * cos(3 * angle) - cos(4 * angle)
+                return CGPoint(x: x * 1.4, y: y * 1.4 + 3)
+            }
+        case .crown:
+            [
+                CGPoint(x: -20, y: -16), CGPoint(x: -23, y: 14), CGPoint(x: -10, y: 2), CGPoint(x: 0, y: 21),
+                CGPoint(x: 10, y: 2), CGPoint(x: 23, y: 14), CGPoint(x: 20, y: -16)
+            ]
         }
     }
 }
