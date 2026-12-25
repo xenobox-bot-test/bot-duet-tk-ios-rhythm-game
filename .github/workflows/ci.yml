@@ -75,11 +75,17 @@ jobs:
           APP=$(xcodebuild -project "$PROJECT" -scheme "$SCHEME" -destination "$DESTINATION" -showBuildSettings -json | jq -r '.[0].buildSettings | .TARGET_BUILD_DIR + "/" + .WRAPPER_NAME')
           xcrun simctl install "$UDID" "$APP"
           mkdir -p "$RUNNER_TEMP/screens"
-          SIMCTL_CHILD_RHYTHM_AUTOPLAY=1 xcrun simctl launch "$UDID" "$BUNDLE_ID"
-          for SHOT in 1 2 3; do
-            sleep 3
-            xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/screens/game-$SHOT.png"
-          done
+          shot() { xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/screens/$1.png"; }
+          xcrun simctl launch "$UDID" "$BUNDLE_ID"
+          sleep 3
+          shot select
+          SIMCTL_CHILD_RHYTHM_AUTOPLAY=1 xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID"
+          sleep 5
+          shot game-1
+          sleep 2
+          shot game-2
+          sleep 6
+          shot result
           xcrun simctl terminate "$UDID" "$BUNDLE_ID"
 
       - uses: actions/upload-artifact@v4

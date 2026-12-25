@@ -1,0 +1,26 @@
+struct GameResult: Equatable, Sendable {
+    enum Rank: String, CaseIterable, Sendable {
+        case s = "S"
+        case a = "A"
+        case b = "B"
+        case c = "C"
+        case failed = "F"
+    }
+
+    let song: Song
+    let difficulty: Difficulty
+    let cleared: Bool
+    let board: ScoreBoard
+
+    var rank: Rank {
+        guard cleared else {
+            return .failed
+        }
+        switch board.accuracy {
+        case 0.95... where board.obstacleHits == 0: return .s
+        case 0.85...: return .a
+        case 0.70...: return .b
+        default: return .c
+        }
+    }
+}
