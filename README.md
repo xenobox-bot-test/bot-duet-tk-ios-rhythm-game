@@ -8,11 +8,11 @@
 ## 1. 목표
 
 처음부터 동작하는 실제 iOS 제품(모바일 iOS 2D 아케이드 리듬/회피 게임)을 단계별로 직접 설계·구현·테스트한다.
-모든 기능 개발과 리팩터링은 실제 GitHub Pull Request를 통해 `runs-on: xenobox` GitHub Actions 검증을 통과해야 한다.
+모든 기능 개발과 리팩터링은 실제 GitHub Pull Request를 통해 `runs-on: xenobox-macos-latest` GitHub Actions 검증을 통과해야 한다.
 
 ## 2. 단계별 마일스톤
 
-- [ ] M1. SwiftPM/Xcode 프로젝트 골격 구성, 노트·레인·판정(Perfect/Good/Miss) 코어 모델 및 단위 테스트
+- [x] M1. SwiftPM/Xcode 프로젝트 골격 구성, 노트·레인·판정(Perfect/Good/Miss) 코어 모델 및 단위 테스트
 - [ ] M2. SpriteKit 2D 아케이드 게임 씬(레인 이동, 장애물 회피, 비트 동기화 스포너) 구현
 - [ ] M3. SwiftUI HUD(콤보·점수·체력), 곡/난이도 선택 화면, 결과 요약 화면 연결
 - [ ] M4. 최고 점수 저장, 오디오/햅틱 피드백, 일시정지·재시작 상태 머신 및 XCTest 보강
@@ -22,7 +22,7 @@
 
 1. `main` 브랜치에 직접 push 하지 않는다. 항상 새 피처 브랜치(예: `feat/m1-core-model`)에서 작업한다.
 2. 변경마다 단위 테스트(`XCTest` 또는 `swift test`)를 함께 추가하고, 비지시성 코드 주석은 작성하지 않는다.
-3. Pull Request를 열면 `.github/workflows/ci.yml`(`runs-on: xenobox`)가 자동 실행된다.
+3. Pull Request를 열면 `.github/workflows/ci.yml`(`runs-on: xenobox-macos-latest`)가 자동 실행된다.
 4. GitHub Actions 체크가 **초록(success)** 이 된 것을 직접 확인한 뒤 PR을 머지하고, 다음 마일스톤 기능으로 반복한다.
 5. CI가 실패하면 로그를 직접 읽어 원인을 분류(내 코드 오류 vs XenoBox 러너/환경 결함)하고 수정 커밋을 같은 PR에 올린다.
 
