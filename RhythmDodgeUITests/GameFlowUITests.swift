@@ -1,0 +1,66 @@
+import XCTest
+
+@MainActor
+final class GameFlowUITests: XCTestCase {
+    private func launch(autoPlays: Bool = false) -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        if autoPlays {
+            app.launchEnvironment["RHYTHM_AUTOPLAY"] = "1"
+        }
+        app.launch()
+        return app
+    }
+
+    private func capture(_ name: String, of app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testPauseResumeAndQuit() {
+        let app = launch()
+        let start = app.buttons["start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 20))
+        app.buttons["song-midnight-drive"].tap()
+        XCTAssertTrue(app.buttons["song-midnight-drive"].isSelected)
+        app.buttons["쉬움"].tap()
+        capture("1-select", of: app)
+        start.tap()
+
+        let pause = app.buttons["pause"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 10))
+        pause.tap()
+        let resume = app.buttons["resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 10))
+        capture("2-paused", of: app)
+        resume.tap()
+        XCTAssertTrue(resume.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["countdown"].waitForNonExistence(timeout: 10))
+
+        pause.tap()
+        let quit = app.buttons["quit"]
+        XCTAssertTrue(quit.waitForExistence(timeout: 10))
+        quit.tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+    }
+
+    func testAutoPlayReachesAPerfectResult() {
+        let app = launch(autoPlays: true)
+        let score = app.staticTexts["score"]
+        XCTAssertTrue(score.waitForExistence(timeout: 20))
+        let scored = expectation(for: NSPredicate(format: "label != '0'"), evaluatedWith: score)
+        wait(for: [scored], timeout: 20)
+        capture("3-play", of: app)
+
+        let outcome = app.staticTexts["outcome"]
+        XCTAssertTrue(outcome.waitForExistence(timeout: 40))
+        XCTAssertEqual(outcome.label, "클리어")
+        XCTAssertEqual(app.staticTexts["rank"].label, "S")
+        capture("4-result", of: app)
+
+        app.buttons["retry"].tap()
+        XCTAssertTrue(app.buttons["pause"].waitForExistence(timeout: 10))
+    }
+}
