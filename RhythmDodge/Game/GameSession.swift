@@ -17,16 +17,26 @@ final class GameSession {
     @ObservationIgnored private var lastFrame: TimeInterval = 0
     @ObservationIgnored private let feedback: GameFeedback?
 
-    init(chart: Chart, feedback: GameFeedback? = nil, inputOffset: TimeInterval = 0, autoPlays: Bool = false) {
+    init(
+        chart: Chart,
+        feedback: GameFeedback? = nil,
+        inputOffset: TimeInterval = 0,
+        autoPlays: Bool = false,
+        neverFails: Bool = false
+    ) {
         self.chart = chart
         self.feedback = feedback
-        engine = GameEngine(chart: chart, inputOffset: autoPlays ? 0 : inputOffset)
+        engine = GameEngine(chart: chart, inputOffset: autoPlays ? 0 : inputOffset, neverFails: neverFails)
         autoPlayer = autoPlays ? AutoPlayer(chart: chart) : nil
         feedback?.prepare()
     }
 
     var time: TimeInterval {
         engine.time
+    }
+
+    var neverFails: Bool {
+        engine.neverFails
     }
 
     var hasShield: Bool {

@@ -23,6 +23,7 @@ struct GameEngine: Sendable {
 
     let chart: Chart
     let inputOffset: TimeInterval
+    let neverFails: Bool
     private(set) var time: TimeInterval = 0
     private(set) var lane = Lane.center
     private(set) var board = ScoreBoard()
@@ -33,9 +34,15 @@ struct GameEngine: Sendable {
     private var obstacles: [Note]
     private var departures: [Lane: TimeInterval] = [:]
 
-    init(chart: Chart, window: JudgementWindow = .standard, inputOffset: TimeInterval = 0) {
+    init(
+        chart: Chart,
+        window: JudgementWindow = .standard,
+        inputOffset: TimeInterval = 0,
+        neverFails: Bool = false
+    ) {
         self.chart = chart
         self.inputOffset = inputOffset
+        self.neverFails = neverFails
         track = NoteTrack(notes: chart.notes, window: window)
         obstacles = chart.notes.filter { $0.kind == .obstacle }
     }
@@ -171,7 +178,7 @@ private extension GameEngine {
         case .completeHold(let note, let end):
             endHold(note, at: end, events: &events)
         }
-        if board.health == 0 {
+        if board.health == 0, !neverFails {
             finish(as: .failed, events: &events)
         }
     }
