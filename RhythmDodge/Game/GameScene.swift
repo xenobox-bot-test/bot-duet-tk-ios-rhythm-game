@@ -5,6 +5,8 @@ final class GameScene: SKScene {
     private var spawner: NoteSpawner
     private var layout: FieldLayout
     private var activeNotes: [Int: (note: Note, node: SKShapeNode)] = [:]
+    private var heldNoteID: Int?
+    private var touchLanes: [ObjectIdentifier: Lane] = [:]
     private var shownLane = Lane.center
     private var shownMultiplier = 1
     private let pulse: BeatPulse
@@ -85,6 +87,12 @@ final class GameScene: SKScene {
         field.childNode(withName: "close-dodge") != nil
     }
 
+    var heldTailLength: CGFloat? {
+        heldNoteID
+            .flatMap { activeNotes[$0]?.node.childNode(withName: "tail") }
+            .map { $0.frame.height }
+    }
+
     var playerPosition: CGPoint {
         player.position
     }
@@ -113,12 +121,36 @@ final class GameScene: SKScene {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
-            tap(layout.lane(atX: touch.location(in: self).x), at: touch.timestamp)
+            let lane = layout.lane(atX: touch.location(in: self).x)
+            touchLanes[ObjectIdentifier(touch)] = lane
+            tap(lane, at: touch.timestamp)
         }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        endTouches(touches)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        endTouches(touches)
     }
 
     func tap(_ lane: Lane, at timestamp: TimeInterval) {
         render(session.tap(lane, at: timestamp))
+    }
+
+    func release(_ lane: Lane, at timestamp: TimeInterval) {
+        render(session.release(lane, at: timestamp))
+    }
+
+    private func endTouches(_ touches: Set<UITouch>) {
+        for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
+            guard let lane = touchLanes.removeValue(forKey: ObjectIdentifier(touch)),
+                  !touchLanes.values.contains(lane) else {
+                continue
+            }
+            release(lane, at: touch.timestamp)
+        }
     }
 }
 
@@ -219,6 +251,9 @@ private extension GameScene {
             node = SKShapeNode(circleOfRadius: radius)
             node.fillColor = color.withAlphaComponent(0.35)
             node.strokeColor = color
+            if note.isHold {
+                node.addChild(tail(for: note, width: radius, color: color))
+            }
             if note.kind == .shield {
                 let ring = SKShapeNode(circleOfRadius: radius * 1.3)
                 ring.strokeColor = color
@@ -242,11 +277,34 @@ private extension GameScene {
         activeNotes[note.id] = (note, node)
     }
 
+    func tailLength(of note: Note) -> CGFloat {
+        layout.height(duration: note.hold, approachTime: spawner.approachTime)
+    }
+
+    func tail(for note: Note, width: CGFloat, color: SKColor) -> SKShapeNode {
+        let tail = SKShapeNode(
+            rect: CGRect(x: -width / 2, y: 0, width: width, height: tailLength(of: note)),
+            cornerRadius: width / 4
+        )
+        tail.name = "tail"
+        tail.fillColor = color.withAlphaComponent(0.3)
+        tail.strokeColor = color
+        tail.lineWidth = 2
+        tail.zPosition = -1
+        return tail
+    }
+
     func placeNotes() {
         for (id, entry) in activeNotes {
+            if id == heldNoteID {
+                let remaining = max(entry.note.endTime - max(session.time, entry.note.time), 0)
+                entry.node.position = CGPoint(x: layout.x(of: entry.note.lane), y: layout.hitLineY)
+                entry.node.childNode(withName: "tail")?.yScale = max(CGFloat(remaining / entry.note.hold), 0.001)
+                continue
+            }
             let progress = spawner.progress(of: entry.note, at: session.time)
             entry.node.position = CGPoint(x: layout.x(of: entry.note.lane), y: layout.y(progress: progress))
-            if entry.node.position.y < -60 {
+            if entry.node.position.y < -60 - tailLength(of: entry.note) {
                 entry.node.removeFromParent()
                 activeNotes[id] = nil
             }
@@ -260,6 +318,10 @@ private extension GameScene {
             switch event {
             case .judged(let note, let judgement, let side):
                 show(judgement, side: side, for: note)
+            case .holdCompleted(let note):
+                endHold(note, text: "HOLD!", color: Palette.good)
+            case .holdBroken(let note):
+                endHold(note, text: "끊김", color: Palette.obstacle)
             case .obstacleBlocked(let note):
                 removeNode(for: note)
                 addBurst(at: player.position, color: Palette.shield)
@@ -296,7 +358,11 @@ private extension GameScene {
         }
         let position = CGPoint(x: layout.x(of: note.lane), y: layout.hitLineY)
         if judgement != .miss {
-            removeNode(for: note)
+            if note.isHold {
+                heldNoteID = note.id
+            } else {
+                removeNode(for: note)
+            }
             addBurst(at: position, color: style.color)
         }
         let label = SKLabelNode(text: style.text)
@@ -313,6 +379,25 @@ private extension GameScene {
             detail.position = CGPoint(x: 0, y: -18)
             label.addChild(detail)
         }
+        field.addChild(label)
+        label.run(.sequence([
+            .group([.moveBy(x: 0, y: 30, duration: 0.4), .fadeOut(withDuration: 0.4)]),
+            .removeFromParent()
+        ]))
+    }
+
+    func endHold(_ note: Note, text: String, color: SKColor) {
+        heldNoteID = nil
+        removeNode(for: note)
+        let position = CGPoint(x: layout.x(of: note.lane), y: layout.hitLineY)
+        addBurst(at: position, color: color)
+        let label = SKLabelNode(text: text)
+        label.name = "hold"
+        label.fontName = "AppleSDGothicNeo-Bold"
+        label.fontSize = 20
+        label.fontColor = color
+        label.position = CGPoint(x: position.x, y: position.y + 48)
+        label.zPosition = 4
         field.addChild(label)
         label.run(.sequence([
             .group([.moveBy(x: 0, y: 30, duration: 0.4), .fadeOut(withDuration: 0.4)]),

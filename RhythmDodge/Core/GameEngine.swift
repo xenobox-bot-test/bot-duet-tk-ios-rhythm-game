@@ -5,6 +5,8 @@ enum GameEvent: Equatable, Sendable {
     case obstacleHit(Note)
     case obstacleBlocked(Note)
     case obstacleDodged(Note, isClose: Bool = false)
+    case holdCompleted(Note)
+    case holdBroken(Note)
     case finished(cleared: Bool)
 }
 
@@ -17,6 +19,7 @@ struct GameEngine: Sendable {
 
     static let obstacleHalfWidth: TimeInterval = 0.08
     static let closeDodgeWindow: TimeInterval = 0.15
+    static let holdReleaseWindow: TimeInterval = 0.15
 
     let chart: Chart
     let inputOffset: TimeInterval
@@ -25,6 +28,7 @@ struct GameEngine: Sendable {
     private(set) var board = ScoreBoard()
     private(set) var phase = Phase.playing
     private(set) var hasShield = false
+    private(set) var holding: Note?
     private var track: NoteTrack
     private var obstacles: [Note]
     private var departures: [Lane: TimeInterval] = [:]
@@ -47,7 +51,7 @@ struct GameEngine: Sendable {
         }
         if phase == .playing {
             time = newTime
-            if newTime >= chart.duration, track.pending.isEmpty, obstacles.isEmpty {
+            if newTime >= chart.duration, track.pending.isEmpty, obstacles.isEmpty, holding == nil {
                 finish(as: .cleared, events: &events)
             }
         }
@@ -59,6 +63,9 @@ struct GameEngine: Sendable {
         var events = advance(to: tapTime)
         guard phase == .playing else {
             return events
+        }
+        if let note = holding, note.lane != newLane {
+            endHold(note, at: inputTime - inputOffset, events: &events)
         }
         if lane != newLane {
             departures[lane] = tapTime
@@ -72,6 +79,17 @@ struct GameEngine: Sendable {
             board.record(hit.judgement, offset: hit.offset, at: hit.note.time)
             hasShield = hasShield || hit.note.kind == .shield
             events.append(.judged(hit.note, hit.judgement, hit.side))
+            if hit.note.isHold {
+                holding = hit.note
+            }
+        }
+        return events
+    }
+
+    mutating func release(_ releasedLane: Lane, at inputTime: TimeInterval) -> [GameEvent] {
+        var events = advance(to: max(inputTime, time))
+        if phase == .playing, let note = holding, note.lane == releasedLane {
+            endHold(note, at: inputTime - inputOffset, events: &events)
         }
         return events
     }
@@ -82,10 +100,12 @@ private extension GameEngine {
         case expireBeat(Note, TimeInterval)
         case hitObstacle(Int, TimeInterval)
         case passObstacle(Int, TimeInterval)
+        case completeHold(Note, TimeInterval)
 
         var time: TimeInterval {
             switch self {
-            case .expireBeat(_, let time), .hitObstacle(_, let time), .passObstacle(_, let time):
+            case .expireBeat(_, let time), .hitObstacle(_, let time), .passObstacle(_, let time),
+                 .completeHold(_, let time):
                 time
             }
         }
@@ -99,6 +119,9 @@ private extension GameEngine {
         var best: Step?
         if let note = track.pending.first, track.window.isExpired(noteTime: note.time + lateAllowance, at: limit) {
             best = .expireBeat(note, note.time + lateAllowance + track.window.good)
+        }
+        if let note = holding, note.endTime <= limit, best.map({ note.endTime < $0.time }) ?? true {
+            best = .completeHold(note, note.endTime)
         }
         for (index, note) in obstacles.enumerated() {
             let start = note.time - Self.obstacleHalfWidth
@@ -145,10 +168,19 @@ private extension GameEngine {
                 board.recordCloseDodge()
             }
             events.append(.obstacleDodged(note, isClose: isClose))
+        case .completeHold(let note, let end):
+            endHold(note, at: end, events: &events)
         }
         if board.health == 0 {
             finish(as: .failed, events: &events)
         }
+    }
+
+    mutating func endHold(_ note: Note, at releaseTime: TimeInterval, events: inout [GameEvent]) {
+        holding = nil
+        let completed = releaseTime >= note.endTime - Self.holdReleaseWindow
+        board.recordHold(completed: completed)
+        events.append(completed ? .holdCompleted(note) : .holdBroken(note))
     }
 
     func isCloseDodge(_ note: Note) -> Bool {

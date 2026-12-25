@@ -4,6 +4,10 @@ struct Chart: Equatable, Sendable {
     static let leadInBeats = 5
     static let minimumObstacleGap: TimeInterval = 0.4
     static let shieldInterval = 16
+    static let holdInterval = 8
+    static let holdOffset = 5
+    static let holdBeats = 1.25
+    static let beatsPerHold = 2.0
 
     let notes: [Note]
     let approachTime: TimeInterval
@@ -27,9 +31,18 @@ struct Chart: Equatable, Sendable {
             let time = (Double(Self.leadInBeats) + position) * song.beatDuration
             lane = Lane.allCases.filter { $0 != lane || difficulty == .easy }.randomElement(using: &generator) ?? lane
             let kind: Note.Kind = (index + 1).isMultiple(of: Self.shieldInterval) ? .shield : .beat
-            notes.append(Note(id: notes.count, kind: kind, lane: lane, time: time))
+            let isHold = Self.isHold(index)
+            notes.append(
+                Note(
+                    id: notes.count,
+                    kind: kind,
+                    lane: lane,
+                    time: time,
+                    hold: isHold ? Self.holdBeats * song.beatDuration : 0
+                )
+            )
 
-            guard index + 1 < beatPositions.count else {
+            guard !isHold, index + 1 < beatPositions.count else {
                 continue
             }
             let gap = (beatPositions[index + 1] - position) * song.beatDuration
@@ -69,7 +82,16 @@ struct Chart: Equatable, Sendable {
                 positions.append(Double(beat) + 0.5)
             }
         }
-        return positions
+        return positions.reduce(into: [Double]()) { kept, position in
+            if let last = kept.last, isHold(kept.count - 1), position < last + beatsPerHold {
+                return
+            }
+            kept.append(position)
+        }
+    }
+
+    private static func isHold(_ index: Int) -> Bool {
+        (index + 1) % holdInterval == holdOffset
     }
 }
 

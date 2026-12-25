@@ -40,6 +40,18 @@ final class ChartTests: XCTestCase {
         }
     }
 
+    func testNothingElseHappensDuringAHold() {
+        for (name, chart) in allCharts {
+            let holds = chart.notes.filter(\.isHold)
+            XCTAssertGreaterThan(holds.count, 1, name)
+            for hold in holds {
+                XCTAssertGreaterThan(hold.hold, 0.5, name)
+                let next = chart.notes.first { $0.time > hold.time }
+                XCTAssertGreaterThan(next?.time ?? chart.duration, hold.endTime + 0.2, name)
+            }
+        }
+    }
+
     func testHarderDifficultyHasMoreNotes() {
         for song in Song.library {
             let counts = Difficulty.allCases.map { Chart(song: song, difficulty: $0).notes.count }
@@ -59,6 +71,8 @@ final class ChartTests: XCTestCase {
             XCTAssertEqual(engine.phase, .cleared, name)
             XCTAssertEqual(engine.board.count(of: .perfect), beats, name)
             XCTAssertEqual(engine.board.obstacleHits, 0, name)
+            XCTAssertEqual(engine.board.completedHolds, chart.notes.filter(\.isHold).count, name)
+            XCTAssertEqual(engine.board.brokenHolds, 0, name)
             XCTAssertEqual(engine.board.health, ScoreBoard.maximumHealth, name)
         }
     }
