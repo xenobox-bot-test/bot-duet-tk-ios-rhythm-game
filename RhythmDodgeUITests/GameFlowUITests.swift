@@ -19,6 +19,17 @@ final class GameFlowUITests: XCTestCase {
         add(attachment)
     }
 
+    private func assertSeparate(_ elements: [XCUIElement], in app: XCUIApplication) {
+        let frames = elements.map(\.frame)
+        for (index, frame) in frames.enumerated() {
+            XCTAssertFalse(frame.isEmpty, "\(elements[index])")
+            XCTAssertTrue(app.frame.contains(frame), "\(elements[index]) \(frame)")
+            for other in frames[(index + 1)...] {
+                XCTAssertFalse(frame.intersects(other), "\(frame) \(other)")
+            }
+        }
+    }
+
     func testPauseResumeAndQuit() {
         let app = launch()
         let start = app.buttons["start"]
@@ -53,12 +64,21 @@ final class GameFlowUITests: XCTestCase {
         let scored = expectation(for: NSPredicate(format: "label != '0'"), evaluatedWith: score)
         wait(for: [scored], timeout: 20)
         capture("3-play", of: app)
+        assertSeparate(
+            [app.otherElements["health"], app.buttons["pause"], app.otherElements["progress"], score],
+            in: app
+        )
 
         let outcome = app.staticTexts["outcome"]
         XCTAssertTrue(outcome.waitForExistence(timeout: 40))
         XCTAssertEqual(outcome.label, "클리어")
         XCTAssertEqual(app.staticTexts["rank"].label, "S")
         capture("4-result", of: app)
+        assertSeparate(
+            [outcome, app.staticTexts["rank"], app.staticTexts["final-score"], app.staticTexts["best-score"],
+             app.staticTexts["평균 타이밍"], app.buttons["retry"], app.buttons["select-song"]],
+            in: app
+        )
 
         app.buttons["retry"].tap()
         XCTAssertTrue(app.buttons["pause"].waitForExistence(timeout: 10))

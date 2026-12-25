@@ -1,3 +1,5 @@
+import Foundation
+
 struct ScoreBoard: Equatable, Sendable {
     static let maximumHealth = 100
     static let obstacleDamage = 20
@@ -8,6 +10,10 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var health = ScoreBoard.maximumHealth
     private(set) var obstacleHits = 0
     private(set) var counts: [Judgement: Int] = [:]
+    private(set) var earlyCount = 0
+    private(set) var lateCount = 0
+    private var offsetTotal: TimeInterval = 0
+    private var offsetCount = 0
 
     var multiplier: Int {
         min(1 + combo / 10, 4)
@@ -22,12 +28,24 @@ struct ScoreBoard: Equatable, Sendable {
         return earned / Double(total)
     }
 
+    var averageOffset: TimeInterval? {
+        offsetCount > 0 ? offsetTotal / Double(offsetCount) : nil
+    }
+
     func count(of judgement: Judgement) -> Int {
         counts[judgement, default: 0]
     }
 
-    mutating func record(_ judgement: Judgement) {
+    mutating func record(_ judgement: Judgement, offset: TimeInterval? = nil) {
         counts[judgement, default: 0] += 1
+        if let offset {
+            offsetTotal += offset
+            offsetCount += 1
+            if judgement == .good {
+                earlyCount += offset < 0 ? 1 : 0
+                lateCount += offset < 0 ? 0 : 1
+            }
+        }
         switch judgement {
         case .perfect:
             extendCombo(points: 1000, healing: 2)

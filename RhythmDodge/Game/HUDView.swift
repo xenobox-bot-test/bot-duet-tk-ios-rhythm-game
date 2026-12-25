@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HUDView: View {
     let board: ScoreBoard
+    let progress: Double
     let onPause: () -> Void
 
     var body: some View {
@@ -19,6 +20,7 @@ struct HUDView: View {
                 .accessibilityIdentifier("pause")
             }
             Group {
+                SongProgressBar(progress: progress)
                 scoreRow
                 if board.combo > 1 {
                     combo
@@ -56,6 +58,26 @@ struct HUDView: View {
         }
         .opacity(0.8)
         .padding(.top, 24)
+    }
+}
+
+private struct SongProgressBar: View {
+    let progress: Double
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Rectangle().fill(.white.opacity(0.12))
+                Rectangle()
+                    .fill(.white.opacity(0.7))
+                    .frame(width: proxy.size.width * progress)
+            }
+        }
+        .frame(height: 3)
+        .accessibilityElement()
+        .accessibilityLabel("곡 진행")
+        .accessibilityValue(progress.formatted(.percent.precision(.fractionLength(0))))
+        .accessibilityIdentifier("progress")
     }
 }
 

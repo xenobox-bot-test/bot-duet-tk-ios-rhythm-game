@@ -1,7 +1,7 @@
 import Foundation
 
 enum GameEvent: Equatable, Sendable {
-    case judged(Note, Judgement)
+    case judged(Note, Judgement, TimingSide? = nil)
     case obstacleHit(Note)
     case obstacleDodged(Note)
     case finished(cleared: Bool)
@@ -60,8 +60,8 @@ struct GameEngine: Sendable {
             return events
         }
         if let hit = track.hit(lane: newLane, at: tapTime) {
-            board.record(hit.judgement)
-            events.append(.judged(hit.note, hit.judgement))
+            board.record(hit.judgement, offset: hit.offset)
+            events.append(.judged(hit.note, hit.judgement, hit.side))
         }
         return events
     }

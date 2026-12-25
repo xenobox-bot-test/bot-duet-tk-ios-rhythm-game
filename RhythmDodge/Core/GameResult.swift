@@ -14,6 +14,18 @@ struct GameResult: Equatable, Sendable {
     var best = 0
     var isNewRecord = false
 
+    var timingSummary: String? {
+        guard let offset = board.averageOffset else {
+            return nil
+        }
+        let milliseconds = Int((offset * 1000).rounded())
+        switch milliseconds {
+        case 0: return "정확함"
+        case ..<0: return "\(-milliseconds)ms 빠름"
+        default: return "\(milliseconds)ms 느림"
+        }
+    }
+
     var rank: Rank {
         guard cleared else {
             return .failed

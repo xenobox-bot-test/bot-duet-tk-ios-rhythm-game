@@ -35,6 +35,10 @@ struct ResultView: View {
                 row("Good", "\(result.board.count(of: .good))")
                 row("Miss", "\(result.board.count(of: .miss))")
                 row("장애물 충돌", "\(result.board.obstacleHits)")
+                row("빠름 · 느림", "\(result.board.earlyCount) · \(result.board.lateCount)")
+                if let text = result.timingSummary {
+                    row("평균 타이밍", text)
+                }
             }
             Spacer()
             VStack(spacing: 12) {
