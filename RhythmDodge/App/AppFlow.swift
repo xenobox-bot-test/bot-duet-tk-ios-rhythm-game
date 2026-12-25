@@ -155,6 +155,10 @@ final class AppFlow {
         store.best(for: song, difficulty: difficulty)
     }
 
+    func bestRank(for song: Song) -> GameResult.Rank? {
+        store.bestRank(for: song, difficulty: difficulty)
+    }
+
     func dailyStatus(on date: Date) -> DailyStatus {
         let daily = DailyChallenge(date: date)
         return DailyStatus(

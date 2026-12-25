@@ -77,6 +77,7 @@ struct SongSelectView: View {
                     SongRow(
                         song: song,
                         best: flow.best(for: song),
+                        rank: flow.bestRank(for: song),
                         isSelected: song == flow.song,
                         isPreviewing: song == flow.previewedSong
                     ) {
@@ -125,6 +126,7 @@ struct SongSelectView: View {
 private struct SongRow: View {
     let song: Song
     let best: Int
+    let rank: GameResult.Rank?
     let isSelected: Bool
     let isPreviewing: Bool
     let onSelect: () -> Void
@@ -156,6 +158,13 @@ private struct SongRow: View {
                             .font(.subheadline.bold())
                             .monospacedDigit()
                     }
+                }
+                if let rank {
+                    Text(rank.rawValue)
+                        .font(.system(.title2, design: .rounded, weight: .black))
+                        .foregroundStyle(rank == .s ? .yellow : Color.accentColor)
+                        .frame(minWidth: 24)
+                        .accessibilityLabel("\(rank.rawValue)등급")
                 }
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? Color.accentColor : .secondary)
