@@ -97,7 +97,7 @@ final class FrameRateTests: XCTestCase {
             let resolved = result.events.compactMap { event -> Int? in
                 switch event {
                 case .judged(let note, _, _), .obstacleHit(let note), .obstacleBlocked(let note),
-                     .obstacleDodged(let note): note.id
+                     .obstacleDodged(let note, _): note.id
                 case .finished: nil
                 }
             }
