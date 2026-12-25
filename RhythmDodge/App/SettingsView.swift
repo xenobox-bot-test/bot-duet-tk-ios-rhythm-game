@@ -36,6 +36,12 @@ struct SettingsView: View {
                     Text("빠를수록 노트 사이가 넓게 보여요. 박자와 점수는 그대로예요.")
                 }
                 Section {
+                    Toggle("실패 없이 하기", isOn: $settings.neverFails)
+                        .accessibilityIdentifier("never-fails")
+                } footer: {
+                    Text("체력이 0이 되어도 곡이 끝까지 이어져요. 이때는 점수와 등급, 연속 기록이 저장되지 않아요.")
+                }
+                Section {
                     LabeledContent("보정") {
                         Text("\(settings.inputOffsetMilliseconds)ms")
                             .monospacedDigit()

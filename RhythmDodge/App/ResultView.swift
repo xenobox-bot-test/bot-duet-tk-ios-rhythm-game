@@ -26,7 +26,7 @@ struct ResultView: View {
                 .monospacedDigit()
                 .accessibilityIdentifier("final-score")
             HStack(spacing: 10) {
-                Text(result.isNewRecord ? "신기록!" : "최고 점수 \(result.best.formatted())")
+                Text(recordText)
                     .foregroundStyle(result.isNewRecord ? Color.accentColor : .secondary)
                     .accessibilityIdentifier("best-score")
                 if result.isFullCombo {
@@ -96,6 +96,13 @@ struct ResultView: View {
             .controlSize(.large)
         }
         .padding(24)
+    }
+
+    private var recordText: String {
+        if result.isUnranked {
+            return "실패 없이 하기 · 기록 안 됨"
+        }
+        return result.isNewRecord ? "신기록!" : "최고 점수 \(result.best.formatted())"
     }
 
     @ViewBuilder

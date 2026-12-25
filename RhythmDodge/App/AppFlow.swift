@@ -137,6 +137,11 @@ final class AppFlow {
             cleared: cleared,
             board: session.board
         )
+        guard !session.neverFails else {
+            result.isUnranked = true
+            screen = .result(result)
+            return
+        }
         result.isNewRecord = store.record(result)
         result.best = store.best(for: current.song, difficulty: current.difficulty)
         if cleared, let date = current.dailyDate {
@@ -199,7 +204,8 @@ final class AppFlow {
             chart: chart,
             feedback: makeFeedback(song, settings),
             inputOffset: settings.inputOffset,
-            autoPlays: autoPlays
+            autoPlays: autoPlays,
+            neverFails: settings.neverFails
         )
     }
 

@@ -21,6 +21,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var playsEffects = true
     var usesHaptics = true
     var noteSpeed = NoteSpeed.normal
+    var neverFails = false
     private(set) var inputOffsetMilliseconds = 0
 
     var inputOffset: TimeInterval {
@@ -50,6 +51,7 @@ extension GameSettings {
         playsEffects = try values.decodeIfPresent(Bool.self, forKey: .playsEffects) ?? playsEffects
         usesHaptics = try values.decodeIfPresent(Bool.self, forKey: .usesHaptics) ?? usesHaptics
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
+        neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         setInputOffset(milliseconds: try values.decodeIfPresent(Int.self, forKey: .inputOffsetMilliseconds) ?? 0)
     }
 }

@@ -27,6 +27,7 @@ struct GameResult: Equatable, Sendable {
     let board: ScoreBoard
     var best = 0
     var isNewRecord = false
+    var isUnranked = false
     var unlockedSkins: [PlayerSkin] = []
 
     var isFullCombo: Bool {
@@ -52,6 +53,9 @@ struct GameResult: Equatable, Sendable {
     var shareText: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
         let text = "Rhythm Dodge \(song.title)(\(difficulty.title)) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
+        if isUnranked {
+            return "\(text) · 실패 없이 하기"
+        }
         return isFullCombo ? "\(text) · 풀콤보" : text
     }
 
