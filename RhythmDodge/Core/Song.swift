@@ -11,6 +11,13 @@ struct Song: Identifiable, Hashable, Sendable {
             case .bright: [0, 2, 4, 7, 9]
             }
         }
+
+        var roots: [Double] {
+            switch self {
+            case .dark: [0, -4, 3, -2]
+            case .bright: [0, -5, -3, 5]
+            }
+        }
     }
 
     let id: String

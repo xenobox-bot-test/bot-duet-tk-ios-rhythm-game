@@ -8,9 +8,7 @@ extension AVAudioPCMBuffer {
             return nil
         }
         buffer.frameLength = AVAudioFrameCount(samples.count)
-        for (index, sample) in samples.enumerated() {
-            channel[index] = sample
-        }
+        channel.update(from: samples, count: samples.count)
         return buffer
     }
 }
