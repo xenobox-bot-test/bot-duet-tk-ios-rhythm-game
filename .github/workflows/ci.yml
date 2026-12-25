@@ -16,7 +16,6 @@ concurrency:
 env:
   PROJECT: RhythmDodge.xcodeproj
   SCHEME: RhythmDodge
-  BUNDLE_ID: com.xenoboxbottest.rhythmdodge
 
 jobs:
   build-and-test:
@@ -69,24 +68,9 @@ jobs:
           jq '{result, totalTestCount, passedTests, failedTests, skippedTests}' "$RUNNER_TEMP/summary.json"
           jq -e '.passedTests > 0 and .failedTests == 0' "$RUNNER_TEMP/summary.json"
 
-      - name: Capture gameplay
-        run: |
-          xcrun simctl bootstatus "$UDID" -b
-          APP=$(xcodebuild -project "$PROJECT" -scheme "$SCHEME" -destination "$DESTINATION" -showBuildSettings -json | jq -r '.[0].buildSettings | .TARGET_BUILD_DIR + "/" + .WRAPPER_NAME')
-          xcrun simctl install "$UDID" "$APP"
-          mkdir -p "$RUNNER_TEMP/screens"
-          shot() { xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/screens/$1.png"; }
-          xcrun simctl launch "$UDID" "$BUNDLE_ID"
-          sleep 3
-          shot select
-          SIMCTL_CHILD_RHYTHM_AUTOPLAY=1 xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID"
-          sleep 5
-          shot game-1
-          sleep 2
-          shot game-2
-          sleep 6
-          shot result
-          xcrun simctl terminate "$UDID" "$BUNDLE_ID"
+      - name: Export screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screens"
 
       - uses: actions/upload-artifact@v4
         if: always()
