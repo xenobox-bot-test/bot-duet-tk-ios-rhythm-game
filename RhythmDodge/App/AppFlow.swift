@@ -205,7 +205,8 @@ final class AppFlow {
             feedback: makeFeedback(song, settings),
             inputOffset: settings.inputOffset,
             autoPlays: autoPlays,
-            neverFails: settings.neverFails
+            neverFails: settings.neverFails,
+            hue: song.hue
         )
     }
 

@@ -18,7 +18,8 @@ struct DailyChallenge: Equatable, Sendable {
             title: "오늘의 도전",
             beatsPerMinute: Double(Int.random(in: 52...70, using: &generator) * 2),
             beatCount: 80,
-            seed: generator.next()
+            seed: generator.next(),
+            hue: Double.random(in: 0..<1, using: &generator)
         )
     }
 }

@@ -19,6 +19,7 @@ struct Song: Identifiable, Hashable, Sendable {
     let beatCount: Int
     let seed: UInt64
     var mood = Mood.dark
+    var hue = 0.51
 
     var beatDuration: TimeInterval {
         60 / beatsPerMinute
@@ -26,10 +27,10 @@ struct Song: Identifiable, Hashable, Sendable {
 
     static let library: [Song] = [
         Song(id: "neon-run", title: "네온 런", beatsPerMinute: 110, beatCount: 72, seed: 11),
-        Song(id: "midnight-drive", title: "심야 질주", beatsPerMinute: 126, beatCount: 96, seed: 23),
-        Song(id: "red-wave", title: "붉은 파도", beatsPerMinute: 142, beatCount: 112, seed: 47),
-        Song(id: "dawn-walk", title: "새벽 산책", beatsPerMinute: 96, beatCount: 64, seed: 71, mood: .bright),
-        Song(id: "star-storm", title: "별빛 폭풍", beatsPerMinute: 148, beatCount: 128, seed: 89, mood: .bright)
+        Song(id: "midnight-drive", title: "심야 질주", beatsPerMinute: 126, beatCount: 96, seed: 23, hue: 0.68),
+        Song(id: "red-wave", title: "붉은 파도", beatsPerMinute: 142, beatCount: 112, seed: 47, hue: 0.92),
+        Song(id: "dawn-walk", title: "새벽 산책", beatsPerMinute: 96, beatCount: 64, seed: 71, mood: .bright, hue: 0.09),
+        Song(id: "star-storm", title: "별빛 폭풍", beatsPerMinute: 148, beatCount: 128, seed: 89, mood: .bright, hue: 0.8)
     ]
 }
 
