@@ -114,6 +114,12 @@ struct ResultView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("timing-summary")
             }
+            if let weak = result.board.weakLane {
+                Text("\(weak.lane.title) 레인에서 \(weak.misses)번 놓쳤어요")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("weak-lane")
+            }
             offsetSuggestion
         }
         .frame(maxWidth: .infinity)
