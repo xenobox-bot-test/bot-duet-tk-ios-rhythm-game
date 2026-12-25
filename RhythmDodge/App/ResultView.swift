@@ -37,6 +37,9 @@ struct ResultView: View {
                 row("Good", "\(result.board.count(of: .good))")
                 row("Miss", "\(result.board.count(of: .miss))")
                 row("장애물 충돌", "\(result.board.obstacleHits)")
+                if result.board.blockedObstacles > 0 {
+                    row("보호막으로 막음", "\(result.board.blockedObstacles)")
+                }
                 row("빠름 · 느림", "\(result.board.earlyCount) · \(result.board.lateCount)")
                 if let text = result.timingSummary {
                     row("평균 타이밍", text)

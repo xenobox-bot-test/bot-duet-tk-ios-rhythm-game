@@ -20,7 +20,7 @@ struct NoteTrack: Sendable {
     init(notes: [Note], window: JudgementWindow = .standard) {
         self.window = window
         pending = notes
-            .filter { $0.kind == .beat }
+            .filter { $0.kind.isHittable }
             .sorted { ($0.time, $0.id) < ($1.time, $1.id) }
     }
 

@@ -49,7 +49,7 @@ final class ChartTests: XCTestCase {
                 _ = engine.tap(move.lane, at: move.time)
             }
             _ = engine.advance(to: chart.duration)
-            let beats = chart.notes.filter { $0.kind == .beat }.count
+            let beats = chart.notes.filter { $0.kind.isHittable }.count
             XCTAssertEqual(engine.phase, .cleared, name)
             XCTAssertEqual(engine.board.count(of: .perfect), beats, name)
             XCTAssertEqual(engine.board.obstacleHits, 0, name)

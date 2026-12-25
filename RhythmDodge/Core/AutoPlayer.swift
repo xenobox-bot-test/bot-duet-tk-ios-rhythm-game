@@ -9,7 +9,7 @@ struct AutoPlayer: Sendable {
     private(set) var moves: [Move]
 
     init(chart: Chart) {
-        let beats = chart.notes.filter { $0.kind == .beat }
+        let beats = chart.notes.filter { $0.kind.isHittable }
         let obstacles = chart.notes.filter { $0.kind == .obstacle }
         let hits = beats.map { Move(lane: $0.lane, time: $0.time) }
         let dodges = obstacles.map { obstacle in

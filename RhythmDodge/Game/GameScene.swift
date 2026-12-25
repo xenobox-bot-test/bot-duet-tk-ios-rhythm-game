@@ -16,6 +16,7 @@ final class GameScene: SKScene {
     private let hitLine = SKShapeNode()
     private let noteLayer = SKNode()
     private let player = SKShapeNode(path: GameScene.playerPath)
+    private let shield = SKShapeNode(circleOfRadius: 32)
 
     var onFinish: ((Bool) -> Void)?
 
@@ -37,6 +38,11 @@ final class GameScene: SKScene {
         player.lineWidth = 3
         player.glowWidth = 4
         player.zPosition = 3
+        shield.strokeColor = Palette.shield
+        shield.fillColor = Palette.shield.withAlphaComponent(0.15)
+        shield.lineWidth = 3
+        shield.isHidden = true
+        player.addChild(shield)
         noteLayer.zPosition = 2
         glow.anchorPoint = .zero
         glow.blendMode = .add
@@ -67,6 +73,10 @@ final class GameScene: SKScene {
 
     var glowColor: UIColor {
         glow.color
+    }
+
+    var showsShield: Bool {
+        !shield.isHidden
     }
 
     var playerPosition: CGPoint {
@@ -111,6 +121,7 @@ private extension GameScene {
         static let beat = SKColor(red: 0.20, green: 0.90, blue: 0.95, alpha: 1)
         static let obstacle = SKColor(red: 1.00, green: 0.25, blue: 0.35, alpha: 1)
         static let good = SKColor(red: 1.00, green: 0.85, blue: 0.30, alpha: 1)
+        static let shield = SKColor(red: 1.00, green: 0.82, blue: 0.20, alpha: 1)
         static let early = SKColor(red: 0.45, green: 0.75, blue: 1.00, alpha: 1)
         static let late = SKColor(red: 1.00, green: 0.60, blue: 0.35, alpha: 1)
         static let tiers = [
@@ -206,10 +217,18 @@ private extension GameScene {
     func addNode(for note: Note) {
         let node: SKShapeNode
         switch note.kind {
-        case .beat:
-            node = SKShapeNode(circleOfRadius: min(layout.laneWidth * 0.24, 30))
-            node.fillColor = Palette.beat.withAlphaComponent(0.35)
-            node.strokeColor = Palette.beat
+        case .beat, .shield:
+            let radius = min(layout.laneWidth * 0.24, 30)
+            let color = note.kind == .shield ? Palette.shield : Palette.beat
+            node = SKShapeNode(circleOfRadius: radius)
+            node.fillColor = color.withAlphaComponent(0.35)
+            node.strokeColor = color
+            if note.kind == .shield {
+                let ring = SKShapeNode(circleOfRadius: radius * 1.3)
+                ring.strokeColor = color
+                ring.lineWidth = 2
+                node.addChild(ring)
+            }
         case .obstacle:
             let height = layout.height(
                 duration: GameEngine.obstacleHalfWidth * 2,
@@ -240,10 +259,14 @@ private extension GameScene {
 
     func render(_ events: [GameEvent]) {
         movePlayerIfNeeded()
+        shield.isHidden = !session.hasShield
         for event in events {
             switch event {
             case .judged(let note, let judgement, let side):
                 show(judgement, side: side, for: note)
+            case .obstacleBlocked(let note):
+                removeNode(for: note)
+                addBurst(at: player.position, color: Palette.shield)
             case .obstacleHit(let note):
                 removeNode(for: note)
                 showObstacleHit()

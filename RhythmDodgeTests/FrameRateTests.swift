@@ -96,7 +96,8 @@ final class FrameRateTests: XCTestCase {
             let result = play(chart, moves: AutoPlayer(chart: chart).moves) { 1.0 / 24 }
             let resolved = result.events.compactMap { event -> Int? in
                 switch event {
-                case .judged(let note, _, _), .obstacleHit(let note), .obstacleDodged(let note): note.id
+                case .judged(let note, _, _), .obstacleHit(let note), .obstacleBlocked(let note),
+                     .obstacleDodged(let note): note.id
                 case .finished: nil
                 }
             }

@@ -18,6 +18,8 @@ final class LiveFeedback: GameFeedback {
         case good
         case miss
         case obstacle
+        case shield
+        case block
     }
 
     private let settings: GameSettings
@@ -40,6 +42,8 @@ final class LiveFeedback: GameFeedback {
             case .perfect: synthesizer.tone(frequency: 1320, duration: 0.12, volume: 0.35)
             case .good: synthesizer.tone(frequency: 880, duration: 0.12, volume: 0.3)
             case .miss: synthesizer.tone(frequency: 160, duration: 0.15, volume: 0.3)
+            case .shield: synthesizer.tone(frequency: 1760, duration: 0.3, volume: 0.35)
+            case .block: synthesizer.tone(frequency: 520, duration: 0.25, volume: 0.45)
             case .obstacle: synthesizer.tone(frequency: 90, duration: 0.3, volume: 0.7)
             }
             buffers[effect] = Self.buffer(samples, format: format)
@@ -90,6 +94,10 @@ final class LiveFeedback: GameFeedback {
 
     func play(_ event: GameEvent) {
         switch event {
+        case .judged(let note, .perfect, _) where note.kind == .shield,
+             .judged(let note, .good, _) where note.kind == .shield:
+            play(.shield)
+            vibrate(lightImpact)
         case .judged(_, .perfect, _):
             play(.perfect)
             vibrate(lightImpact)
@@ -98,6 +106,9 @@ final class LiveFeedback: GameFeedback {
             vibrate(lightImpact, intensity: 0.6)
         case .judged(_, .miss, _):
             play(.miss)
+        case .obstacleBlocked:
+            play(.block)
+            vibrate(lightImpact)
         case .obstacleHit:
             play(.obstacle)
             vibrate(heavyImpact)
