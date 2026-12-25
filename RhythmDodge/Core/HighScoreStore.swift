@@ -19,8 +19,14 @@ struct HighScoreStore {
         defaults.bool(forKey: fullComboKey(song, difficulty))
     }
 
+    func farthestPercent(for song: Song, difficulty: Difficulty) -> Int? {
+        let percent = defaults.integer(forKey: farthestKey(song, difficulty))
+        return percent > 0 ? min(percent, 99) : nil
+    }
+
     func record(_ result: GameResult) -> Bool {
         recordRank(result)
+        recordFarthest(result)
         if result.isFullCombo {
             defaults.set(true, forKey: fullComboKey(result.song, result.difficulty))
         }
@@ -39,6 +45,18 @@ struct HighScoreStore {
             return
         }
         defaults.set(result.rank.rawValue, forKey: rankKey(result.song, result.difficulty))
+    }
+
+    private func recordFarthest(_ result: GameResult) {
+        guard let percent = result.reachedPercent,
+              percent > farthestPercent(for: result.song, difficulty: result.difficulty) ?? 0 else {
+            return
+        }
+        defaults.set(percent, forKey: farthestKey(result.song, result.difficulty))
+    }
+
+    private func farthestKey(_ song: Song, _ difficulty: Difficulty) -> String {
+        "farthest-percent.\(song.id).\(difficulty.rawValue)"
     }
 
     private func fullComboKey(_ song: Song, _ difficulty: Difficulty) -> String {

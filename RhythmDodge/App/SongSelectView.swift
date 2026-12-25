@@ -79,6 +79,7 @@ struct SongSelectView: View {
                         best: flow.best(for: song),
                         rank: flow.bestRank(for: song),
                         hasFullCombo: flow.hasFullCombo(for: song),
+                        farthestPercent: flow.farthestPercent(for: song),
                         isSelected: song == flow.song,
                         isPreviewing: song == flow.previewedSong
                     ) {
@@ -148,6 +149,7 @@ private struct SongRow: View {
     let best: Int
     let rank: GameResult.Rank?
     let hasFullCombo: Bool
+    let farthestPercent: Int?
     let isSelected: Bool
     let isPreviewing: Bool
     let onSelect: () -> Void
@@ -184,6 +186,15 @@ private struct SongRow: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         Text(best, format: .number)
+                            .font(.subheadline.bold())
+                            .monospacedDigit()
+                    }
+                } else if let farthestPercent {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text("가장 멀리")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Text("\(farthestPercent)%")
                             .font(.subheadline.bold())
                             .monospacedDigit()
                     }

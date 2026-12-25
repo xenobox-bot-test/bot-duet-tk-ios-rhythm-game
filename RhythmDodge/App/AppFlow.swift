@@ -151,13 +151,15 @@ final class AppFlow {
             song: current.song,
             difficulty: current.difficulty,
             cleared: cleared,
-            board: session.board
+            board: session.board,
+            progress: session.reachedProgress
         )
         guard !session.neverFails else {
             result.isUnranked = true
             screen = .result(result)
             return
         }
+        result.previousPercent = store.farthestPercent(for: current.song, difficulty: current.difficulty)
         result.isNewRecord = store.record(result)
         result.best = store.best(for: current.song, difficulty: current.difficulty)
         if cleared, let date = current.dailyDate {
@@ -182,6 +184,10 @@ final class AppFlow {
 
     func bestRank(for song: Song) -> GameResult.Rank? {
         store.bestRank(for: song, difficulty: difficulty)
+    }
+
+    func farthestPercent(for song: Song) -> Int? {
+        bestRank(for: song) == nil ? store.farthestPercent(for: song, difficulty: difficulty) : nil
     }
 
     func dailyStatus(on date: Date) -> DailyStatus {

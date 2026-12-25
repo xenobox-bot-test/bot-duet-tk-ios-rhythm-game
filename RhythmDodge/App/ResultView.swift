@@ -40,9 +40,20 @@ struct ResultView: View {
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .accessibilityIdentifier("final-score")
+            if let percent = result.reachedPercent {
+                VStack(spacing: 6) {
+                    ProgressView(value: Double(percent), total: 100)
+                        .tint(.red)
+                        .accessibilityHidden(true)
+                    Text("곡의 \(percent)%까지 갔어요")
+                        .font(.subheadline.bold())
+                        .accessibilityIdentifier("reached")
+                }
+                .frame(maxWidth: 260)
+            }
             HStack(spacing: 10) {
                 Text(recordText)
-                    .foregroundStyle(result.isNewRecord ? Color.accentColor : .secondary)
+                    .foregroundStyle(result.isNewRecord || result.isFarthest ? Color.accentColor : .secondary)
                     .accessibilityIdentifier("best-score")
                 if result.isFullCombo {
                     Text("풀콤보!")
@@ -128,6 +139,9 @@ struct ResultView: View {
     private var recordText: String {
         if result.isUnranked {
             return "실패 없이 하기 · 기록 안 됨"
+        }
+        if !result.cleared, result.best == 0 {
+            return result.isFarthest ? "지금까지 가장 멀리 갔어요!" : "가장 멀리 간 기록 \(result.previousPercent ?? 0)%"
         }
         return result.isNewRecord ? "신기록!" : "최고 점수 \(result.best.formatted())"
     }
