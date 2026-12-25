@@ -1,0 +1,58 @@
+import Foundation
+
+enum PracticeStage: Int, CaseIterable, Sendable {
+    case hit
+    case dodge
+    case mix
+
+    var title: String {
+        switch self {
+        case .hit: "박자 치기"
+        case .dodge: "장애물 피하기"
+        case .mix: "함께 해 보기"
+        }
+    }
+
+    var guide: String {
+        switch self {
+        case .hit: "원이 선에 닿는 순간 그 레인을 탭하세요"
+        case .dodge: "빨간 블록이 없는 레인을 탭해 옮겨 가세요"
+        case .mix: "원은 치고, 빨간 블록은 피하세요"
+        }
+    }
+
+    var next: PracticeStage? {
+        PracticeStage(rawValue: rawValue + 1)
+    }
+
+    var chart: Chart {
+        let entries: [(Note.Kind, Lane, TimeInterval)] = switch self {
+        case .hit:
+            [(.beat, .left, 2.4), (.beat, .center, 3.6), (.beat, .right, 4.8), (.beat, .center, 6)]
+        case .dodge:
+            [
+                (.obstacle, .center, 2.4),
+                (.obstacle, .left, 4), (.obstacle, .center, 4),
+                (.obstacle, .center, 5.6), (.obstacle, .right, 5.6)
+            ]
+        case .mix:
+            [
+                (.beat, .left, 2.4), (.obstacle, .left, 3.2),
+                (.beat, .right, 4), (.obstacle, .right, 4.8),
+                (.beat, .center, 5.6)
+            ]
+        }
+        let notes = entries.enumerated().map { index, entry in
+            Note(id: index, kind: entry.0, lane: entry.1, time: entry.2)
+        }
+        return Chart(notes: notes, approachTime: 1.8, duration: (entries.last?.2 ?? 0) + 0.8)
+    }
+
+    func isPassed(with board: ScoreBoard) -> Bool {
+        switch self {
+        case .hit: board.hitCount >= 3
+        case .dodge: board.obstacleHits == 0
+        case .mix: board.hitCount >= 2 && board.obstacleHits == 0
+        }
+    }
+}

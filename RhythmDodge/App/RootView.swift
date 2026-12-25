@@ -17,6 +17,12 @@ struct RootView: View {
                     onQuit: { flow.showSelection() }
                 )
                     .id(ObjectIdentifier(session))
+            case .practice(let practice):
+                PracticeView(
+                    practice: practice,
+                    onStart: { flow.startFirstSong() },
+                    onQuit: { flow.showSelection() }
+                )
             case .result(let result):
                 ResultView(
                     result: result,
@@ -29,7 +35,9 @@ struct RootView: View {
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
         .onAppear {
-            if LaunchOptions.autoPlays {
+            if LaunchOptions.showsPractice {
+                flow.startPractice(autoPlays: true)
+            } else if LaunchOptions.autoPlays {
                 flow.song = LaunchOptions.demoSong
                 flow.start(autoPlays: true)
             }
