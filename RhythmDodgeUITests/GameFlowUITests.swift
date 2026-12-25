@@ -127,7 +127,8 @@ final class GameFlowUITests: XCTestCase {
         capture("4-result", of: app)
         assertSeparate(
             [outcome, app.staticTexts["rank"], app.staticTexts["final-score"], app.staticTexts["best-score"],
-             app.staticTexts["평균 타이밍"], app.buttons["retry"], app.buttons["select-song"]],
+             app.otherElements["timing-chart"], app.staticTexts["timing-summary"], app.buttons["share"],
+             app.buttons["retry"], app.buttons["select-song"]],
             in: app
         )
 

@@ -26,6 +26,11 @@ struct GameResult: Equatable, Sendable {
         }
     }
 
+    var shareText: String {
+        let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
+        return "Rhythm Dodge \(song.title)(\(difficulty.title)) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
+    }
+
     var rank: Rank {
         guard cleared else {
             return .failed

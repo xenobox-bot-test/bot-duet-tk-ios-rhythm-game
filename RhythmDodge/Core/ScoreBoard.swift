@@ -1,5 +1,11 @@
 import Foundation
 
+struct TimingPoint: Equatable, Sendable {
+    let time: TimeInterval
+    let judgement: Judgement
+    let offset: TimeInterval?
+}
+
 struct ScoreBoard: Equatable, Sendable {
     static let maximumHealth = 100
     static let obstacleDamage = 20
@@ -15,6 +21,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var lateCount = 0
     private var offsetTotal: TimeInterval = 0
     private(set) var hitCount = 0
+    private(set) var timeline: [TimingPoint] = []
 
     var multiplier: Int {
         min(1 + combo / 10, 4)
@@ -37,8 +44,9 @@ struct ScoreBoard: Equatable, Sendable {
         counts[judgement, default: 0]
     }
 
-    mutating func record(_ judgement: Judgement, offset: TimeInterval? = nil) {
+    mutating func record(_ judgement: Judgement, offset: TimeInterval? = nil, at time: TimeInterval = 0) {
         counts[judgement, default: 0] += 1
+        timeline.append(TimingPoint(time: time, judgement: judgement, offset: offset))
         if let offset {
             offsetTotal += offset
             hitCount += 1
