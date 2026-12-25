@@ -182,7 +182,7 @@ final class AppFlow {
     private func play(_ selection: Selection, autoPlays: Bool) {
         stopCurrentGame()
         current = selection
-        let chart = Chart(song: selection.song, difficulty: selection.difficulty)
+        let chart = Chart(song: selection.song, difficulty: selection.difficulty).paced(by: settings.noteSpeed)
         screen = .playing(makeSession(chart: chart, song: selection.song, autoPlays: autoPlays))
     }
 

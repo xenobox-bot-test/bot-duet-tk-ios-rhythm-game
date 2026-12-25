@@ -1,5 +1,18 @@
 import Foundation
 
+enum NoteSpeed: Double, CaseIterable, Codable, Identifiable, Sendable {
+    case slow = 0.8
+    case normal = 1
+    case fast = 1.25
+    case fastest = 1.5
+
+    var id: Self { self }
+
+    var title: String {
+        "\(rawValue.formatted())×"
+    }
+}
+
 struct GameSettings: Codable, Equatable, Sendable {
     static let offsetRange = -200...200
     static let offsetStep = 5
@@ -7,6 +20,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var playsMusic = true
     var playsEffects = true
     var usesHaptics = true
+    var noteSpeed = NoteSpeed.normal
     private(set) var inputOffsetMilliseconds = 0
 
     var inputOffset: TimeInterval {
@@ -25,6 +39,18 @@ struct GameSettings: Codable, Equatable, Sendable {
         var adjusted = self
         adjusted.setInputOffset(milliseconds: inputOffsetMilliseconds + Int((average * 1000).rounded()))
         return adjusted == self ? nil : adjusted.inputOffsetMilliseconds
+    }
+}
+
+extension GameSettings {
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        playsMusic = try values.decodeIfPresent(Bool.self, forKey: .playsMusic) ?? playsMusic
+        playsEffects = try values.decodeIfPresent(Bool.self, forKey: .playsEffects) ?? playsEffects
+        usesHaptics = try values.decodeIfPresent(Bool.self, forKey: .usesHaptics) ?? usesHaptics
+        noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
+        setInputOffset(milliseconds: try values.decodeIfPresent(Int.self, forKey: .inputOffsetMilliseconds) ?? 0)
     }
 }
 

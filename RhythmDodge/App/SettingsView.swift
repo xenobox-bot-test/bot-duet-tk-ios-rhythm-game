@@ -23,6 +23,19 @@ struct SettingsView: View {
                         .accessibilityIdentifier("haptics")
                 }
                 Section {
+                    Picker("노트 속도", selection: $settings.noteSpeed) {
+                        ForEach(NoteSpeed.allCases) { speed in
+                            Text(speed.title).tag(speed)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("note-speed")
+                } header: {
+                    Text("노트 속도")
+                } footer: {
+                    Text("빠를수록 노트 사이가 넓게 보여요. 박자와 점수는 그대로예요.")
+                }
+                Section {
                     LabeledContent("보정") {
                         Text("\(settings.inputOffsetMilliseconds)ms")
                             .monospacedDigit()
