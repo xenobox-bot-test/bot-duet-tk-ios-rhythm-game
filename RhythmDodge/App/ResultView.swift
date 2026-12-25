@@ -91,14 +91,13 @@ struct ResultView: View {
                 .accessibilityIdentifier("change-difficulty")
             }
 
-            if !result.unlockedSkins.isEmpty {
-                Label(
-                    "새 모양: \(result.unlockedSkins.map(\.title).joined(separator: ", "))",
-                    systemImage: "sparkles"
-                )
-                .font(.subheadline.bold())
-                .foregroundStyle(.yellow)
-                .accessibilityIdentifier("unlocked")
+            if let reward = result.rewardText {
+                Label(reward, systemImage: "sparkles")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.yellow)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("unlocked")
             }
 
             TimingChart(points: result.board.timeline)

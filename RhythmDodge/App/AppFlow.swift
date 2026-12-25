@@ -130,6 +130,10 @@ final class AppFlow {
         }
     }
 
+    var achievements: [Achievement] {
+        Achievement.earned(with: stats, progress)
+    }
+
     var isNewcomer: Bool {
         progress.clears == 0
     }
@@ -193,9 +197,11 @@ final class AppFlow {
             progress: session.reachedProgress,
             pace: session.pace
         )
+        let earned = achievements
         guard !session.neverFails else {
             result.isUnranked = true
             recordStats(result, seconds: session.time)
+            result.newAchievements = achievements.filter { !earned.contains($0) }
             screen = .result(result)
             return
         }
@@ -209,6 +215,7 @@ final class AppFlow {
         }
         recordStats(result, seconds: session.time)
         result.unlockedSkins = recordProgress(result, dailyDate: current.dailyDate)
+        result.newAchievements = achievements.filter { !earned.contains($0) }
         screen = .result(result)
     }
 
