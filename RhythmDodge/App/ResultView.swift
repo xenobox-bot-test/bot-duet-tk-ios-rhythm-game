@@ -23,6 +23,10 @@ struct ResultView: View {
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .accessibilityIdentifier("final-score")
+            Text(result.isNewRecord ? "신기록!" : "최고 점수 \(result.best.formatted())")
+                .font(.headline)
+                .foregroundStyle(result.isNewRecord ? Color.accentColor : .secondary)
+                .accessibilityIdentifier("best-score")
 
             Grid(horizontalSpacing: 32, verticalSpacing: 10) {
                 row("정확도", result.board.accuracy.formatted(.percent.precision(.fractionLength(1))))

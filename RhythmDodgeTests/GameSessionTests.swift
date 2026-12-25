@@ -1,0 +1,80 @@
+import XCTest
+@testable import RhythmDodge
+
+@MainActor
+private final class FeedbackSpy: GameFeedback {
+    private(set) var calls: [String] = []
+    private(set) var events: [GameEvent] = []
+
+    func prepare() { calls.append("prepare") }
+    func start() { calls.append("start") }
+    func pause() { calls.append("pause") }
+    func resume() { calls.append("resume") }
+    func stop() { calls.append("stop") }
+    func play(_ event: GameEvent) { events.append(event) }
+}
+
+@MainActor
+final class GameSessionTests: XCTestCase {
+    private let note = Note(id: 0, kind: .beat, lane: .left, time: 2)
+
+    private func makeSession(_ feedback: GameFeedback? = nil) -> GameSession {
+        GameSession(chart: Chart(notes: [note], approachTime: 1, duration: 4), feedback: feedback)
+    }
+
+    func testPausedTimeDoesNotMoveTheSong() {
+        let session = makeSession()
+        _ = session.frame(at: 100)
+        _ = session.frame(at: 101)
+        session.pause()
+        XCTAssertEqual(session.frame(at: 150), [])
+        XCTAssertEqual(session.tap(.right, at: 150), [])
+        XCTAssertEqual(session.time, 1)
+        XCTAssertEqual(session.lane, .center)
+        session.resume()
+        XCTAssertEqual(session.countdown, 3)
+        _ = session.frame(at: 152.5)
+        XCTAssertEqual(session.countdown, 1)
+        _ = session.frame(at: 153)
+        XCTAssertNil(session.countdown)
+        XCTAssertEqual(session.time, 1)
+        _ = session.frame(at: 153.9)
+        XCTAssertEqual(session.tap(.left, at: 154), [.judged(note, .perfect)])
+    }
+
+    func testBackgroundGapAfterPauseIsNotCounted() {
+        let session = makeSession()
+        _ = session.frame(at: 100)
+        _ = session.frame(at: 101.5)
+        session.pause()
+        session.pause()
+        _ = session.frame(at: 1000)
+        session.resume()
+        _ = session.frame(at: 1003)
+        XCTAssertEqual(session.time, 1.5)
+        XCTAssertEqual(session.board, ScoreBoard())
+    }
+
+    func testFeedbackFollowsTheGame() {
+        let spy = FeedbackSpy()
+        let session = makeSession(spy)
+        _ = session.frame(at: 0)
+        _ = session.frame(at: 1)
+        session.pause()
+        session.resume()
+        _ = session.frame(at: 4)
+        _ = session.tap(.left, at: 5)
+        _ = session.frame(at: 8)
+        XCTAssertEqual(spy.calls, ["prepare", "start", "pause", "resume", "stop"])
+        XCTAssertEqual(spy.events, [.judged(note, .perfect), .finished(cleared: true)])
+        XCTAssertEqual(session.state.phase, .finished)
+    }
+
+    func testQuittingStopsTheMusic() {
+        let spy = FeedbackSpy()
+        let flow = AppFlow(makeFeedback: { _ in spy })
+        flow.start()
+        flow.showSelection()
+        XCTAssertEqual(spy.calls, ["prepare", "stop"])
+    }
+}
