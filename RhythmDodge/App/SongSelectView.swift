@@ -85,18 +85,18 @@ struct SongSelectView: View {
                     }
                 }
             }
+        }
+    }
 
+    private var actions: some View {
+        VStack(spacing: 12) {
             Picker("난이도", selection: $flow.difficulty) {
                 ForEach(Difficulty.allCases) { difficulty in
                     Text(difficulty.title).tag(difficulty)
                 }
             }
             .pickerStyle(.segmented)
-        }
-    }
 
-    private var actions: some View {
-        VStack(spacing: 12) {
             Button {
                 flow.startPractice()
             } label: {

@@ -14,6 +14,12 @@ final class ChartTests: XCTestCase {
         XCTAssertNotEqual(Chart(song: song, difficulty: .hard), Chart(song: song, difficulty: .easy))
     }
 
+    func testLibrarySongsAreUnique() {
+        XCTAssertEqual(Set(Song.library.map(\.id)).count, Song.library.count)
+        XCTAssertEqual(Set(Song.library.map(\.title)).count, Song.library.count)
+        XCTAssertEqual(Set(Song.library.map(\.seed)).count, Song.library.count)
+    }
+
     func testNotesAreSortedWithUniqueIdentifiers() {
         for (name, chart) in allCharts {
             XCTAssertEqual(Set(chart.notes.map(\.id)).count, chart.notes.count, name)

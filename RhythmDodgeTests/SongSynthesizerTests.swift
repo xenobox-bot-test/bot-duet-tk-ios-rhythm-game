@@ -18,6 +18,20 @@ final class SongSynthesizerTests: XCTestCase {
         XCTAssertLessThanOrEqual(samples.map(abs).max() ?? 0, 1)
     }
 
+    func testEverySongSoundsDifferent() {
+        let loops = Song.library.map { SongSynthesizer(song: $0, sampleRate: sampleRate).loop() }
+        XCTAssertEqual(Set(loops).count, Song.library.count)
+    }
+
+    func testMoodChangesTheMelodyButNotTheBeat() {
+        let dark = Song(id: "a", title: "a", beatsPerMinute: 120, beatCount: 8, seed: 5)
+        let bright = Song(id: "a", title: "a", beatsPerMinute: 120, beatCount: 8, seed: 5, mood: .bright)
+        let first = SongSynthesizer(song: dark, sampleRate: sampleRate).loop()
+        let second = SongSynthesizer(song: bright, sampleRate: sampleRate).loop()
+        XCTAssertEqual(first.count, second.count)
+        XCTAssertNotEqual(first, second)
+    }
+
     func testSameSongSoundsTheSame() {
         let synthesizer = SongSynthesizer(song: Song.library[1], sampleRate: sampleRate)
         XCTAssertEqual(synthesizer.loop(), synthesizer.loop())
