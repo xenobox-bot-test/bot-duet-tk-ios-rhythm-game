@@ -29,6 +29,40 @@ final class BeatVisualTests: XCTestCase {
         }
     }
 
+    func testEverySongHasItsOwnColor() {
+        let hues = Song.library.map(\.hue).sorted()
+        for (lower, higher) in zip(hues, hues.dropFirst()) {
+            XCTAssertGreaterThan(higher - lower, 0.05)
+        }
+        let colors = hues.map { hue in
+            let chart = Chart(notes: [], approachTime: 1, duration: 5)
+            let scene = GameScene(
+                session: GameSession(chart: chart, hue: hue),
+                size: CGSize(width: 300, height: 600)
+            )
+            return [scene.glowColor, scene.backgroundColor]
+        }
+        XCTAssertEqual(Set(colors).count, Song.library.count)
+    }
+
+    func testFlowPassesTheSongColorToTheGame() {
+        let flow = AppFlow()
+        flow.select(Song.library[2])
+        flow.start()
+        guard case .playing(let session) = flow.screen else {
+            return XCTFail("expected a game")
+        }
+        XCTAssertEqual(session.hue, Song.library[2].hue)
+        flow.showSelection()
+    }
+
+    func testDailyColorIsTheSameAllDay() {
+        let first = DailyChallenge(date: Date(timeIntervalSinceReferenceDate: 0))
+        let second = DailyChallenge(date: Date(timeIntervalSinceReferenceDate: 60))
+        XCTAssertEqual(first.song.hue, second.song.hue)
+        XCTAssertTrue((0..<1).contains(first.song.hue))
+    }
+
     func testBackgroundBrightensOnTheBeat() {
         let scene = makeScene([])
         scene.update(100)

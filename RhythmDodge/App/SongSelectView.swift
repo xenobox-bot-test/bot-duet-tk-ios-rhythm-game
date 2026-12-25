@@ -136,6 +136,9 @@ private struct SongRow: View {
     var body: some View {
         Button(action: onSelect) {
             HStack {
+                Capsule()
+                    .fill(Color(hue: song.hue, saturation: 0.78, brightness: 0.95))
+                    .frame(width: 4, height: 34)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(song.title)
                         .font(.headline)

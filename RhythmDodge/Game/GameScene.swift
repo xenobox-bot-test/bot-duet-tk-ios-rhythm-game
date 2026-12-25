@@ -37,7 +37,7 @@ final class GameScene: SKScene {
         layout = FieldLayout(size: size)
         super.init(size: size)
         scaleMode = .resizeFill
-        backgroundColor = SKColor(red: 0.04, green: 0.04, blue: 0.10, alpha: 1)
+        backgroundColor = SKColor(hue: session.hue, saturation: 0.6, brightness: 0.1, alpha: 1)
         player.fillColor = .white
         player.strokeColor = Palette.beat
         player.lineWidth = 3
@@ -58,7 +58,7 @@ final class GameScene: SKScene {
         for light in laneLights {
             light.anchorPoint = .zero
             light.blendMode = .add
-            light.color = Palette.beat
+            light.color = baseColor
             light.colorBlendFactor = 1
             light.alpha = 0
             field.addChild(light)
@@ -180,12 +180,15 @@ private extension GameScene {
         static let early = SKColor(red: 0.45, green: 0.75, blue: 1.00, alpha: 1)
         static let late = SKColor(red: 1.00, green: 0.60, blue: 0.35, alpha: 1)
         static let tiers = [
-            beat,
             SKColor(red: 0.35, green: 1.00, blue: 0.55, alpha: 1),
             SKColor(red: 1.00, green: 0.80, blue: 0.25, alpha: 1),
             SKColor(red: 1.00, green: 0.35, blue: 0.90, alpha: 1)
         ]
         static let line = SKColor(white: 1, alpha: 0.14)
+    }
+
+    var baseColor: SKColor {
+        SKColor(hue: session.hue, saturation: 0.78, brightness: 0.95, alpha: 1)
     }
 
     func rebuildField() {
@@ -242,7 +245,7 @@ private extension GameScene {
 
     func updateBackground() {
         let multiplier = session.board.multiplier
-        let color = Palette.tiers[min(multiplier, Palette.tiers.count) - 1]
+        let color = multiplier == 1 ? baseColor : Palette.tiers[min(multiplier - 1, Palette.tiers.count) - 1]
         let strength = reducesMotion ? 0.3 : pulse.strength(at: session.time)
         glow.color = color
         glow.alpha = (0.05 + 0.05 * CGFloat(multiplier)) * CGFloat(0.4 + 0.6 * strength)
