@@ -190,7 +190,8 @@ final class AppFlow {
             challenge: daily,
             best: store.best(for: daily.song, difficulty: daily.difficulty),
             isCleared: streaks.isCleared(on: date),
-            streak: streaks.streak(on: date)
+            streak: streaks.streak(on: date),
+            week: streaks.recentDays(endingOn: date).map(\.isCleared)
         )
     }
 
