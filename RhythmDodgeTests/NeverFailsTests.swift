@@ -57,6 +57,26 @@ final class NeverFailsTests: XCTestCase {
         }
     }
 
+    func testTheBestScoreIsOnlyChasedInRankedGames() throws {
+        try withDefaults { defaults in
+            let store = HighScoreStore(defaults: defaults)
+            var board = ScoreBoard()
+            board.record(.perfect)
+            _ = store.record(GameResult(song: Song.library[0], difficulty: .normal, cleared: true, board: board))
+            let flow = AppFlow(store: store, settingsStore: SettingsStore(defaults: defaults))
+            flow.difficulty = .normal
+            for (neverFails, expected) in [(false, 1000), (true, 0)] {
+                flow.settings.neverFails = neverFails
+                flow.start()
+                guard case .playing(let session) = flow.screen else {
+                    return XCTFail("expected a game")
+                }
+                XCTAssertEqual(session.best, expected)
+            }
+            flow.showSelection()
+        }
+    }
+
     func testTheChoiceIsSaved() throws {
         try withDefaults { defaults in
             let store = SettingsStore(defaults: defaults)

@@ -28,7 +28,7 @@ struct GameView: View {
             SpriteView(scene: scene, preferredFramesPerSecond: 120)
                 .ignoresSafeArea()
             DangerOverlay(isVisible: session.board.isInDanger)
-            HUDView(board: session.board, progress: session.progress, onPause: { session.pause() })
+            HUDView(board: session.board, best: session.best, progress: session.progress, onPause: { session.pause() })
             if session.state.phase == .paused {
                 PauseMenu(onResume: { session.resume() }, onRestart: onRestart, onQuit: onQuit)
             }
