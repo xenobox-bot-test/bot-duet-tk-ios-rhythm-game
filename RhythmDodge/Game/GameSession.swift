@@ -29,6 +29,10 @@ final class GameSession {
         engine.time
     }
 
+    var hasShield: Bool {
+        engine.hasShield
+    }
+
     var lane: Lane {
         engine.lane
     }

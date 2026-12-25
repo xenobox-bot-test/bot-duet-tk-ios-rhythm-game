@@ -3,6 +3,7 @@ import Foundation
 struct Chart: Equatable, Sendable {
     static let leadInBeats = 5
     static let minimumObstacleGap: TimeInterval = 0.4
+    static let shieldInterval = 16
 
     let notes: [Note]
     let approachTime: TimeInterval
@@ -25,7 +26,8 @@ struct Chart: Equatable, Sendable {
         for (index, position) in beatPositions.enumerated() {
             let time = (Double(Self.leadInBeats) + position) * song.beatDuration
             lane = Lane.allCases.filter { $0 != lane || difficulty == .easy }.randomElement(using: &generator) ?? lane
-            notes.append(Note(id: notes.count, kind: .beat, lane: lane, time: time))
+            let kind: Note.Kind = (index + 1).isMultiple(of: Self.shieldInterval) ? .shield : .beat
+            notes.append(Note(id: notes.count, kind: kind, lane: lane, time: time))
 
             guard index + 1 < beatPositions.count else {
                 continue

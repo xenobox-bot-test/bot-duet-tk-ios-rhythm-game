@@ -3,6 +3,7 @@ import Foundation
 enum GameEvent: Equatable, Sendable {
     case judged(Note, Judgement, TimingSide? = nil)
     case obstacleHit(Note)
+    case obstacleBlocked(Note)
     case obstacleDodged(Note)
     case finished(cleared: Bool)
 }
@@ -22,6 +23,7 @@ struct GameEngine: Sendable {
     private(set) var lane = Lane.center
     private(set) var board = ScoreBoard()
     private(set) var phase = Phase.playing
+    private(set) var hasShield = false
     private var track: NoteTrack
     private var obstacles: [Note]
 
@@ -63,6 +65,7 @@ struct GameEngine: Sendable {
         }
         if let hit = track.hit(lane: newLane, at: inputTime - inputOffset) {
             board.record(hit.judgement, offset: hit.offset)
+            hasShield = hasShield || hit.note.kind == .shield
             events.append(.judged(hit.note, hit.judgement, hit.side))
         }
         return events
@@ -122,8 +125,14 @@ private extension GameEngine {
             events.append(.judged(note, .miss))
         case .hitObstacle(let index, _):
             let note = obstacles.remove(at: index)
-            board.recordObstacleHit()
-            events.append(.obstacleHit(note))
+            if hasShield {
+                hasShield = false
+                board.recordBlockedObstacle()
+                events.append(.obstacleBlocked(note))
+            } else {
+                board.recordObstacleHit()
+                events.append(.obstacleHit(note))
+            }
         case .passObstacle(let index, _):
             events.append(.obstacleDodged(obstacles.remove(at: index)))
         }

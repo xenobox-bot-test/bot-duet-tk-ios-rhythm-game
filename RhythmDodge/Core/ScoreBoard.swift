@@ -9,6 +9,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var maxCombo = 0
     private(set) var health = ScoreBoard.maximumHealth
     private(set) var obstacleHits = 0
+    private(set) var blockedObstacles = 0
     private(set) var counts: [Judgement: Int] = [:]
     private(set) var earlyCount = 0
     private(set) var lateCount = 0
@@ -55,6 +56,10 @@ struct ScoreBoard: Equatable, Sendable {
             combo = 0
             health = max(health - 8, 0)
         }
+    }
+
+    mutating func recordBlockedObstacle() {
+        blockedObstacles += 1
     }
 
     mutating func recordObstacleHit() {
