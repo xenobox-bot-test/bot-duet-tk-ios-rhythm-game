@@ -4,7 +4,7 @@ import UIKit
 @MainActor
 protocol GameFeedback: AnyObject {
     var onInterruption: (() -> Void)? { get set }
-    func prepare()
+    func prepare(at time: TimeInterval)
     func start()
     func pause()
     func resume(at time: TimeInterval)
@@ -65,7 +65,7 @@ final class LiveFeedback: GameFeedback {
         music.volume = settings.playsMusic ? 1 : 0
     }
 
-    func prepare() {
+    func prepare(at time: TimeInterval) {
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
         lightImpact.prepare()
         heavyImpact.prepare()
@@ -73,7 +73,7 @@ final class LiveFeedback: GameFeedback {
             self?.handle(interruption)
         }
         if startEngine() {
-            scheduleMusic(from: 0)
+            scheduleMusic(from: time)
         }
     }
 

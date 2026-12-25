@@ -15,6 +15,7 @@ final class AppFlow {
         let song: Song
         let difficulty: Difficulty
         var dailyDate: Date?
+        var sectionStart: TimeInterval?
     }
 
     private(set) var screen = Screen.select
@@ -130,6 +131,19 @@ final class AppFlow {
         }
     }
 
+    func startSection() {
+        guard case .result(let result) = screen, let start = result.sectionStart, var section = current else {
+            return
+        }
+        section.sectionStart = start
+        play(section, autoPlays: false)
+    }
+
+    func startWholeSong() {
+        current?.sectionStart = nil
+        restart()
+    }
+
     var achievements: [Achievement] {
         Achievement.earned(with: stats, progress)
     }
@@ -197,6 +211,15 @@ final class AppFlow {
             progress: session.reachedProgress,
             pace: session.pace
         )
+        guard current.sectionStart == nil else {
+            result.isUnranked = true
+            result.isSection = true
+            screen = .result(result)
+            return
+        }
+        if !cleared {
+            result.sectionStart = session.chart.sectionStart(before: session.time)
+        }
         let earned = achievements
         guard !session.neverFails else {
             result.isUnranked = true
@@ -305,8 +328,10 @@ final class AppFlow {
     private func play(_ selection: Selection, autoPlays: Bool) {
         stopCurrentGame()
         current = selection
-        let chart = Chart(song: selection.song, difficulty: selection.difficulty).paced(by: settings.noteSpeed)
-        let best = settings.neverFails ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
+        let whole = Chart(song: selection.song, difficulty: selection.difficulty).paced(by: settings.noteSpeed)
+        let chart = selection.sectionStart.map(whole.section) ?? whole
+        let isUnranked = settings.neverFails || selection.sectionStart != nil
+        let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
         screen = .playing(
             makeSession(
                 chart: chart,
@@ -316,8 +341,12 @@ final class AppFlow {
                 rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
                 intro: GameSession.Intro(
                     title: selection.song.title,
-                    detail: "\(selection.difficulty.title) · \(Int(selection.song.beatsPerMinute)) BPM"
-                )
+                    detail: selection.sectionStart == nil
+                        ? "\(selection.difficulty.title) · \(Int(selection.song.beatsPerMinute)) BPM"
+                        : "\(selection.difficulty.title) · 구간 연습"
+                ),
+                neverFails: isUnranked,
+                startTime: selection.sectionStart.map { max($0 - chart.approachTime, 0) } ?? 0
             )
         )
     }
@@ -328,18 +357,21 @@ final class AppFlow {
         autoPlays: Bool,
         best: Int = 0,
         rival: ScorePace? = nil,
-        intro: GameSession.Intro? = nil
+        intro: GameSession.Intro? = nil,
+        neverFails: Bool? = nil,
+        startTime: TimeInterval = 0
     ) -> GameSession {
         GameSession(
             chart: chart,
             feedback: makeFeedback(song, settings),
             inputOffset: settings.inputOffset,
             autoPlays: autoPlays,
-            neverFails: settings.neverFails,
+            neverFails: neverFails ?? settings.neverFails,
             hue: song.hue,
             best: best,
             rival: rival,
-            intro: intro
+            intro: intro,
+            startTime: startTime
         )
     }
 

@@ -8,6 +8,8 @@ struct ResultView: View {
     let onChangeDifficulty: (Difficulty) -> Void
     let onNextSong: () -> Void
     let onSelectSong: () -> Void
+    let onPracticeSection: () -> Void
+    let onPlayWholeSong: () -> Void
     @State private var appliedOffset: Int?
     @State private var isRevealed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -37,7 +39,7 @@ struct ResultView: View {
     private var summary: some View {
         VStack(spacing: 14) {
             VStack(spacing: 6) {
-                Text(result.cleared ? "클리어" : "실패")
+                Text(result.outcomeText)
                     .font(.title2.bold())
                     .accessibilityIdentifier("outcome")
                 Text("\(result.song.title) · \(result.difficulty.title)")
@@ -91,6 +93,14 @@ struct ResultView: View {
                 .accessibilityIdentifier("change-difficulty")
             }
 
+            if result.isSection {
+                sectionButton("처음부터 도전하기", icon: "arrow.counterclockwise", action: onPlayWholeSong)
+                    .accessibilityIdentifier("whole-song")
+            } else if result.sectionStart != nil {
+                sectionButton("막힌 곳부터 연습하기", icon: "scope", action: onPracticeSection)
+                    .accessibilityIdentifier("practice-section")
+            }
+
             if let reward = result.rewardText {
                 Label(reward, systemImage: "sparkles")
                     .font(.subheadline.bold())
@@ -135,6 +145,14 @@ struct ResultView: View {
             offsetSuggestion
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func sectionButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(.subheadline.bold())
+        }
+        .buttonStyle(.bordered)
     }
 
     private var actions: some View {

@@ -40,7 +40,9 @@ struct RootView: View {
                     onRetry: { flow.restart() },
                     onChangeDifficulty: { flow.startCurrentSong(on: $0) },
                     onNextSong: { flow.startNextSong() },
-                    onSelectSong: { flow.showSelection() }
+                    onSelectSong: { flow.showSelection() },
+                    onPracticeSection: { flow.startSection() },
+                    onPlayWholeSong: { flow.startWholeSong() }
                 )
             }
         }
