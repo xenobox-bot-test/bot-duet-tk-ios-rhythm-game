@@ -97,6 +97,7 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["skins-done"].waitForNonExistence(timeout: 10))
         daily.tap()
         XCTAssertTrue(app.buttons["pause"].waitForExistence(timeout: 10))
+        app.terminate()
     }
 
     func testSettingsAreKeptAfterRelaunch() {
@@ -144,6 +145,7 @@ final class GameFlowUITests: XCTestCase {
         capture("4-result", of: app)
         assertSeparate(
             [outcome, app.staticTexts["rank"], app.staticTexts["final-score"], app.staticTexts["best-score"],
+             app.staticTexts["full-combo"],
              app.otherElements["timing-chart"], app.staticTexts["timing-summary"], app.buttons["share"],
              app.buttons["retry"], app.buttons["select-song"]],
             in: app

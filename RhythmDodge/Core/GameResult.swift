@@ -29,6 +29,14 @@ struct GameResult: Equatable, Sendable {
     var isNewRecord = false
     var unlockedSkins: [PlayerSkin] = []
 
+    var isFullCombo: Bool {
+        cleared
+            && board.hitCount > 0
+            && board.count(of: .miss) == 0
+            && board.obstacleHits == 0
+            && board.brokenHolds == 0
+    }
+
     var timingSummary: String? {
         guard let offset = board.averageOffset else {
             return nil
@@ -43,7 +51,8 @@ struct GameResult: Equatable, Sendable {
 
     var shareText: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
-        return "Rhythm Dodge \(song.title)(\(difficulty.title)) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
+        let text = "Rhythm Dodge \(song.title)(\(difficulty.title)) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
+        return isFullCombo ? "\(text) · 풀콤보" : text
     }
 
     var rank: Rank {

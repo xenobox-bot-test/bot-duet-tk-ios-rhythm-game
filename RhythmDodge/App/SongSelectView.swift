@@ -78,6 +78,7 @@ struct SongSelectView: View {
                         song: song,
                         best: flow.best(for: song),
                         rank: flow.bestRank(for: song),
+                        hasFullCombo: flow.hasFullCombo(for: song),
                         isSelected: song == flow.song,
                         isPreviewing: song == flow.previewedSong
                     ) {
@@ -127,6 +128,7 @@ private struct SongRow: View {
     let song: Song
     let best: Int
     let rank: GameResult.Rank?
+    let hasFullCombo: Bool
     let isSelected: Bool
     let isPreviewing: Bool
     let onSelect: () -> Void
@@ -139,6 +141,11 @@ private struct SongRow: View {
                         .font(.headline)
                     HStack(spacing: 6) {
                         Text("\(Int(song.beatsPerMinute)) BPM")
+                        if hasFullCombo {
+                            Text("풀콤보")
+                                .bold()
+                                .foregroundStyle(.yellow)
+                        }
                         if isPreviewing {
                             Label("미리듣기", systemImage: "speaker.wave.2.fill")
                                 .foregroundStyle(Color.accentColor)
