@@ -2,39 +2,60 @@ import SwiftUI
 
 struct HUDView: View {
     let board: ScoreBoard
+    let onPause: () -> Void
 
     var body: some View {
         VStack(spacing: 10) {
-            HealthBar(health: board.health)
-            HStack(alignment: .firstTextBaseline) {
-                Text(board.score, format: .number)
-                    .font(.system(size: 28, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .accessibilityIdentifier("score")
+            HStack(spacing: 14) {
+                HealthBar(health: board.health)
+                Button(action: onPause) {
+                    Image(systemName: "pause.fill")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("일시정지")
+                .accessibilityIdentifier("pause")
+            }
+            Group {
+                scoreRow
+                if board.combo > 1 {
+                    combo
+                }
                 Spacer()
-                if board.multiplier > 1 {
-                    Text("×\(board.multiplier)")
-                        .font(.headline)
-                        .foregroundStyle(Color.accentColor)
-                }
             }
-            if board.combo > 1 {
-                VStack(spacing: 0) {
-                    Text("\(board.combo)")
-                        .font(.system(size: 48, weight: .black, design: .rounded))
-                        .monospacedDigit()
-                    Text("COMBO")
-                        .font(.caption.bold())
-                }
-                .opacity(0.8)
-                .padding(.top, 24)
-            }
-            Spacer()
+            .allowsHitTesting(false)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
         .foregroundStyle(.white)
-        .allowsHitTesting(false)
+    }
+
+    private var scoreRow: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(board.score, format: .number)
+                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .accessibilityIdentifier("score")
+            Spacer()
+            if board.multiplier > 1 {
+                Text("×\(board.multiplier)")
+                    .font(.headline)
+                    .foregroundStyle(Color.accentColor)
+            }
+        }
+    }
+
+    private var combo: some View {
+        VStack(spacing: 0) {
+            Text("\(board.combo)")
+                .font(.system(size: 48, weight: .black, design: .rounded))
+                .monospacedDigit()
+            Text("COMBO")
+                .font(.caption.bold())
+        }
+        .opacity(0.8)
+        .padding(.top, 24)
     }
 }
 

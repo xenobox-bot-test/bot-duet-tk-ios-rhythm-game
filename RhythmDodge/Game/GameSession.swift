@@ -6,16 +6,22 @@ import Observation
 final class GameSession {
     private(set) var board = ScoreBoard()
     private(set) var phase = GameEngine.Phase.playing
+    private(set) var state = PlayState()
+    private(set) var countdown: Int?
 
     @ObservationIgnored let chart: Chart
     @ObservationIgnored private var engine: GameEngine
     @ObservationIgnored private var clock = GameClock()
     @ObservationIgnored private var autoPlayer: AutoPlayer?
+    @ObservationIgnored private var lastFrame: TimeInterval = 0
+    @ObservationIgnored private let feedback: GameFeedback?
 
-    init(chart: Chart, autoPlays: Bool = false) {
+    init(chart: Chart, feedback: GameFeedback? = nil, autoPlays: Bool = false) {
         self.chart = chart
+        self.feedback = feedback
         engine = GameEngine(chart: chart)
         autoPlayer = autoPlays ? AutoPlayer(chart: chart) : nil
+        feedback?.prepare()
     }
 
     var time: TimeInterval {
@@ -27,8 +33,10 @@ final class GameSession {
     }
 
     func frame(at now: TimeInterval) -> [GameEvent] {
-        if !clock.isStarted {
-            clock.start(at: now)
+        lastFrame = now
+        updateState(at: now)
+        guard state.acceptsInput else {
+            return []
         }
         let time = clock.elapsed(at: now)
         var events: [GameEvent] = []
@@ -41,12 +49,52 @@ final class GameSession {
     }
 
     func tap(_ lane: Lane, at now: TimeInterval) -> [GameEvent] {
-        guard clock.isStarted, !clock.isPaused, autoPlayer == nil else {
+        guard state.acceptsInput, autoPlayer == nil else {
             return []
         }
         let events = engine.tap(lane, at: clock.elapsed(at: now))
         publish(events)
         return events
+    }
+
+    func pause() {
+        guard state.pause() else {
+            return
+        }
+        clock.pause(at: lastFrame)
+        countdown = nil
+        feedback?.pause()
+    }
+
+    func resume() {
+        guard state.resume(at: lastFrame) else {
+            return
+        }
+        countdown = state.countdown(at: lastFrame)
+    }
+
+    func stop() {
+        feedback?.stop()
+    }
+
+    private func updateState(at now: TimeInterval) {
+        switch state.phase {
+        case .ready:
+            if state.start() {
+                clock.start(at: now)
+                feedback?.start()
+            }
+        case .resuming(let end):
+            if now >= end, state.completeResume(at: now) {
+                clock.resume(at: now)
+                countdown = nil
+                feedback?.resume()
+            } else if countdown != state.countdown(at: now) {
+                countdown = state.countdown(at: now)
+            }
+        case .running, .paused, .finished:
+            break
+        }
     }
 
     private func publish(_ events: [GameEvent]) {
@@ -55,5 +103,9 @@ final class GameSession {
         }
         board = engine.board
         phase = engine.phase
+        events.forEach { feedback?.play($0) }
+        if engine.phase != .playing, state.finish() {
+            feedback?.stop()
+        }
     }
 }

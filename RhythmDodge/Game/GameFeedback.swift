@@ -1,0 +1,133 @@
+import AVFoundation
+import UIKit
+
+@MainActor
+protocol GameFeedback: AnyObject {
+    func prepare()
+    func start()
+    func pause()
+    func resume()
+    func stop()
+    func play(_ event: GameEvent)
+}
+
+@MainActor
+final class LiveFeedback: GameFeedback {
+    private enum Effect: CaseIterable {
+        case perfect
+        case good
+        case miss
+        case obstacle
+    }
+
+    private let engine = AVAudioEngine()
+    private let music = AVAudioPlayerNode()
+    private let effects = AVAudioPlayerNode()
+    private let loop: AVAudioPCMBuffer?
+    private let effectBuffers: [Effect: AVAudioPCMBuffer]
+    private let lightImpact = UIImpactFeedbackGenerator(style: .light)
+    private let heavyImpact = UIImpactFeedbackGenerator(style: .heavy)
+
+    init(song: Song) {
+        let synthesizer = SongSynthesizer(song: song, sampleRate: 22_050)
+        let format = AVAudioFormat(standardFormatWithSampleRate: synthesizer.sampleRate, channels: 1)
+        loop = Self.buffer(synthesizer.loop(), format: format)
+        var buffers: [Effect: AVAudioPCMBuffer] = [:]
+        for effect in Effect.allCases {
+            let samples = switch effect {
+            case .perfect: synthesizer.tone(frequency: 1320, duration: 0.12, volume: 0.35)
+            case .good: synthesizer.tone(frequency: 880, duration: 0.12, volume: 0.3)
+            case .miss: synthesizer.tone(frequency: 160, duration: 0.15, volume: 0.3)
+            case .obstacle: synthesizer.tone(frequency: 90, duration: 0.3, volume: 0.7)
+            }
+            buffers[effect] = Self.buffer(samples, format: format)
+        }
+        effectBuffers = buffers
+        engine.attach(music)
+        engine.attach(effects)
+        engine.connect(music, to: engine.mainMixerNode, format: format)
+        engine.connect(effects, to: engine.mainMixerNode, format: format)
+    }
+
+    func prepare() {
+        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        lightImpact.prepare()
+        heavyImpact.prepare()
+        guard startEngine(), let loop else {
+            return
+        }
+        music.scheduleBuffer(loop, at: nil, options: .loops)
+    }
+
+    func start() {
+        guard engine.isRunning else {
+            return
+        }
+        music.play()
+        effects.play()
+    }
+
+    func pause() {
+        music.pause()
+        effects.pause()
+    }
+
+    func resume() {
+        guard startEngine() else {
+            return
+        }
+        music.play()
+        effects.play()
+    }
+
+    func stop() {
+        music.stop()
+        effects.stop()
+        engine.stop()
+    }
+
+    func play(_ event: GameEvent) {
+        switch event {
+        case .judged(_, .perfect):
+            play(.perfect)
+            lightImpact.impactOccurred()
+        case .judged(_, .good):
+            play(.good)
+            lightImpact.impactOccurred(intensity: 0.6)
+        case .judged(_, .miss):
+            play(.miss)
+        case .obstacleHit:
+            play(.obstacle)
+            heavyImpact.impactOccurred()
+        case .obstacleDodged, .finished:
+            break
+        }
+    }
+
+    private func play(_ effect: Effect) {
+        guard engine.isRunning, let buffer = effectBuffers[effect] else {
+            return
+        }
+        effects.scheduleBuffer(buffer, at: nil, options: .interrupts)
+    }
+
+    private func startEngine() -> Bool {
+        if !engine.isRunning {
+            try? engine.start()
+        }
+        return engine.isRunning
+    }
+
+    private static func buffer(_ samples: [Float], format: AVAudioFormat?) -> AVAudioPCMBuffer? {
+        guard let format,
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
+              let channel = buffer.floatChannelData?[0] else {
+            return nil
+        }
+        buffer.frameLength = AVAudioFrameCount(samples.count)
+        for (index, sample) in samples.enumerated() {
+            channel[index] = sample
+        }
+        return buffer
+    }
+}

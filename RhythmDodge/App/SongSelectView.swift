@@ -15,7 +15,7 @@ struct SongSelectView: View {
 
             VStack(spacing: 12) {
                 ForEach(Song.library) { song in
-                    SongRow(song: song, isSelected: song == flow.song) {
+                    SongRow(song: song, best: flow.best(for: song), isSelected: song == flow.song) {
                         flow.song = song
                     }
                 }
@@ -48,6 +48,7 @@ struct SongSelectView: View {
 
 private struct SongRow: View {
     let song: Song
+    let best: Int
     let isSelected: Bool
     let onSelect: () -> Void
 
@@ -62,6 +63,16 @@ private struct SongRow: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                if best > 0 {
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text("최고 점수")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Text(best, format: .number)
+                            .font(.subheadline.bold())
+                            .monospacedDigit()
+                    }
+                }
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? Color.accentColor : .secondary)
             }

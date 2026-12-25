@@ -1,0 +1,73 @@
+import XCTest
+@testable import RhythmDodge
+
+@MainActor
+final class HighScoreStoreTests: XCTestCase {
+    private func withStore(_ body: (HighScoreStore, UserDefaults) -> Void) throws {
+        let name = "high-score-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        body(HighScoreStore(defaults: defaults), defaults)
+        defaults.removePersistentDomain(forName: name)
+    }
+
+    private func result(_ perfects: Int, cleared: Bool = true, difficulty: Difficulty = .normal) -> GameResult {
+        var board = ScoreBoard()
+        (0..<perfects).forEach { _ in board.record(.perfect) }
+        return GameResult(song: Song.library[0], difficulty: difficulty, cleared: cleared, board: board)
+    }
+
+    func testOnlyHigherScoresReplaceTheBest() throws {
+        try withStore { store, _ in
+            XCTAssertEqual(store.best(for: Song.library[0], difficulty: .normal), 0)
+            XCTAssertTrue(store.record(result(3)))
+            XCTAssertFalse(store.record(result(3)))
+            XCTAssertFalse(store.record(result(2)))
+            XCTAssertTrue(store.record(result(4)))
+            XCTAssertEqual(store.best(for: Song.library[0], difficulty: .normal), 4000)
+        }
+    }
+
+    func testFailedRunsAreNotRecorded() throws {
+        try withStore { store, _ in
+            XCTAssertFalse(store.record(result(5, cleared: false)))
+            XCTAssertEqual(store.best(for: Song.library[0], difficulty: .normal), 0)
+        }
+    }
+
+    func testSongsAndDifficultiesAreSeparate() throws {
+        try withStore { store, _ in
+            _ = store.record(result(2, difficulty: .hard))
+            XCTAssertEqual(store.best(for: Song.library[0], difficulty: .hard), 2000)
+            XCTAssertEqual(store.best(for: Song.library[0], difficulty: .easy), 0)
+            XCTAssertEqual(store.best(for: Song.library[1], difficulty: .hard), 0)
+        }
+    }
+
+    func testBestSurvivesANewStore() throws {
+        try withStore { store, defaults in
+            _ = store.record(result(6))
+            XCTAssertEqual(HighScoreStore(defaults: defaults).best(for: Song.library[0], difficulty: .normal), 6000)
+        }
+    }
+
+    func testFlowMarksNewRecords() throws {
+        try withStore { store, _ in
+            let flow = AppFlow(store: store)
+            for expected in [true, false] {
+                flow.start(autoPlays: true)
+                guard case .playing(let session) = flow.screen else {
+                    return XCTFail("expected a game")
+                }
+                _ = session.frame(at: 0)
+                _ = session.frame(at: session.chart.duration)
+                flow.finish(cleared: true)
+                guard case .result(let result) = flow.screen else {
+                    return XCTFail("expected a result")
+                }
+                XCTAssertEqual(result.isNewRecord, expected)
+                XCTAssertEqual(result.best, result.board.score)
+            }
+            XCTAssertGreaterThan(flow.best(for: flow.song), 0)
+        }
+    }
+}

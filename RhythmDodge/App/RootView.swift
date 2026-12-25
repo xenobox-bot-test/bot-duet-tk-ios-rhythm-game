@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var flow = AppFlow()
+    @State private var flow = AppFlow(makeFeedback: { LiveFeedback(song: $0) })
 
     var body: some View {
         ZStack {
@@ -10,7 +10,12 @@ struct RootView: View {
             case .select:
                 SongSelectView(flow: flow)
             case .playing(let session):
-                GameView(session: session, onFinish: { flow.finish(cleared: $0) })
+                GameView(
+                    session: session,
+                    onFinish: { flow.finish(cleared: $0) },
+                    onRestart: { flow.start() },
+                    onQuit: { flow.showSelection() }
+                )
                     .id(ObjectIdentifier(session))
             case .result(let result):
                 ResultView(

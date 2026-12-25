@@ -11,6 +11,8 @@ struct GameResult: Equatable, Sendable {
     let difficulty: Difficulty
     let cleared: Bool
     let board: ScoreBoard
+    var best = 0
+    var isNewRecord = false
 
     var rank: Rank {
         guard cleared else {
