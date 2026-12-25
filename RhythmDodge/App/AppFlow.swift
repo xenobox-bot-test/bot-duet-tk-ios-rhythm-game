@@ -22,6 +22,7 @@ final class AppFlow {
     private(set) var progress: PlayerProgress
     private(set) var skin: PlayerSkin
     private(set) var stats: PlayerStats
+    private(set) var isReminderDenied = false
 
     private(set) var song: Song {
         didSet {
@@ -39,6 +40,9 @@ final class AppFlow {
         didSet {
             settingsStore.save(settings)
             currentSession?.apply(settings)
+            if settings.remindsDaily != oldValue.remindsDaily || settings.reminderHour != oldValue.reminderHour {
+                updateReminders()
+            }
             if !settings.playsMusic {
                 stopPreview()
             }
@@ -52,6 +56,7 @@ final class AppFlow {
     @ObservationIgnored private let progressStore: PlayerProgressStore
     @ObservationIgnored private let statsStore: PlayerStatsStore
     @ObservationIgnored private let selectionStore: SelectionStore?
+    @ObservationIgnored private let reminders: ReminderCenter?
     @ObservationIgnored private let preview: SongPreview?
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
 
@@ -62,6 +67,7 @@ final class AppFlow {
         progressStore: PlayerProgressStore = PlayerProgressStore(),
         statsStore: PlayerStatsStore = PlayerStatsStore(),
         selectionStore: SelectionStore? = nil,
+        reminders: ReminderCenter? = nil,
         preview: SongPreview? = nil,
         makeFeedback: @escaping @MainActor (Song, GameSettings) -> GameFeedback? = { _, _ in nil }
     ) {
@@ -73,6 +79,7 @@ final class AppFlow {
         self.selectionStore = selectionStore
         song = selectionStore?.song ?? Song.library[0]
         difficulty = selectionStore?.difficulty ?? .normal
+        self.reminders = reminders
         self.preview = preview
         progress = progressStore.load()
         skin = progressStore.loadSkin()
@@ -198,6 +205,7 @@ final class AppFlow {
         result.best = store.best(for: current.song, difficulty: current.difficulty)
         if cleared, let date = current.dailyDate {
             streaks.recordClear(on: date)
+            refreshReminders()
         }
         recordStats(result, seconds: session.time)
         result.unlockedSkins = recordProgress(result, dailyDate: current.dailyDate)
@@ -225,6 +233,19 @@ final class AppFlow {
         bestRank(for: song) == nil ? store.farthestPercent(for: song, difficulty: difficulty) : nil
     }
 
+    func refreshReminders(now: Date = .now) {
+        guard settings.remindsDaily else {
+            return
+        }
+        reminders?.replace(
+            with: DailyReminder.dates(
+                after: now,
+                hour: settings.reminderHour,
+                skipsToday: streaks.isCleared(on: now)
+            )
+        )
+    }
+
     func dailyStatus(on date: Date) -> DailyStatus {
         let daily = DailyChallenge(date: date)
         return DailyStatus(
@@ -234,6 +255,25 @@ final class AppFlow {
             streak: streaks.streak(on: date),
             week: streaks.recentDays(endingOn: date).map(\.isCleared)
         )
+    }
+
+    private func updateReminders() {
+        guard let reminders else {
+            return
+        }
+        guard settings.remindsDaily else {
+            reminders.replace(with: [])
+            return
+        }
+        Task {
+            if await reminders.requestPermission() {
+                isReminderDenied = false
+                refreshReminders()
+            } else {
+                isReminderDenied = true
+                settings.remindsDaily = false
+            }
+        }
     }
 
     private func recordStats(_ result: GameResult, seconds: TimeInterval) {

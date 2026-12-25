@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Binding var settings: GameSettings
+    let isReminderDenied: Bool
     @Environment(\.dismiss) private var dismiss
 
     private var offset: Binding<Double> {
@@ -40,6 +41,24 @@ struct SettingsView: View {
                         .accessibilityIdentifier("never-fails")
                 } footer: {
                     Text("체력이 0이 되어도 곡이 끝까지 이어져요. 이때는 점수와 등급, 연속 기록이 저장되지 않아요.")
+                }
+                Section {
+                    Toggle("오늘의 도전 알림", isOn: $settings.remindsDaily)
+                        .accessibilityIdentifier("reminder")
+                    if settings.remindsDaily {
+                        Picker("시간", selection: $settings.reminderHour) {
+                            ForEach(DailyReminder.hours, id: \.self) { hour in
+                                Text("\(hour)시").tag(hour)
+                            }
+                        }
+                        .accessibilityIdentifier("reminder-hour")
+                    }
+                } footer: {
+                    Text(
+                        isReminderDenied
+                            ? "알림이 꺼져 있어요. 아이폰 설정에서 Rhythm Dodge의 알림을 켜 주세요."
+                            : "그날의 도전을 아직 깨지 않았을 때만 알려 줘요."
+                    )
                 }
                 Section {
                     LabeledContent("보정") {
