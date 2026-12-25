@@ -53,6 +53,9 @@ struct DailyCard: View {
     }
 
     private var detail: String {
+        if status.isCleared, let wait = DailyChallenge.waitText(from: date) {
+            return "성공! 다음 도전까지 \(wait)"
+        }
         let base = "\(Int(status.challenge.song.beatsPerMinute)) BPM · \(status.challenge.difficulty.title)"
         return status.best > 0 ? "\(base) · 최고 \(status.best.formatted())" : base
     }

@@ -1,7 +1,11 @@
 import Foundation
 
 struct DailyChallenge: Equatable, Sendable {
-    static let calendar = Calendar(identifier: .gregorian)
+    static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .autoupdatingCurrent
+        return calendar
+    }()
 
     let day: Int
     let song: Song
@@ -21,6 +25,21 @@ struct DailyChallenge: Equatable, Sendable {
             seed: generator.next(),
             hue: Double.random(in: 0..<1, using: &generator)
         )
+    }
+}
+
+extension DailyChallenge {
+    static func waitText(from date: Date, calendar: Calendar = DailyChallenge.calendar) -> String? {
+        let today = calendar.startOfDay(for: date)
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else {
+            return nil
+        }
+        let minutes = Int((tomorrow.timeIntervalSince(date) / 60).rounded(.up))
+        guard minutes >= 60 else {
+            return "\(max(minutes, 1))분"
+        }
+        let rest = minutes % 60
+        return rest == 0 ? "\(minutes / 60)시간" : "\(minutes / 60)시간 \(rest)분"
     }
 }
 

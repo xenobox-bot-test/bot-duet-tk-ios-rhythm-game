@@ -3,6 +3,17 @@ import XCTest
 
 @MainActor
 final class DailyChallengeTests: XCTestCase {
+    func testTheCardCountsDownToTheNextDay() throws {
+        for (hour, minute, second, expected) in [
+            (0, 0, 0, "24시간"), (17, 48, 0, "6시간 12분"), (23, 0, 0, "1시간"), (23, 0, 30, "1시간"),
+            (23, 1, 0, "59분"), (23, 59, 59, "1분")
+        ] {
+            let parts = DateComponents(year: 2026, month: 12, day: 26, hour: hour, minute: minute, second: second)
+            let date = try XCTUnwrap(DailyChallenge.calendar.date(from: parts))
+            XCTAssertEqual(DailyChallenge.waitText(from: date), expected)
+        }
+    }
+
     private let calendar = DailyChallenge.calendar
 
     private func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 12) throws -> Date {

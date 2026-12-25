@@ -4,6 +4,7 @@ struct TimingPoint: Equatable, Sendable {
     let time: TimeInterval
     let judgement: Judgement
     let offset: TimeInterval?
+    var lane: Lane?
 }
 
 struct ScoreBoard: Equatable, Sendable {
@@ -57,13 +58,28 @@ struct ScoreBoard: Equatable, Sendable {
         hitCount > 0 ? offsetTotal / Double(hitCount) : nil
     }
 
+    var weakLane: (lane: Lane, misses: Int)? {
+        let missed = timeline.filter { $0.judgement == .miss }.compactMap(\.lane)
+        let counts = Lane.allCases.map { lane in (lane: lane, misses: missed.filter { $0 == lane }.count) }
+        guard let worst = counts.max(by: { $0.misses < $1.misses }),
+              worst.misses >= 3, worst.misses * 2 > missed.count else {
+            return nil
+        }
+        return worst
+    }
+
     func count(of judgement: Judgement) -> Int {
         counts[judgement, default: 0]
     }
 
-    mutating func record(_ judgement: Judgement, offset: TimeInterval? = nil, at time: TimeInterval = 0) {
+    mutating func record(
+        _ judgement: Judgement,
+        offset: TimeInterval? = nil,
+        at time: TimeInterval = 0,
+        in lane: Lane? = nil
+    ) {
         counts[judgement, default: 0] += 1
-        timeline.append(TimingPoint(time: time, judgement: judgement, offset: offset))
+        timeline.append(TimingPoint(time: time, judgement: judgement, offset: offset, lane: lane))
         if let offset {
             offsetTotal += offset
             hitCount += 1
