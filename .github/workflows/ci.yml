@@ -1,31 +1,69 @@
 name: CI
 
-on: [pull_request, push, workflow_dispatch]
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: RhythmDodge.xcodeproj
+  SCHEME: RhythmDodge
+  DESTINATION: platform=iOS Simulator,name=iPhone 17
 
 jobs:
   build-and-test:
-    runs-on: xenobox
+    runs-on: xenobox-macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Verify XenoBox macOS toolchain
+
+      - name: Show toolchain and build cache
         run: |
           sw_vers
           xcodebuild -version
           swift --version
-      - name: Build and test project
+          DD="$HOME/Library/Developer/Xcode/DerivedData"
+          ls -ld "$DD" || true
+          ls "$DD/" 2>/dev/null || true
+          du -sh "$DD/" 2>/dev/null || true
+
+      - name: Build app and tests
         run: |
-          set -euo pipefail
-          if [ -f Package.swift ]; then
-            swift build
-            swift test
-          elif ls -d *.xcworkspace >/dev/null 2>&1; then
-            WS=$(ls -d *.xcworkspace | head -n 1)
-            xcodebuild -workspace "$WS" -list
-          elif ls -d *.xcodeproj >/dev/null 2>&1; then
-            PROJ=$(ls -d *.xcodeproj | head -n 1)
-            xcodebuild -project "$PROJ" -list
-          else
-            test -f README.md
-            echo "BOOTSTRAP_READY=true"
-          fi
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "$DESTINATION" \
+            -showBuildTimingSummary
+
+      - name: Run tests
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "$DESTINATION" \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
+
+      - name: Summarize tests
+        if: always()
+        run: |
+          test -d "$RUNNER_TEMP/tests.xcresult"
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult" > "$RUNNER_TEMP/summary.json"
+          jq '{result, totalTestCount, passedTests, failedTests, skippedTests}' "$RUNNER_TEMP/summary.json"
+          jq -e '.passedTests > 0 and .failedTests == 0' "$RUNNER_TEMP/summary.json"
+
+      - name: Show build cache after the build
+        if: always()
+        run: |
+          DD="$HOME/Library/Developer/Xcode/DerivedData"
+          ls -ld "$DD" || true
+          du -sh "$DD/" 2>/dev/null || true

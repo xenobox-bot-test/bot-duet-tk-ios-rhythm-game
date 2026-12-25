@@ -1,0 +1,306 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		A1D000000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1D000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1D000000000000000000001;
+			remoteInfo = RhythmDodge;
+		};
+		A1D000000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1D000000000000000000001 /* RhythmDodge */;
+			targetProxy = A1D000000000000000000003 /* PBXContainerItemProxy */;
+		};
+		A1D000000000000000000005 /* RhythmDodge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RhythmDodge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1D000000000000000000006 /* RhythmDodgeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RhythmDodgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1D000000000000000000007 /* RhythmDodge */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RhythmDodge;
+			sourceTree = "<group>";
+		};
+		A1D000000000000000000008 /* RhythmDodgeTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RhythmDodgeTests;
+			sourceTree = "<group>";
+		};
+		A1D000000000000000000009 = {
+			isa = PBXGroup;
+			children = (
+				A1D000000000000000000007 /* RhythmDodge */,
+				A1D000000000000000000008 /* RhythmDodgeTests */,
+				A1D00000000000000000000A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1D00000000000000000000A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1D000000000000000000005 /* RhythmDodge.app */,
+				A1D000000000000000000006 /* RhythmDodgeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1D000000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D000000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D000000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D00000000000000000001E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D00000000000000000001F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D000000000000000000020 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D000000000000000000001 /* RhythmDodge */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1D000000000000000000029;
+			buildPhases = (
+				A1D000000000000000000014 /* Sources */,
+				A1D000000000000000000015 /* Frameworks */,
+				A1D000000000000000000016 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1D000000000000000000007 /* RhythmDodge */,
+			);
+			name = RhythmDodge;
+			productName = RhythmDodge;
+			productReference = A1D000000000000000000005;
+			productType = "com.apple.product-type.application";
+		};
+		A1D000000000000000000002 /* RhythmDodgeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1D00000000000000000002A;
+			buildPhases = (
+				A1D00000000000000000001E /* Sources */,
+				A1D00000000000000000001F /* Frameworks */,
+				A1D000000000000000000020 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1D000000000000000000004 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A1D000000000000000000008 /* RhythmDodgeTests */,
+			);
+			name = RhythmDodgeTests;
+			productName = RhythmDodgeTests;
+			productReference = A1D000000000000000000006;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A1D000000000000000000000 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					A1D000000000000000000001 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					A1D000000000000000000002 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = A1D000000000000000000001;
+					};
+				};
+			};
+			buildConfigurationList = A1D000000000000000000028;
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ko,
+				Base,
+			);
+			mainGroup = A1D000000000000000000009;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A1D00000000000000000000A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1D000000000000000000001 /* RhythmDodge */,
+				A1D000000000000000000002 /* RhythmDodgeTests */,
+			);
+		};
+		A1D000000000000000000032 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1D000000000000000000033 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A1D000000000000000000034 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Rhythm Dodge";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xenoboxbottest.rhythmdodge;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		A1D000000000000000000035 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Rhythm Dodge";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xenoboxbottest.rhythmdodge;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		A1D000000000000000000036 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xenoboxbottest.rhythmdodge.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RhythmDodge.app/RhythmDodge";
+			};
+			name = Debug;
+		};
+		A1D000000000000000000037 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xenoboxbottest.rhythmdodge.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RhythmDodge.app/RhythmDodge";
+			};
+			name = Release;
+		};
+		A1D000000000000000000028 /* Build configuration list for PBXProject "RhythmDodge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1D000000000000000000032 /* Debug */,
+				A1D000000000000000000033 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1D000000000000000000029 /* Build configuration list for PBXNativeTarget "RhythmDodge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1D000000000000000000034 /* Debug */,
+				A1D000000000000000000035 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1D00000000000000000002A /* Build configuration list for PBXNativeTarget "RhythmDodgeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1D000000000000000000036 /* Debug */,
+				A1D000000000000000000037 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = A1D000000000000000000000 /* Project object */;
+}
