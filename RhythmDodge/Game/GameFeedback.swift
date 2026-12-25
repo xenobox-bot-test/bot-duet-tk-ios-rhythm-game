@@ -10,6 +10,7 @@ protocol GameFeedback: AnyObject {
     func resume(at time: TimeInterval)
     func stop()
     func play(_ event: GameEvent)
+    func apply(_ settings: GameSettings)
 }
 
 @MainActor
@@ -25,7 +26,7 @@ final class LiveFeedback: GameFeedback {
 
     var onInterruption: (() -> Void)?
 
-    private let settings: GameSettings
+    private var settings: GameSettings
     private let synthesizer: SongSynthesizer
     private let watcher = AudioInterruptionWatcher()
     private let engine = AVAudioEngine()
@@ -43,7 +44,7 @@ final class LiveFeedback: GameFeedback {
         let format = AVAudioFormat(standardFormatWithSampleRate: synthesizer.sampleRate, channels: 1)
         self.synthesizer = synthesizer
         self.format = format
-        samples = settings.playsMusic ? synthesizer.loop() : []
+        samples = synthesizer.loop()
         var buffers: [Effect: AVAudioPCMBuffer] = [:]
         for effect in Effect.allCases {
             let samples = switch effect {
@@ -61,6 +62,7 @@ final class LiveFeedback: GameFeedback {
         engine.attach(effects)
         engine.connect(music, to: engine.mainMixerNode, format: format)
         engine.connect(effects, to: engine.mainMixerNode, format: format)
+        music.volume = settings.playsMusic ? 1 : 0
     }
 
     func prepare() {
@@ -140,6 +142,11 @@ final class LiveFeedback: GameFeedback {
         }
     }
 
+    func apply(_ settings: GameSettings) {
+        self.settings = settings
+        music.volume = settings.playsMusic ? 1 : 0
+    }
+
     private func handle(_ interruption: AudioInterruption) {
         guard interruption != .engineReset || !engine.isRunning else {
             return
@@ -148,7 +155,7 @@ final class LiveFeedback: GameFeedback {
     }
 
     private func scheduleMusic(from time: TimeInterval) {
-        guard settings.playsMusic, let loop = AVAudioPCMBuffer.mono(samples, format: format) else {
+        guard let loop = AVAudioPCMBuffer.mono(samples, format: format) else {
             return
         }
         let position = synthesizer.loopPosition(at: time)

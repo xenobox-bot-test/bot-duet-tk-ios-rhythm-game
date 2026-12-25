@@ -6,6 +6,7 @@ private final class FeedbackSpy: GameFeedback {
     var onInterruption: (() -> Void)?
     private(set) var calls: [String] = []
     private(set) var events: [GameEvent] = []
+    private(set) var applied: [GameSettings] = []
 
     func prepare() { calls.append("prepare") }
     func start() { calls.append("start") }
@@ -13,6 +14,7 @@ private final class FeedbackSpy: GameFeedback {
     func resume(at time: TimeInterval) { calls.append("resume \(time)") }
     func stop() { calls.append("stop") }
     func play(_ event: GameEvent) { events.append(event) }
+    func apply(_ settings: GameSettings) { applied.append(settings) }
 }
 
 @MainActor
@@ -100,6 +102,29 @@ final class GameSessionTests: XCTestCase {
         spy.onInterruption?()
         XCTAssertFalse(session.isInterrupted)
         XCTAssertEqual(session.state.phase, .paused)
+    }
+
+    func testChangingTheSoundReachesTheRunningGame() throws {
+        let name = "pause-sound-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = SettingsStore(defaults: defaults)
+        let spy = FeedbackSpy()
+        let flow = AppFlow(settingsStore: store, makeFeedback: { _, _ in spy })
+        flow.settings.playsEffects = false
+        XCTAssertTrue(spy.applied.isEmpty)
+        flow.start()
+        flow.settings.playsMusic = false
+        XCTAssertEqual(spy.applied.map(\.playsMusic), [false])
+        XCTAssertEqual(spy.applied.map(\.playsEffects), [false])
+        XCTAssertFalse(store.load().playsMusic)
+        flow.showSelection()
+        flow.settings.playsMusic = true
+        XCTAssertEqual(spy.applied.count, 1)
+        flow.startPractice()
+        flow.settings.usesHaptics = false
+        XCTAssertEqual(spy.applied.count, 2)
+        flow.showSelection()
     }
 
     func testQuittingStopsTheMusic() {

@@ -61,6 +61,10 @@ final class GameFlowUITests: XCTestCase {
         pause.tap()
         let resume = app.buttons["resume"]
         XCTAssertTrue(resume.waitForExistence(timeout: 10))
+        let sounds = ["pause-music", "pause-effects", "pause-haptics"].map {
+            app.descendants(matching: .any).matching(identifier: $0).firstMatch
+        }
+        assertSeparate([resume, app.buttons["restart"], app.buttons["quit"]] + sounds, in: app)
         capture("2-paused", of: app)
         resume.tap()
         XCTAssertTrue(resume.waitForNonExistence(timeout: 10))

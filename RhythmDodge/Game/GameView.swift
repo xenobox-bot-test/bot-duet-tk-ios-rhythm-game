@@ -3,6 +3,7 @@ import SwiftUI
 
 struct GameView: View {
     let session: GameSession
+    @Binding var settings: GameSettings
     let onRestart: () -> Void
     let onQuit: () -> Void
     @State private var scene: GameScene
@@ -10,12 +11,14 @@ struct GameView: View {
 
     init(
         session: GameSession,
+        settings: Binding<GameSettings>,
         skin: PlayerSkin,
         onFinish: @escaping (Bool) -> Void,
         onRestart: @escaping () -> Void,
         onQuit: @escaping () -> Void
     ) {
         self.session = session
+        _settings = settings
         self.onRestart = onRestart
         self.onQuit = onQuit
         let scene = GameScene(session: session, size: CGSize(width: 390, height: 844), skin: skin)
@@ -36,6 +39,7 @@ struct GameView: View {
             if session.state.phase == .paused {
                 PauseMenu(
                     isInterrupted: session.isInterrupted,
+                    settings: $settings,
                     onResume: { session.resume() },
                     onRestart: onRestart,
                     onQuit: onQuit
@@ -78,6 +82,7 @@ private struct IntroBanner: View {
 
 private struct PauseMenu: View {
     let isInterrupted: Bool
+    @Binding var settings: GameSettings
     let onResume: () -> Void
     let onRestart: () -> Void
     let onQuit: () -> Void
@@ -109,10 +114,33 @@ private struct PauseMenu: View {
                     Text("그만하기").frame(maxWidth: .infinity)
                 }
                 .accessibilityIdentifier("quit")
+                HStack(spacing: 12) {
+                    soundButton("음악", icon: "music.note", isOn: $settings.playsMusic)
+                        .accessibilityIdentifier("pause-music")
+                    soundButton("효과음", icon: "speaker.wave.2.fill", isOn: $settings.playsEffects)
+                        .accessibilityIdentifier("pause-effects")
+                    soundButton("진동", icon: "iphone.radiowaves.left.and.right", isOn: $settings.usesHaptics)
+                        .accessibilityIdentifier("pause-haptics")
+                }
+                .padding(.top, 20)
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
             .padding(40)
         }
+    }
+
+    private func soundButton(_ title: String, icon: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.title3)
+                    .frame(height: 24)
+                Text(title)
+                    .font(.caption.bold())
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .toggleStyle(.button)
     }
 }
