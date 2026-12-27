@@ -11,6 +11,16 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private(set) var closeDodges = 0
     private(set) var seconds = 0.0
     private var recentAccuracies: [Double]?
+    private var feverCount: Int?
+    private var courseCount: Int?
+
+    var fevers: Int {
+        feverCount ?? 0
+    }
+
+    var courseClears: Int {
+        courseCount ?? 0
+    }
 
     var accuracyTrend: [Double] {
         recentAccuracies ?? []
@@ -30,6 +40,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
         perfects += result.board.count(of: .perfect)
         bestCombo = max(bestCombo, result.board.maxCombo)
         closeDodges += result.board.closeDodges
+        feverCount = fevers + result.board.fevers
         self.seconds += max(seconds, 0)
         recentAccuracies = Array((accuracyTrend + [result.board.accuracy]).suffix(Self.trendLimit))
         guard !result.isUnranked else {
@@ -37,6 +48,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
         }
         clears += result.cleared ? 1 : 0
         fullCombos += result.isFullCombo ? 1 : 0
+    }
+
+    mutating func addCourseClear() {
+        courseCount = courseClears + 1
     }
 }
 

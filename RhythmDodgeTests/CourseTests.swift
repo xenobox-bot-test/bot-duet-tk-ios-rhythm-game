@@ -70,6 +70,10 @@ final class CourseTests: XCTestCase {
             XCTAssertEqual(store.best(for: course, difficulty: .normal), 0)
             XCTAssertEqual(flow.best(for: course), run.total)
             XCTAssertNotNil(store.bestRank(for: course.songs[1], difficulty: .easy))
+            XCTAssertEqual(flow.stats.courseClears, 1)
+            XCTAssertEqual(run.courseAchievements, [.course])
+            XCTAssertEqual(run.results[0].newAchievements.contains(.firstClear), true)
+            XCTAssertEqual(run.rewardText?.contains("새 모양: 다이아, 번개"), true)
             flow.restart()
             XCTAssertEqual(try game(in: flow).intro?.title, course.songs[0].title)
             flow.showSelection()
@@ -118,6 +122,8 @@ final class CourseTests: XCTestCase {
             XCTAssertTrue(run.isUnranked)
             XCTAssertFalse(run.isNewRecord)
             XCTAssertEqual(store.best(for: course, difficulty: flow.difficulty), 0)
+            XCTAssertEqual(flow.stats.courseClears, 0)
+            XCTAssertEqual(run.courseAchievements, [])
         }
     }
 }

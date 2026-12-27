@@ -317,6 +317,12 @@ final class AppFlow {
             return
         }
         run.isNewRecord = store.record(run)
+        if run.isCleared, !run.isUnranked {
+            let earned = achievements
+            stats.addCourseClear()
+            statsStore.save(stats)
+            run.courseAchievements = achievements.filter { !earned.contains($0) }
+        }
         run.best = store.best(for: run.course, difficulty: run.difficulty)
         screen = .course(run)
     }

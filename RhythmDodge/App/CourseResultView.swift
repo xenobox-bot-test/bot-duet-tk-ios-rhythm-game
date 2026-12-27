@@ -23,6 +23,14 @@ struct CourseResultView: View {
             Text(run.recordText)
                 .font(.headline)
                 .foregroundStyle(run.isNewRecord ? Color.accentColor : .secondary)
+            if let reward = run.rewardText {
+                Label(reward, systemImage: "sparkles")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.yellow)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("course-reward")
+            }
             VStack(spacing: 10) {
                 ForEach(Array(run.course.songs.enumerated()), id: \.offset) { index, song in
                     HStack {

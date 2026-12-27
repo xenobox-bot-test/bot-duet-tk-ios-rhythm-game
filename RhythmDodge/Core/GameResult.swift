@@ -75,16 +75,7 @@ struct GameResult: Equatable, Sendable {
     }
 
     var rewardText: String? {
-        let achievements: String? = switch newAchievements.count {
-        case 0: nil
-        case 1: "새 업적: \(newAchievements[0].title)"
-        default: "새 업적 \(newAchievements.count)개"
-        }
-        let skins = unlockedSkins.isEmpty
-            ? nil
-            : "새 모양: \(unlockedSkins.map(\.title).joined(separator: ", "))"
-        let parts = [achievements, skins].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        Achievement.rewardText(for: newAchievements, unlockedSkins)
     }
 
     var reachedPercent: Int? {

@@ -48,7 +48,20 @@ final class PlayerStatsTests: XCTestCase {
         let stats = try JSONDecoder().decode(PlayerStats.self, from: Data(saved.utf8))
         XCTAssertEqual(stats.plays, 7)
         XCTAssertEqual(stats.bestCombo, 40)
+        XCTAssertEqual(stats.fevers, 0)
+        XCTAssertEqual(stats.courseClears, 0)
         XCTAssertEqual(stats.accuracyTrend, [])
+    }
+
+    func testFeversAndCoursesAreCountedAndSaved() throws {
+        var stats = PlayerStats()
+        stats.add(result(20), seconds: 1)
+        stats.add(result(20), seconds: 1)
+        stats.addCourseClear()
+        XCTAssertEqual(stats.fevers, 2)
+        let saved = try JSONDecoder().decode(PlayerStats.self, from: JSONEncoder().encode(stats))
+        XCTAssertEqual(saved, stats)
+        XCTAssertEqual(saved.courseClears, 1)
     }
 
     func testLongPlayIsShownInHours() {

@@ -56,6 +56,8 @@ struct StatsView: View {
                 row("최대 콤보", stats.bestCombo.formatted(), icon: "flame.fill")
                 row("Perfect", "\(stats.perfects.formatted())개", icon: "star.fill")
                 row("풀콤보", "\(stats.fullCombos.formatted())번", icon: "crown.fill")
+                row("피버", "\(stats.fevers.formatted())번", icon: "bolt.fill")
+                row("코스 완주", "\(stats.courseClears.formatted())번", icon: "flag.checkered")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
             }
             Section("업적 \(Achievement.earned(with: stats, progress).count)/\(Achievement.allCases.count)") {
