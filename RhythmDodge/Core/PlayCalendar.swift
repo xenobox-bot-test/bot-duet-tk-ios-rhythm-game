@@ -48,6 +48,19 @@ struct PlayCalendar: Equatable, Sendable {
         "최근 \(Self.weekCount)주 가운데 \(activeDays)일 플레이"
     }
 
+    var weekText: String {
+        let week = weeks[Self.weekCount - 1].compactMap { $0?.plays }
+        let before = weeks[Self.weekCount - 2].prefix(week.count).compactMap { $0?.plays }
+        let plays = week.reduce(0, +)
+        let change = plays - before.reduce(0, +)
+        let comparison = switch change {
+        case 1...: "지난주 이맘때보다 \(change)판 많아요"
+        case 0: "지난주 이맘때와 같아요"
+        default: "지난주 이맘때는 \(plays - change)판이었어요"
+        }
+        return "이번 주 \(plays)판 · \(comparison)"
+    }
+
     static func number(of date: Date, calendar: Calendar) -> Int {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return (parts.year ?? 0) * 10_000 + (parts.month ?? 0) * 100 + (parts.day ?? 0)
