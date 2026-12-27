@@ -88,11 +88,22 @@ struct SongSelectView: View {
             }
 
             VStack(spacing: 12) {
+                HStack {
+                    Text("곡")
+                        .font(.headline)
+                    Spacer()
+                    Text(flow.clearProgressText)
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("clear-progress")
+                }
                 ForEach(Song.library) { song in
                     SongRow(
                         song: song,
                         best: flow.best(for: song),
                         rank: flow.bestRank(for: song),
+                        overview: flow.rankOverview(for: song),
                         badge: flow.comboBadge(for: song),
                         farthestPercent: flow.farthestPercent(for: song),
                         isSelected: song == flow.song,
@@ -176,6 +187,7 @@ private struct SongRow: View {
     let song: Song
     let best: Int
     let rank: GameResult.Rank?
+    let overview: RankOverview
     let badge: ComboBadge?
     let farthestPercent: Int?
     let isSelected: Bool
@@ -189,8 +201,13 @@ private struct SongRow: View {
                     .fill(Color(hue: song.hue, saturation: 0.78, brightness: 0.95))
                     .frame(width: 4, height: 34)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(song.title)
-                        .font(.headline)
+                    HStack(spacing: 8) {
+                        Text(song.title)
+                            .font(.headline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        ranks
+                    }
                     HStack(spacing: 6) {
                         Text("\(Int(song.beatsPerMinute)) BPM")
                         if let badge {
@@ -244,5 +261,19 @@ private struct SongRow: View {
         .accessibilityIdentifier("song-\(song.id)")
         .accessibilityValue(isPreviewing ? "미리듣기 재생 중" : "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var ranks: some View {
+        HStack(spacing: 3) {
+            ForEach(Array(overview.ranks.enumerated()), id: \.offset) { _, rank in
+                Text(rank?.rawValue ?? "–")
+                    .font(.system(.caption2, design: .rounded, weight: .black))
+                    .foregroundStyle(rank == .s ? Color.yellow : .white.opacity(rank == nil ? 0.35 : 0.9))
+                    .frame(width: 16, height: 16)
+                    .background(.white.opacity(0.1), in: .rect(cornerRadius: 4))
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(overview.spokenText)
     }
 }
