@@ -28,6 +28,9 @@ final class ShareStripTests: XCTestCase {
         (0..<16).forEach { _ in board.record(.perfect, offset: 0) }
         let shared = GameResult(song: daily.song, difficulty: daily.difficulty, cleared: true, board: board).shareText
         XCTAssertTrue(shared.hasSuffix("\n1월 6일 🟩🟩🟩🟩🟩🟩🟩🟩"), shared)
+        var unranked = GameResult(song: daily.song, difficulty: daily.difficulty, cleared: true, board: board)
+        unranked.isUnranked = true
+        XCTAssertFalse(unranked.shareText.contains("🟩"))
         let usual = GameResult(song: Song.library[0], difficulty: .normal, cleared: true, board: board).shareText
         XCTAssertFalse(usual.contains("🟩"))
     }

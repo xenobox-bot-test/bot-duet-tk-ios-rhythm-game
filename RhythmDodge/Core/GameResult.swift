@@ -210,7 +210,10 @@ struct GameResult: Equatable, Sendable {
     }
 
     private var dailyStrip: String? {
-        ShareStrip.dateText(for: song).map { date in
+        guard !isUnranked else {
+            return nil
+        }
+        return ShareStrip.dateText(for: song).map { date in
             "\(date) \(ShareStrip.blocks(for: board.timeline.map(\.judgement), progress: cleared ? 1 : progress))"
         }
     }
