@@ -46,6 +46,13 @@ struct StatsView: View {
             } footer: {
                 Text("도중에 그만둔 판은 세지 않아요. 실패 없이 하기로 한 판은 클리어에 넣지 않아요.")
             }
+            let calendar = stats.playCalendar(endingOn: .now)
+            if calendar.activeDays > 0 {
+                Section(calendar.summary) {
+                    PlayCalendarView(calendar: calendar)
+                        .padding(.vertical, 6)
+                }
+            }
             if stats.accuracyTrend.count > 1 {
                 Section("최근 \(stats.accuracyTrend.count)판 정확도") {
                     AccuracyChart(accuracies: stats.accuracyTrend)

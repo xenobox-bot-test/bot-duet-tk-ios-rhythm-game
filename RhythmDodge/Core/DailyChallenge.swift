@@ -13,8 +13,7 @@ struct DailyChallenge: Equatable, Sendable {
     let rule: DailyRule
 
     init(date: Date, calendar: Calendar = DailyChallenge.calendar) {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
-        let number = (parts.year ?? 0) * 10_000 + (parts.month ?? 0) * 100 + (parts.day ?? 0)
+        let number = PlayCalendar.number(of: date, calendar: calendar)
         var generator = SeededGenerator(seed: UInt64(number))
         day = number
         difficulty = [.normal, .normal, .hard].randomElement(using: &generator) ?? .normal

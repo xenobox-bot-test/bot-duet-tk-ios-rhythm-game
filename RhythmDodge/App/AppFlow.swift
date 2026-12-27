@@ -490,6 +490,7 @@ final class AppFlow {
         missionStore.begin(on: date, with: stats)
         let finished = Set(missions(on: date).filter(\.isDone).map(\.mission))
         stats.add(result, seconds: seconds)
+        stats.addPlay(on: date)
         statsStore.save(stats)
         return missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
     }

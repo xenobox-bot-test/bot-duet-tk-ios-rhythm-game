@@ -23,6 +23,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var hitSound = HitSound.bell
     var noteSpeed = NoteSpeed.normal
     var showsTimingBar = true
+    var backdrop = Backdrop.stars
     var mirrorsLanes = false
     var neverFails = false
     var remindsDaily = false
@@ -58,6 +59,7 @@ extension GameSettings {
         hitSound = (try? values.decodeIfPresent(HitSound.self, forKey: .hitSound)) ?? hitSound
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
         showsTimingBar = try values.decodeIfPresent(Bool.self, forKey: .showsTimingBar) ?? showsTimingBar
+        backdrop = (try? values.decodeIfPresent(Backdrop.self, forKey: .backdrop)) ?? backdrop
         mirrorsLanes = try values.decodeIfPresent(Bool.self, forKey: .mirrorsLanes) ?? mirrorsLanes
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily

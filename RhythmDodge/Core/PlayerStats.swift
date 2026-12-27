@@ -14,6 +14,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var feverCount: Int?
     private var courseCount: Int?
     private var endlessSeconds: Int?
+    private var playsByDay: [Int: Int]?
 
     var fevers: Int {
         feverCount ?? 0
@@ -56,6 +57,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
         }
         clears += result.cleared ? 1 : 0
         fullCombos += result.isFullCombo ? 1 : 0
+    }
+
+    func playCalendar(endingOn date: Date, calendar: Calendar = DailyChallenge.calendar) -> PlayCalendar {
+        PlayCalendar(plays: playsByDay ?? [:], endingOn: date, calendar: calendar)
+    }
+
+    mutating func addPlay(on date: Date, calendar: Calendar = DailyChallenge.calendar) {
+        playsByDay = PlayCalendar.adding(date, to: playsByDay ?? [:], calendar: calendar)
     }
 
     mutating func addCourseClear() {
