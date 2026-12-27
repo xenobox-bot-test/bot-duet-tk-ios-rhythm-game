@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Binding var settings: GameSettings
     let isReminderDenied: Bool
+    let onCalibrate: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     private var offset: Binding<Double> {
@@ -73,6 +74,11 @@ struct SettingsView: View {
                     )
                     .accessibilityLabel("타이밍 보정")
                     .accessibilityIdentifier("offset")
+                    Button("박자에 맞춰 탭해서 재기") {
+                        onCalibrate()
+                        dismiss()
+                    }
+                    .accessibilityIdentifier("calibrate")
                     Button("0으로 되돌리기") {
                         settings.setInputOffset(milliseconds: 0)
                     }

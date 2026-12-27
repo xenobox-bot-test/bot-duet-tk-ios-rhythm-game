@@ -8,6 +8,7 @@ final class AppFlow {
         case select
         case playing(GameSession)
         case practice(Practice)
+        case calibration(Calibration)
         case result(GameResult)
     }
 
@@ -193,6 +194,31 @@ final class AppFlow {
         )
     }
 
+    func startCalibration(autoPlays: Bool = false) {
+        stopCurrentGame()
+        let song = Song.library[0]
+        screen = .calibration(
+            Calibration(song: song) { [unowned self] chart, window in
+                self.makeSession(
+                    chart: chart,
+                    song: song,
+                    autoPlays: autoPlays,
+                    neverFails: true,
+                    window: window,
+                    inputOffset: 0
+                )
+            }
+        )
+    }
+
+    func applyCalibration() {
+        guard case .calibration(let calibration) = screen, case .measured(let offset) = calibration.outcome else {
+            return
+        }
+        settings.setInputOffset(milliseconds: offset)
+        showSelection()
+    }
+
     func startFirstSong() {
         song = Song.library[0]
         difficulty = .easy
@@ -359,12 +385,15 @@ final class AppFlow {
         rival: ScorePace? = nil,
         intro: GameSession.Intro? = nil,
         neverFails: Bool? = nil,
-        startTime: TimeInterval = 0
+        startTime: TimeInterval = 0,
+        window: JudgementWindow = .standard,
+        inputOffset: TimeInterval? = nil
     ) -> GameSession {
         GameSession(
             chart: chart,
             feedback: makeFeedback(song, settings),
-            inputOffset: settings.inputOffset,
+            window: window,
+            inputOffset: inputOffset ?? settings.inputOffset,
             autoPlays: autoPlays,
             neverFails: neverFails ?? settings.neverFails,
             hue: song.hue,
@@ -384,6 +413,7 @@ final class AppFlow {
         switch screen {
         case .playing(let session): session
         case .practice(let practice): practice.session
+        case .calibration(let calibration): calibration.session
         case .select, .result: nil
         }
     }

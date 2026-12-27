@@ -5,6 +5,7 @@ struct SongSelectView: View {
     @State private var showsSettings = false
     @State private var showsSkins = false
     @State private var showsStats = false
+    @State private var wantsCalibration = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -30,9 +31,19 @@ struct SongSelectView: View {
         .sheet(isPresented: $showsStats) {
             StatsView(stats: flow.stats, progress: flow.progress)
         }
-        .sheet(isPresented: $showsSettings) {
-            SettingsView(settings: $flow.settings, isReminderDenied: flow.isReminderDenied)
+        .sheet(isPresented: $showsSettings, onDismiss: calibrateIfWanted) {
+            SettingsView(settings: $flow.settings, isReminderDenied: flow.isReminderDenied) {
+                wantsCalibration = true
+            }
         }
+    }
+
+    private func calibrateIfWanted() {
+        guard wantsCalibration else {
+            return
+        }
+        wantsCalibration = false
+        flow.startCalibration()
     }
 
     private var content: some View {

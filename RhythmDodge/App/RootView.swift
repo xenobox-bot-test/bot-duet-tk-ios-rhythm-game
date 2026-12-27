@@ -32,6 +32,14 @@ struct RootView: View {
                     onStart: { flow.startFirstSong() },
                     onQuit: { flow.showSelection() }
                 )
+            case .calibration(let calibration):
+                CalibrationView(
+                    calibration: calibration,
+                    settings: $flow.settings,
+                    skin: flow.skin,
+                    onApply: { flow.applyCalibration() },
+                    onQuit: { flow.showSelection() }
+                )
             case .result(let result):
                 ResultView(
                     result: result,

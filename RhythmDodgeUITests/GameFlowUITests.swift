@@ -146,6 +146,15 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(music.waitForExistence(timeout: 10))
         XCTAssertEqual(music.value as? String, after)
         XCTAssertTrue(fast.isSelected)
+
+        app.swipeUp()
+        let calibrate = app.buttons["calibrate"]
+        XCTAssertTrue(calibrate.waitForExistence(timeout: 10))
+        calibrate.tap()
+        let guide = app.staticTexts["calibration-guide"]
+        XCTAssertTrue(guide.waitForExistence(timeout: 10))
+        assertSeparate([app.staticTexts["score"], guide], in: app)
+        capture("13-calibration", of: app)
     }
 
     func testAutoPlayReachesAPerfectResult() {
