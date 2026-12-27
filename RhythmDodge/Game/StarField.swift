@@ -12,10 +12,12 @@ struct StarField: Equatable, Sendable {
     static let feverSpeed = 0.35
 
     let stars: [Star]
+    let speed: Double
     private(set) var travel = 0.0
     private var lastTime: TimeInterval?
 
-    init(count: Int, seed: UInt64) {
+    init(count: Int, seed: UInt64, speed: Double = 1) {
+        self.speed = speed
         var generator = SeededGenerator(seed: seed)
         stars = (0..<count).map { _ in
             Star(
@@ -29,7 +31,7 @@ struct StarField: Equatable, Sendable {
     mutating func advance(to time: TimeInterval, isFever: Bool) {
         let elapsed = max(time - (lastTime ?? time), 0)
         lastTime = time
-        travel += elapsed * (isFever ? Self.feverSpeed : Self.cruiseSpeed)
+        travel += elapsed * speed * (isFever ? Self.feverSpeed : Self.cruiseSpeed)
     }
 
     func position(of star: Star, in size: CGSize) -> CGPoint {

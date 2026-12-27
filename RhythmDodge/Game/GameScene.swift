@@ -34,6 +34,7 @@ final class GameScene: SKScene {
         size: CGSize,
         skin: PlayerSkin = .arrow,
         tint: PlayerTint = .white,
+        backdrop: Backdrop = .stars,
         showsTimingBar: Bool = true,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
@@ -41,9 +42,12 @@ final class GameScene: SKScene {
         self.reducesMotion = reducesMotion
         player = SKShapeNode(path: skin.path)
         timingBar = showsTimingBar ? TimingBar() : nil
-        let stars = StarField(count: 28, seed: 7)
+        let stars = StarField(count: backdrop.count, seed: 7, speed: backdrop.speed)
         starField = stars
-        starNodes = stars.stars.map { SKShapeNode(circleOfRadius: 1 + 1.5 * $0.depth) }
+        starNodes = stars.stars.map { star in
+            let size = backdrop.size(depth: star.depth)
+            return SKShapeNode(rectOf: size, cornerRadius: size.width / 2)
+        }
         pulse = BeatPulse(beatDuration: session.chart.beatDuration)
         spawner = NoteSpawner(chart: session.chart)
         layout = FieldLayout(size: size)
@@ -119,6 +123,10 @@ final class GameScene: SKScene {
 
     func hasMark(onNote id: Int) -> Bool {
         activeNotes[id]?.node.childNode(withName: "mark") != nil
+    }
+
+    var backdropSizes: [CGSize] {
+        starNodes.compactMap { $0.path?.boundingBox.size }
     }
 
     var starTravel: Double {

@@ -27,6 +27,7 @@ struct GameView: View {
             size: CGSize(width: 390, height: 844),
             skin: skin,
             tint: tint,
+            backdrop: settings.wrappedValue.backdrop,
             showsTimingBar: settings.wrappedValue.showsTimingBar
         )
         scene.onFinish = onFinish
