@@ -37,7 +37,7 @@ final class AppFlow {
 
         var introDetail: String {
             if let course {
-                return course.stepText
+                return course.introText
             }
             if isEndless {
                 return "갈수록 어려워져요. 얼마나 버틸 수 있나요?"
@@ -424,6 +424,15 @@ final class AppFlow {
 
     var clearProgressText: String {
         RankOverview.progressText(for: Song.library.map { store.rankOverview(for: $0) })
+    }
+
+    var nextGoal: NextGoal? {
+        guard !isNewcomer else {
+            return nil
+        }
+        return NextGoal.pick(from: songs.map { song in
+            NextGoal.Candidate(song: song, rank: bestRank(for: song), farthestPercent: farthestPercent(for: song))
+        })
     }
 
     func farthestPercent(for song: Song) -> Int? {

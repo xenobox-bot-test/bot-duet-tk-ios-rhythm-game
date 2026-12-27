@@ -23,6 +23,16 @@ struct GameResult: Equatable, Sendable {
             }
         }
 
+        var next: Rank? {
+            switch self {
+            case .s: nil
+            case .a: .s
+            case .b: .a
+            case .c: .b
+            case .failed: .c
+            }
+        }
+
         static func < (left: Rank, right: Rank) -> Bool {
             left.level < right.level
         }

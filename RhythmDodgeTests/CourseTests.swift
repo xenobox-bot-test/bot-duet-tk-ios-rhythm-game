@@ -60,7 +60,9 @@ final class CourseTests: XCTestCase {
             for (index, song) in course.songs.enumerated() {
                 let session = try game(in: flow)
                 XCTAssertEqual(session.intro?.title, song.title)
-                XCTAssertEqual(session.intro?.detail, "산책 코스 \(index + 1)/3 · 쉬움")
+                let step = "산책 코스 \(index + 1)/3 · 쉬움"
+                let detail = index == 0 ? step : "\(step)\n앞 곡 S등급 · 체력 100에서 시작"
+                XCTAssertEqual(session.intro?.detail, detail)
                 try playToTheEnd(flow)
             }
             let run = try outcome(in: flow)
@@ -89,6 +91,7 @@ final class CourseTests: XCTestCase {
         XCTAssertEqual(run.health, 100)
         run.add(GameResult(song: run.course.songs[0], difficulty: .normal, cleared: true, board: board))
         XCTAssertEqual(run.health, 60)
+        XCTAssertTrue(run.introText.hasSuffix("체력 60에서 시작"))
         XCTAssertEqual(run.nextSong, run.course.songs[1])
         XCTAssertEqual(ScoreBoard(rules: GameRules(startingHealth: run.health)).health, 60)
         run.add(GameResult(song: run.course.songs[1], difficulty: .normal, cleared: true, board: ScoreBoard()))

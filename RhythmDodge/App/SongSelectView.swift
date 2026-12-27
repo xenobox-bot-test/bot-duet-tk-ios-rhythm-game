@@ -132,6 +132,22 @@ struct SongSelectView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("clear-progress")
                 }
+                if let goal = flow.nextGoal {
+                    Button {
+                        if flow.song != goal.song {
+                            flow.select(goal.song)
+                        }
+                    } label: {
+                        Label(goal.text, systemImage: "target")
+                            .font(.subheadline.bold())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityHint("이 곡을 골라요")
+                    .accessibilityIdentifier("next-goal")
+                }
                 ForEach(flow.songs) { song in
                     SongRow(
                         song: song,
