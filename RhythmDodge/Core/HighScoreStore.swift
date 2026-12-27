@@ -114,6 +114,14 @@ struct HighScoreStore {
         }
     }
 
+    func forgetWeeklies(except course: Course) {
+        let prefix = "course-best.\(WeeklyCourse.idPrefix)"
+        for key in defaults.dictionaryRepresentation().keys
+        where key.hasPrefix(prefix) && !key.hasPrefix("course-best.\(course.id).") {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
     private func recordRank(_ result: GameResult) {
         guard result.cleared else {
             return

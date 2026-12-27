@@ -183,6 +183,9 @@ final class AppFlow {
     }
 
     func start(_ course: Course, autoPlays: Bool = false) {
+        if course.id.hasPrefix(WeeklyCourse.idPrefix) {
+            store.forgetWeeklies(except: course)
+        }
         let run = CourseRun(course: course, difficulty: difficulty)
         guard let song = run.nextSong else {
             return
