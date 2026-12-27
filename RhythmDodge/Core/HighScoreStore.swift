@@ -1,6 +1,8 @@
 import Foundation
 
 struct HighScoreStore {
+    private static let endlessKey = "endless-best-seconds"
+
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -78,6 +80,18 @@ struct HighScoreStore {
         }
         defaults.set(result.board.score, forKey: key(result.song, result.difficulty))
         defaults.set(result.pace.scores, forKey: paceKey(result.song, result.difficulty))
+        return true
+    }
+
+    var bestEndlessSeconds: Int {
+        max(defaults.integer(forKey: Self.endlessKey), 0)
+    }
+
+    func recordEndless(seconds: Int) -> Bool {
+        guard seconds > bestEndlessSeconds else {
+            return false
+        }
+        defaults.set(seconds, forKey: Self.endlessKey)
         return true
     }
 
