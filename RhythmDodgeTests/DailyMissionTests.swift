@@ -84,6 +84,7 @@ final class DailyMissionTests: XCTestCase {
             XCTAssertEqual(Set(finished).count, finished.count)
             XCTAssertEqual(Set(finished), Set(flow.missions(on: day).filter(\.isDone).map(\.mission)))
             XCTAssertFalse(finished.isEmpty)
+            XCTAssertEqual(flow.stats.missions, finished.count)
         }
     }
 }
