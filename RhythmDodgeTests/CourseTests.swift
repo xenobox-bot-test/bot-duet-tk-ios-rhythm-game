@@ -1,0 +1,123 @@
+import XCTest
+@testable import RhythmDodge
+
+private struct UnexpectedScreen: Error {}
+
+@MainActor
+final class CourseTests: XCTestCase {
+    private func withFlow(_ body: (AppFlow, HighScoreStore) throws -> Void) throws {
+        let name = "course-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = HighScoreStore(defaults: defaults)
+        try body(
+            AppFlow(
+                store: store,
+                streaks: DailyStreakStore(defaults: defaults),
+                settingsStore: SettingsStore(defaults: defaults),
+                progressStore: PlayerProgressStore(defaults: defaults),
+                statsStore: PlayerStatsStore(defaults: defaults)
+            ),
+            store
+        )
+    }
+
+    private func game(in flow: AppFlow) throws -> GameSession {
+        guard case .playing(let session) = flow.screen else {
+            throw UnexpectedScreen()
+        }
+        return session
+    }
+
+    private func outcome(in flow: AppFlow) throws -> CourseRun {
+        guard case .course(let run) = flow.screen else {
+            throw UnexpectedScreen()
+        }
+        return run
+    }
+
+    private func playToTheEnd(_ flow: AppFlow) throws {
+        let session = try game(in: flow)
+        _ = session.frame(at: 0)
+        _ = session.frame(at: session.chart.duration)
+        flow.finish(cleared: true)
+    }
+
+    func testEveryCourseHasThreeDifferentSongs() {
+        XCTAssertEqual(Set(Course.library.map(\.id)).count, Course.library.count)
+        for course in Course.library {
+            XCTAssertEqual(course.songs.count, course.songIDs.count, course.title)
+            XCTAssertEqual(Set(course.songs).count, 3, course.title)
+        }
+    }
+
+    func testClearingEverySongSavesTheTotal() throws {
+        try withFlow { flow, store in
+            let course = Course.library[0]
+            flow.difficulty = .easy
+            flow.start(course, autoPlays: true)
+            for (index, song) in course.songs.enumerated() {
+                let session = try game(in: flow)
+                XCTAssertEqual(session.intro?.title, song.title)
+                XCTAssertEqual(session.intro?.detail, "산책 코스 \(index + 1)/3 · 쉬움")
+                try playToTheEnd(flow)
+            }
+            let run = try outcome(in: flow)
+            XCTAssertTrue(run.isCleared)
+            XCTAssertTrue(run.isNewRecord)
+            XCTAssertEqual(run.total, run.results.reduce(0) { $0 + $1.board.score })
+            XCTAssertEqual(store.best(for: course, difficulty: .easy), run.total)
+            XCTAssertEqual(store.best(for: course, difficulty: .normal), 0)
+            XCTAssertEqual(flow.best(for: course), run.total)
+            XCTAssertNotNil(store.bestRank(for: course.songs[1], difficulty: .easy))
+            flow.restart()
+            XCTAssertEqual(try game(in: flow).intro?.title, course.songs[0].title)
+            flow.showSelection()
+        }
+    }
+
+    func testHealthCarriesOverWithALittleRest() {
+        var board = ScoreBoard()
+        (0..<3).forEach { _ in board.recordObstacleHit() }
+        XCTAssertEqual(board.health, 40)
+        var run = CourseRun(course: Course.library[0], difficulty: .normal)
+        XCTAssertEqual(run.health, 100)
+        run.add(GameResult(song: run.course.songs[0], difficulty: .normal, cleared: true, board: board))
+        XCTAssertEqual(run.health, 60)
+        XCTAssertEqual(run.nextSong, run.course.songs[1])
+        XCTAssertEqual(ScoreBoard(rules: GameRules(startingHealth: run.health)).health, 60)
+        run.add(GameResult(song: run.course.songs[1], difficulty: .normal, cleared: true, board: ScoreBoard()))
+        XCTAssertEqual(run.health, 100)
+    }
+
+    func testAFailureEndsTheCourseWithoutARecord() throws {
+        try withFlow { flow, store in
+            let course = Course.library[1]
+            flow.start(course, autoPlays: true)
+            try playToTheEnd(flow)
+            _ = try game(in: flow)
+            flow.finish(cleared: false)
+            let run = try outcome(in: flow)
+            XCTAssertFalse(run.isCleared)
+            XCTAssertNil(run.nextSong)
+            XCTAssertEqual(run.results.count, 2)
+            XCTAssertEqual(run.recordText, "3곡을 모두 깨야 기록돼요")
+            XCTAssertEqual(store.best(for: course, difficulty: .normal), 0)
+        }
+    }
+
+    func testPlayingWithoutFailingIsNotRecorded() throws {
+        try withFlow { flow, store in
+            flow.settings.neverFails = true
+            let course = Course.library[0]
+            flow.start(course, autoPlays: true)
+            for _ in course.songs {
+                try playToTheEnd(flow)
+            }
+            let run = try outcome(in: flow)
+            XCTAssertTrue(run.isUnranked)
+            XCTAssertFalse(run.isNewRecord)
+            XCTAssertEqual(store.best(for: course, difficulty: flow.difficulty), 0)
+        }
+    }
+}

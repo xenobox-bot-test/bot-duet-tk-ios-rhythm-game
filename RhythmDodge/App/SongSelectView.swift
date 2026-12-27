@@ -6,6 +6,8 @@ struct SongSelectView: View {
     @State private var showsSkins = false
     @State private var showsStats = false
     @State private var wantsCalibration = false
+    @State private var showsCourses = false
+    @State private var chosenCourse: Course?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -28,6 +30,11 @@ struct SongSelectView: View {
         .sheet(isPresented: $showsSkins) {
             SkinPickerView(flow: flow)
         }
+        .sheet(isPresented: $showsCourses, onDismiss: startChosenCourse) {
+            CourseListView(difficulty: flow.difficulty, best: { flow.best(for: $0) }) {
+                chosenCourse = $0
+            }
+        }
         .sheet(isPresented: $showsStats) {
             StatsView(stats: flow.stats, progress: flow.progress)
         }
@@ -36,6 +43,14 @@ struct SongSelectView: View {
                 wantsCalibration = true
             }
         }
+    }
+
+    private func startChosenCourse() {
+        guard let course = chosenCourse else {
+            return
+        }
+        chosenCourse = nil
+        flow.start(course)
     }
 
     private func calibrateIfWanted() {
@@ -114,16 +129,26 @@ struct SongSelectView: View {
                 }
             }
 
-            Button {
-                showsStats = true
-            } label: {
-                Label("내 기록", systemImage: "chart.bar.fill")
-                    .font(.subheadline.bold())
-                    .frame(maxWidth: .infinity)
+            HStack(spacing: 12) {
+                Button {
+                    showsCourses = true
+                } label: {
+                    Label("코스", systemImage: "flag.checkered")
+                        .font(.subheadline.bold())
+                        .frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier("courses")
+                Button {
+                    showsStats = true
+                } label: {
+                    Label("내 기록", systemImage: "chart.bar.fill")
+                        .font(.subheadline.bold())
+                        .frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier("stats")
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
-            .accessibilityIdentifier("stats")
         }
     }
 

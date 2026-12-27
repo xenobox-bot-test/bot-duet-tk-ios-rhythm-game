@@ -54,6 +54,13 @@ final class GameFlowUITests: XCTestCase {
         capture("12-stats", of: app)
         done.tap()
         XCTAssertTrue(done.waitForNonExistence(timeout: 10))
+        app.buttons["courses"].tap()
+        let close = app.buttons["courses-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["course-stroll"].exists)
+        capture("14-courses", of: app)
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 10))
         start.tap()
 
         let pause = app.buttons["pause"]

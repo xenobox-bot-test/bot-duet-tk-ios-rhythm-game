@@ -1,0 +1,65 @@
+import SwiftUI
+
+struct CourseListView: View {
+    let difficulty: Difficulty
+    let best: (Course) -> Int
+    let onChoose: (Course) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(Course.library) { course in
+                        Button {
+                            onChoose(course)
+                            dismiss()
+                        } label: {
+                            row(for: course)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("course-\(course.id)")
+                    }
+                } header: {
+                    Text("난이도: \(difficulty.title)")
+                } footer: {
+                    Text("세 곡을 쉬지 않고 이어서 해요. 체력도 이어지고, 곡 사이에 \(CourseRun.restHealing)만큼 회복돼요.")
+                }
+            }
+            .navigationTitle("코스")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("닫기") {
+                        dismiss()
+                    }
+                    .accessibilityIdentifier("courses-close")
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func row(for course: Course) -> some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(course.title)
+                    .font(.headline)
+                Text(course.songs.map(\.title).joined(separator: " → "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if best(course) > 0 {
+                    Text("최고 \(best(course).formatted())")
+                        .font(.caption.bold())
+                        .monospacedDigit()
+                        .foregroundStyle(Color.accentColor)
+                }
+            }
+            Spacer()
+            Image(systemName: "play.fill")
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+        .contentShape(.rect)
+    }
+}

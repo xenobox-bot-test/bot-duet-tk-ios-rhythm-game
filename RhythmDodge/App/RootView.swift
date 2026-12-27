@@ -53,6 +53,12 @@ struct RootView: View {
                     onPracticeSection: { flow.startSection(at: $0) },
                     onPlayWholeSong: { flow.startWholeSong() }
                 )
+            case .course(let run):
+                CourseResultView(
+                    run: run,
+                    onRetry: { flow.restart() },
+                    onSelectSong: { flow.showSelection() }
+                )
             }
         }
         .foregroundStyle(.white)

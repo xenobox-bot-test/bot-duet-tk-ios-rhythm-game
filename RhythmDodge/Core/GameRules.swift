@@ -2,6 +2,7 @@ struct GameRules: Equatable, Sendable {
     var obstacleDamage = 20
     var feverGain = 1
     var hidesNotes = false
+    var startingHealth = ScoreBoard.maximumHealth
 
     func noteOpacity(at progress: Double) -> Double {
         guard hidesNotes else {

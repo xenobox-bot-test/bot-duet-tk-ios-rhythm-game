@@ -59,6 +59,18 @@ struct HighScoreStore {
         return true
     }
 
+    func best(for course: Course, difficulty: Difficulty) -> Int {
+        max(defaults.integer(forKey: key(course, difficulty)), 0)
+    }
+
+    func record(_ run: CourseRun) -> Bool {
+        guard run.isCleared, !run.isUnranked, run.total > best(for: run.course, difficulty: run.difficulty) else {
+            return false
+        }
+        defaults.set(run.total, forKey: key(run.course, run.difficulty))
+        return true
+    }
+
     func forgetDailies(except song: Song) {
         let keys = defaults.dictionaryRepresentation().keys
         for key in keys where key.contains(".daily-") && !key.contains(".\(song.id).") {
@@ -82,6 +94,10 @@ struct HighScoreStore {
             return
         }
         defaults.set(percent, forKey: farthestKey(result.song, result.difficulty))
+    }
+
+    private func key(_ course: Course, _ difficulty: Difficulty) -> String {
+        "course-best.\(course.id).\(difficulty.rawValue)"
     }
 
     private func farthestKey(_ song: Song, _ difficulty: Difficulty) -> String {
