@@ -8,6 +8,8 @@ struct SongSelectView: View {
     @State private var wantsCalibration = false
     @State private var showsCourses = false
     @State private var chosenCourse: Course?
+    @State private var showsWordSong = false
+    @State private var chosenWordSong: Song?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -35,6 +37,11 @@ struct SongSelectView: View {
                 chosenCourse = $0
             }
         }
+        .sheet(isPresented: $showsWordSong, onDismiss: startChosenWordSong) {
+            WordSongView(difficulty: flow.difficulty, best: { flow.best(for: $0) }) {
+                chosenWordSong = $0
+            }
+        }
         .sheet(isPresented: $showsStats) {
             StatsView(stats: flow.stats, progress: flow.progress)
         }
@@ -51,6 +58,14 @@ struct SongSelectView: View {
         }
         chosenCourse = nil
         flow.start(course)
+    }
+
+    private func startChosenWordSong() {
+        guard let song = chosenWordSong else {
+            return
+        }
+        chosenWordSong = nil
+        flow.startWordSong(song)
     }
 
     private func calibrateIfWanted() {
@@ -168,29 +183,20 @@ struct SongSelectView: View {
                 }
             }
 
-            Button {
-                flow.startEndless()
-            } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "infinity")
-                        .font(.title2)
-                        .foregroundStyle(Color.accentColor)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(Endless.title)
-                            .font(.headline)
-                        Text(flow.bestEndlessText.map { "최고 기록 \($0)" } ?? "갈수록 어려워지는 곡에서 오래 버티기")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: "play.fill")
-                        .foregroundStyle(.secondary)
+            VStack(spacing: 12) {
+                ModeButton(
+                    title: Endless.title,
+                    detail: flow.bestEndlessText.map { "최고 기록 \($0)" } ?? "갈수록 어려워지는 곡에서 오래 버티기",
+                    icon: "infinity"
+                ) {
+                    flow.startEndless()
                 }
-                .padding(16)
-                .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
+                .accessibilityIdentifier("endless")
+                ModeButton(title: "이름으로 만드는 곡", detail: "단어 하나로 나만의 곡 만들기", icon: "character.cursor.ibeam") {
+                    showsWordSong = true
+                }
+                .accessibilityIdentifier("word-song")
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("endless")
 
             TimelineView(.everyMinute) { context in
                 MissionCard(missions: flow.missions(on: context.date))
@@ -272,6 +278,37 @@ struct SongSelectView: View {
         .buttonStyle(.borderedProminent)
         .foregroundStyle(.black)
         .accessibilityIdentifier("start")
+    }
+}
+
+private struct ModeButton: View {
+    let title: String
+    let detail: String
+    let icon: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 32)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.headline)
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "play.fill")
+                    .foregroundStyle(.secondary)
+            }
+            .padding(16)
+            .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
     }
 }
 
