@@ -13,6 +13,7 @@ struct GameView: View {
         session: GameSession,
         settings: Binding<GameSettings>,
         skin: PlayerSkin,
+        tint: PlayerTint,
         onFinish: @escaping (Bool) -> Void,
         onRestart: @escaping () -> Void,
         onQuit: @escaping () -> Void
@@ -21,7 +22,7 @@ struct GameView: View {
         _settings = settings
         self.onRestart = onRestart
         self.onQuit = onQuit
-        let scene = GameScene(session: session, size: CGSize(width: 390, height: 844), skin: skin)
+        let scene = GameScene(session: session, size: CGSize(width: 390, height: 844), skin: skin, tint: tint)
         scene.onFinish = onFinish
         _scene = State(initialValue: scene)
     }

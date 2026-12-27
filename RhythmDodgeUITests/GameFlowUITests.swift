@@ -109,6 +109,8 @@ final class GameFlowUITests: XCTestCase {
         app.buttons["skins"].tap()
         XCTAssertTrue(app.buttons["skin-arrow"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["skin-arrow"].isSelected)
+        XCTAssertTrue(app.buttons["tint-white"].isSelected)
+        assertSeparate([app.buttons["tint-white"], app.buttons["tint-pink"], app.staticTexts["tint-hint"], app.buttons["skin-arrow"]], in: app)
         capture("9-skins", of: app)
         app.buttons["skins-done"].tap()
         XCTAssertTrue(app.buttons["skins-done"].waitForNonExistence(timeout: 10))

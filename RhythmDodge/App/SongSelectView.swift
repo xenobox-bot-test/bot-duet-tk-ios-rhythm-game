@@ -77,7 +77,7 @@ struct SongSelectView: View {
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("플레이어 모양")
+                    .accessibilityLabel("플레이어 꾸미기")
                     .accessibilityIdentifier("skins")
                     Button {
                         showsSettings = true

@@ -19,6 +19,7 @@ struct RootView: View {
                     session: session,
                     settings: $flow.settings,
                     skin: flow.skin,
+                    tint: flow.tint,
                     onFinish: { flow.finish(cleared: $0) },
                     onRestart: { flow.restart() },
                     onQuit: { flow.showSelection() }
@@ -29,6 +30,7 @@ struct RootView: View {
                     practice: practice,
                     settings: $flow.settings,
                     skin: flow.skin,
+                    tint: flow.tint,
                     onStart: { flow.startFirstSong() },
                     onQuit: { flow.showSelection() }
                 )
@@ -37,6 +39,7 @@ struct RootView: View {
                     calibration: calibration,
                     settings: $flow.settings,
                     skin: flow.skin,
+                    tint: flow.tint,
                     onApply: { flow.applyCalibration() },
                     onQuit: { flow.showSelection() }
                 )
