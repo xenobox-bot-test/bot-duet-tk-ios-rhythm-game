@@ -39,6 +39,7 @@ final class GameScene: SKScene {
         tint: PlayerTint = .white,
         backdrop: Backdrop = .stars,
         noteSize: NoteSize = .normal,
+        hitLine lineHeight: HitLineHeight = .normal,
         showsTimingBar: Bool = true,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
@@ -56,7 +57,7 @@ final class GameScene: SKScene {
         }
         pulse = BeatPulse(beatDuration: session.chart.beatDuration)
         spawner = NoteSpawner(chart: session.chart)
-        layout = FieldLayout(size: size)
+        layout = FieldLayout(size: size, hitLine: lineHeight)
         super.init(size: size)
         scaleMode = .resizeFill
         backgroundColor = SKColor(hue: session.hue, saturation: 0.6, brightness: 0.1, alpha: 1)
@@ -205,7 +206,7 @@ final class GameScene: SKScene {
         guard size != oldSize, size.width > 0, size.height > 0 else {
             return
         }
-        layout = FieldLayout(size: size)
+        layout = FieldLayout(size: size, hitLine: layout.hitLine)
         rebuildField()
     }
 

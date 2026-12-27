@@ -29,6 +29,7 @@ struct GameView: View {
             tint: tint,
             backdrop: settings.wrappedValue.backdrop,
             noteSize: settings.wrappedValue.noteSize,
+            hitLine: settings.wrappedValue.hitLine,
             showsTimingBar: settings.wrappedValue.showsTimingBar
         )
         scene.onFinish = onFinish

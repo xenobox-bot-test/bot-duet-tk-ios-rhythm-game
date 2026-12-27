@@ -128,10 +128,16 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("note-size")
+                    Picker("판정선 높이", selection: $settings.hitLine) {
+                        ForEach(HitLineHeight.allCases) { height in
+                            Text(height.title).tag(height)
+                        }
+                    }
+                    .accessibilityIdentifier("hit-line")
                 } header: {
                     Text("플레이 화면")
                 } footer: {
-                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 노트를 크게 해도 판정은 그대로예요.")
+                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 손가락이 노트를 가리면 판정선을 높여 보세요. 노트 크기와 판정선 높이를 바꿔도 판정은 그대로예요.")
                 }
                 Section {
                     LabeledContent("보정") {

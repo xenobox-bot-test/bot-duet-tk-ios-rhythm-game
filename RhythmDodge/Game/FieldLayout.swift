@@ -2,13 +2,14 @@ import CoreGraphics
 
 struct FieldLayout: Equatable {
     let size: CGSize
+    var hitLine = HitLineHeight.normal
 
     var laneWidth: CGFloat {
         size.width / CGFloat(Lane.allCases.count)
     }
 
     var hitLineY: CGFloat {
-        size.height * 0.18
+        size.height * CGFloat(hitLine.ratio)
     }
 
     var spawnY: CGFloat {
