@@ -194,6 +194,14 @@ final class AppFlow {
         play(Selection(song: Endless.song(seed: seed), difficulty: .master), autoPlays: autoPlays)
     }
 
+    func open(_ shortcut: GameShortcut, on date: Date = .now) {
+        switch shortcut {
+        case .daily: startDaily(on: date)
+        case .endless: startEndless()
+        case .lastSong: start()
+        }
+    }
+
     func restart() {
         if let course = current?.course {
             start(course.course)

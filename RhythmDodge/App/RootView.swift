@@ -75,6 +75,11 @@ struct RootView: View {
                 flow.startDemo(LaunchOptions.demoSong)
             }
         }
+        .onChange(of: ShortcutInbox.shared.pending, initial: true) {
+            if let shortcut = ShortcutInbox.shared.take() {
+                flow.open(shortcut)
+            }
+        }
     }
 }
 
