@@ -131,8 +131,20 @@ struct SongSelectView: View {
 
             VStack(spacing: 12) {
                 HStack {
-                    Text("곡")
-                        .font(.headline)
+                    Menu {
+                        Picker("곡 순서", selection: $flow.songOrder.animation()) {
+                            ForEach(SongOrder.allCases) { order in
+                                Text(order.title).tag(order)
+                            }
+                        }
+                    } label: {
+                        Label("곡", systemImage: "arrow.up.arrow.down")
+                            .font(.headline)
+                            .frame(minHeight: 32)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel("곡 순서, \(flow.songOrder.title)")
+                    .accessibilityIdentifier("song-order")
                     Button {
                         withAnimation {
                             flow.togglePin()

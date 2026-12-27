@@ -60,6 +60,12 @@ final class AppFlow {
     private(set) var pinnedSongIDs: Set<String>
     private(set) var recentWords: [String]
 
+    var songOrder: SongOrder {
+        didSet {
+            selectionStore?.save(songOrder)
+        }
+    }
+
     private(set) var song: Song {
         didSet {
             selectionStore?.save(song)
@@ -128,6 +134,7 @@ final class AppFlow {
         difficulty = selectionStore?.difficulty ?? .normal
         pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
         recentWords = selectionStore?.recentWords ?? []
+        songOrder = selectionStore?.songOrder ?? .standard
         self.reminders = reminders
         self.preview = preview
         progress = progressStore.load()
@@ -156,7 +163,8 @@ final class AppFlow {
     }
 
     var songs: [Song] {
-        Song.library.filter { isPinned($0) } + Song.library.filter { !isPinned($0) }
+        let sorted = songOrder.sorted(Song.library) { isCleared($0) }
+        return sorted.filter { isPinned($0) } + sorted.filter { !isPinned($0) }
     }
 
     func isPinned(_ song: Song) -> Bool {
@@ -254,6 +262,10 @@ final class AppFlow {
     var nextSong: Song {
         guard let current, let index = songs.firstIndex(of: current.song) else {
             return song
+        }
+        if songOrder == .unfinished,
+           let next = SongOrder.nextUnfinished(after: current.song, in: Song.library, isCleared: { isCleared($0) }) {
+            return next
         }
         return songs[(index + 1) % songs.count]
     }
@@ -447,6 +459,10 @@ final class AppFlow {
 
     func bestRank(for song: Song) -> GameResult.Rank? {
         store.bestRank(for: song, difficulty: difficulty)
+    }
+
+    private func isCleared(_ song: Song) -> Bool {
+        bestRank(for: song) != nil
     }
 
     func rankOverview(for song: Song) -> RankOverview {
