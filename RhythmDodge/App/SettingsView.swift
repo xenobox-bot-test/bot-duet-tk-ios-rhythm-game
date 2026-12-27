@@ -93,8 +93,11 @@ struct SettingsView: View {
                 Section {
                     Toggle("실패 없이 하기", isOn: $settings.neverFails)
                         .accessibilityIdentifier("never-fails")
+                    Toggle("한 번 틀리면 끝", isOn: $settings.endsOnMistake)
+                        .disabled(settings.neverFails)
+                        .accessibilityIdentifier("ends-on-mistake")
                 } footer: {
-                    Text("체력이 0이 되어도 곡이 끝까지 이어져요. 이때는 점수와 등급, 연속 기록이 저장되지 않아요.")
+                    Text("실패 없이 하기를 켜면 체력이 0이 되어도 곡이 끝까지 이어지고, 점수와 등급, 연속 기록은 저장되지 않아요. 풀콤보를 노린다면 한 번 틀리면 끝을 켜 보세요. 기록은 그대로 저장돼요.")
                 }
                 Section {
                     Toggle("오늘의 도전 알림", isOn: $settings.remindsDaily)
