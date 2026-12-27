@@ -10,6 +10,8 @@ final class GameScene: SKScene {
     private var shownLane = Lane.center
     private var shownMultiplier = 1
     private var shownCombo = 0
+    private var shownTime: TimeInterval?
+    private let cheersMoments: Bool
     private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
     private let reducesMotion: Bool
@@ -40,6 +42,7 @@ final class GameScene: SKScene {
     ) {
         self.session = session
         self.reducesMotion = reducesMotion
+        cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
         timingBar = showsTimingBar ? TimingBar() : nil
         let stars = StarField(count: backdrop.count, seed: 7, speed: backdrop.speed)
@@ -137,6 +140,10 @@ final class GameScene: SKScene {
         (field.childNode(withName: "close-dodge") as? SKLabelNode)?.text
     }
 
+    var shownMoment: String? {
+        (field.childNode(withName: "moment") as? SKLabelNode)?.text
+    }
+
     var glowStrength: CGFloat {
         glow.alpha
     }
@@ -205,6 +212,7 @@ final class GameScene: SKScene {
         updateStars()
         updateBackground()
         updateStage()
+        updateMoment()
         updateWarning()
     }
 
@@ -383,6 +391,16 @@ private extension GameScene {
             shownStage = stage
             showBanner("\(stage.title)!", name: "stage", color: Palette.good, height: 0.45)
         }
+    }
+
+    func updateMoment() {
+        let old = shownTime ?? session.time
+        shownTime = session.time
+        guard cheersMoments,
+              let moment = SongMoment.passed(from: old, to: session.time, duration: session.chart.duration) else {
+            return
+        }
+        showBanner(moment.text, name: "moment", color: .white, height: 0.52)
     }
 
     func showBanner(_ text: String, name: String, color: SKColor, height: CGFloat) {
