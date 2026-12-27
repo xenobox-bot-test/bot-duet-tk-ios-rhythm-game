@@ -285,6 +285,14 @@ final class AppFlow {
         store.bestRank(for: song, difficulty: difficulty)
     }
 
+    func rankOverview(for song: Song) -> RankOverview {
+        store.rankOverview(for: song)
+    }
+
+    var clearProgressText: String {
+        RankOverview.progressText(for: Song.library.map { store.rankOverview(for: $0) })
+    }
+
     func farthestPercent(for song: Song) -> Int? {
         bestRank(for: song) == nil ? store.farthestPercent(for: song, difficulty: difficulty) : nil
     }

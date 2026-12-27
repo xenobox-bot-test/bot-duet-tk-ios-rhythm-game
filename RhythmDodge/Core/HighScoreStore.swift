@@ -15,6 +15,10 @@ struct HighScoreStore {
         defaults.string(forKey: rankKey(song, difficulty)).flatMap(GameResult.Rank.init(rawValue:))
     }
 
+    func rankOverview(for song: Song) -> RankOverview {
+        RankOverview(ranks: Difficulty.allCases.map { bestRank(for: song, difficulty: $0) })
+    }
+
     func hasFullCombo(for song: Song, difficulty: Difficulty) -> Bool {
         defaults.bool(forKey: fullComboKey(song, difficulty))
     }
