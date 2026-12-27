@@ -43,6 +43,7 @@ struct RootView: View {
             case .result(let result):
                 ResultView(
                     result: result,
+                    skin: flow.skin,
                     settings: $flow.settings,
                     nextSong: flow.nextSong,
                     onRetry: { flow.restart() },
