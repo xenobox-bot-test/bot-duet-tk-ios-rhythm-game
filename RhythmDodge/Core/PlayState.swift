@@ -17,6 +17,10 @@ struct PlayState: Equatable, Sendable {
         phase == .running
     }
 
+    var keepsScreenOn: Bool {
+        phase != .paused && phase != .finished
+    }
+
     mutating func start() -> Bool {
         move(to: .running, if: phase == .ready)
     }

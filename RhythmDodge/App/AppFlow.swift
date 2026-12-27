@@ -659,6 +659,10 @@ final class AppFlow {
         )
     }
 
+    var keepsScreenOn: Bool {
+        currentSession?.state.keepsScreenOn ?? false
+    }
+
     private func stopCurrentGame() {
         stopPreview()
         currentSession?.stop()
