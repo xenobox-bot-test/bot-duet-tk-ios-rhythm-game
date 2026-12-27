@@ -62,6 +62,7 @@ struct GameResult: Equatable, Sendable {
     var newAchievements: [Achievement] = []
     var finishedMissions: [DailyMission] = []
     var newLevel: PlayerLevel?
+    var usualAccuracy: Double?
 
     var outcomeText: String {
         guard !isSection else {
@@ -75,6 +76,17 @@ struct GameResult: Equatable, Sendable {
 
     var subtitle: String {
         survivedSeconds == nil ? "\(song.title) · \(difficulty.title)" : song.title
+    }
+
+    var accuracyChangeText: String? {
+        guard let usualAccuracy else {
+            return nil
+        }
+        let points = ((board.accuracy - usualAccuracy) * 100).rounded()
+        if points == 0 {
+            return "정확도가 최근 \(PlayerStats.usualCount)판 평균과 같아요"
+        }
+        return "정확도가 최근 \(PlayerStats.usualCount)판 평균보다 \(Int(abs(points)))%p \(points > 0 ? "높아요" : "낮아요")"
     }
 
     var isFullCombo: Bool {

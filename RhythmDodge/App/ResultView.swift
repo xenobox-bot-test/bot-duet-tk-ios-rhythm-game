@@ -154,6 +154,12 @@ struct ResultView: View {
                 )
             }
             .font(.subheadline)
+            if let change = result.accuracyChangeText {
+                Text(change)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("accuracy-change")
+            }
             if let timing = result.timingSummary {
                 Text("평균 타이밍 \(timing)")
                     .font(.subheadline)
@@ -176,7 +182,7 @@ struct ResultView: View {
             }
             offsetSuggestion
             if result.topRuns.count > 1 {
-                TopRunsView(runs: result.topRuns, place: result.place)
+                TopRunsView(runs: result.topRuns, place: result.place, showsTime: result.survivedSeconds != nil)
             }
         }
         .frame(maxWidth: .infinity)

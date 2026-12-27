@@ -183,6 +183,9 @@ final class AppFlow {
     }
 
     func start(_ course: Course, autoPlays: Bool = false) {
+        if course.id.hasPrefix(WeeklyCourse.idPrefix) {
+            store.forgetWeeklies(except: course)
+        }
         let run = CourseRun(course: course, difficulty: difficulty)
         guard let song = run.nextSong else {
             return
@@ -192,6 +195,14 @@ final class AppFlow {
 
     func startEndless(seed: UInt64 = .random(in: .min ... .max), autoPlays: Bool = false) {
         play(Selection(song: Endless.song(seed: seed), difficulty: .master), autoPlays: autoPlays)
+    }
+
+    func open(_ shortcut: GameShortcut, on date: Date = .now) {
+        switch shortcut {
+        case .daily: startDaily(on: date)
+        case .endless: startEndless()
+        case .lastSong: start()
+        }
     }
 
     func restart() {
@@ -352,6 +363,8 @@ final class AppFlow {
             return
         }
         if let seconds = result.survivedSeconds {
+            result.place = store.addEndlessRun(seconds: seconds, on: date)
+            result.topRuns = store.topEndlessRuns
             result.isNewRecord = store.recordEndless(seconds: seconds)
             result.bestSeconds = store.bestEndlessSeconds
             recordStats(&result, seconds: session.time, on: date)
@@ -494,6 +507,7 @@ final class AppFlow {
         missionStore.begin(on: date, with: stats)
         let finished = Set(missions(on: date).filter(\.isDone).map(\.mission))
         let before = level
+        result.usualAccuracy = stats.usualAccuracy
         stats.add(result, seconds: seconds)
         stats.addPlay(on: date)
         statsStore.save(stats)

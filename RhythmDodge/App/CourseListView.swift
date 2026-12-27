@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct CourseListView: View {
+    let weekly: WeeklyCourse
     let difficulty: Difficulty
     let best: (Course) -> Int
     let onChoose: (Course) -> Void
@@ -10,15 +11,15 @@ struct CourseListView: View {
         NavigationStack {
             List {
                 Section {
+                    button(for: weekly.course)
+                        .accessibilityIdentifier("course-weekly")
+                } header: {
+                    Text("월요일마다 바뀌어요 · \(weekly.deadlineText)")
+                }
+                Section {
                     ForEach(Course.library) { course in
-                        Button {
-                            onChoose(course)
-                            dismiss()
-                        } label: {
-                            row(for: course)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("course-\(course.id)")
+                        button(for: course)
+                            .accessibilityIdentifier("course-\(course.id)")
                     }
                 } header: {
                     Text("난이도: \(difficulty.title)")
@@ -38,6 +39,16 @@ struct CourseListView: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func button(for course: Course) -> some View {
+        Button {
+            onChoose(course)
+            dismiss()
+        } label: {
+            row(for: course)
+        }
+        .buttonStyle(.plain)
     }
 
     private func row(for course: Course) -> some View {

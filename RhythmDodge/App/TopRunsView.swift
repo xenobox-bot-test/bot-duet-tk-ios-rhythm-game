@@ -3,6 +3,7 @@ import SwiftUI
 struct TopRunsView: View {
     let runs: [RankedRun]
     let place: Int?
+    let showsTime: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -14,7 +15,7 @@ struct TopRunsView: View {
                     Text("\(index + 1)")
                         .bold()
                         .frame(width: 18)
-                    Text(run.score, format: .number)
+                    Text(showsTime ? Endless.timeText(run.score) : run.score.formatted())
                     Text(run.rank)
                         .bold()
                         .foregroundStyle(.secondary)

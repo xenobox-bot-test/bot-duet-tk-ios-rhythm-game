@@ -29,14 +29,20 @@ struct PlayerLevel: Equatable, Sendable {
         step * number * (number - 1) / 2
     }
 
+    static let titles: [(level: Int, name: String)] = [
+        (1, "새내기"), (5, "리듬 여행자"), (10, "박자 사냥꾼"), (20, "레인의 주인"), (30, "리듬 달인")
+    ]
+
     var title: String {
-        switch number {
-        case ..<5: "새내기"
-        case ..<10: "리듬 여행자"
-        case ..<20: "박자 사냥꾼"
-        case ..<30: "레인의 주인"
-        default: "리듬 달인"
+        Self.titles.last { $0.level <= number }?.name ?? ""
+    }
+
+    var goalText: String {
+        let next = "다음 레벨까지 경험치 \(remaining.formatted())"
+        guard let title = Self.titles.first(where: { $0.level > number }) else {
+            return next
         }
+        return "\(next) · 레벨 \(title.level)에서 \(title.name)"
     }
 
     var text: String {

@@ -34,6 +34,23 @@ struct StatsView: View {
 
     private var list: some View {
         List {
+            let level = PlayerLevel(stats: stats)
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(level.text)
+                        .font(.headline)
+                    ProgressView(value: level.progress)
+                        .accessibilityHidden(true)
+                    Text(level.goalText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 4)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("stats-level")
+            } footer: {
+                Text("Perfect 1, 클리어 30, 풀콤보 50, 피버 20, 아슬아슬하게 피하기 2씩 경험치가 쌓여요.")
+            }
             Section {
                 row("플레이한 판", "\(stats.plays.formatted())판", icon: "play.fill")
                 row("플레이한 시간", stats.timeText, icon: "clock.fill")

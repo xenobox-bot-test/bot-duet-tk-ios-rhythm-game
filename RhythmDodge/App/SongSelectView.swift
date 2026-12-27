@@ -31,7 +31,7 @@ struct SongSelectView: View {
             SkinPickerView(flow: flow)
         }
         .sheet(isPresented: $showsCourses, onDismiss: startChosenCourse) {
-            CourseListView(difficulty: flow.difficulty, best: { flow.best(for: $0) }) {
+            CourseListView(weekly: WeeklyCourse(date: .now), difficulty: flow.difficulty, best: { flow.best(for: $0) }) {
                 chosenCourse = $0
             }
         }

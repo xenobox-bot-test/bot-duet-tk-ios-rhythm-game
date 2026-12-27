@@ -2,6 +2,7 @@ import Foundation
 
 struct HighScoreStore {
     private static let endlessKey = "endless-best-seconds"
+    private static let endlessRunsKey = "endless-top-runs"
 
     private let defaults: UserDefaults
 
@@ -87,6 +88,22 @@ struct HighScoreStore {
         max(defaults.integer(forKey: Self.endlessKey), 0)
     }
 
+    var topEndlessRuns: [RankedRun] {
+        if let data = defaults.data(forKey: Self.endlessRunsKey),
+           let runs = try? JSONDecoder().decode([RankedRun].self, from: data) {
+            return runs
+        }
+        let seconds = bestEndlessSeconds
+        return seconds > 0 ? [RankedRun(score: seconds, rank: Endless.rank(for: seconds).rawValue, date: nil)] : []
+    }
+
+    func addEndlessRun(seconds: Int, on date: Date) -> Int? {
+        let run = RankedRun(score: seconds, rank: Endless.rank(for: seconds).rawValue, date: date)
+        let (runs, place) = RankedRun.insert(run, into: topEndlessRuns)
+        defaults.set(try? JSONEncoder().encode(runs), forKey: Self.endlessRunsKey)
+        return place
+    }
+
     func recordEndless(seconds: Int) -> Bool {
         guard seconds > bestEndlessSeconds else {
             return false
@@ -110,6 +127,14 @@ struct HighScoreStore {
     func forgetDailies(except song: Song) {
         let keys = defaults.dictionaryRepresentation().keys
         for key in keys where key.contains(".daily-") && !key.contains(".\(song.id).") {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    func forgetWeeklies(except course: Course) {
+        let prefix = "course-best.\(WeeklyCourse.idPrefix)"
+        for key in defaults.dictionaryRepresentation().keys
+        where key.hasPrefix(prefix) && !key.hasPrefix("course-best.\(course.id).") {
             defaults.removeObject(forKey: key)
         }
     }
