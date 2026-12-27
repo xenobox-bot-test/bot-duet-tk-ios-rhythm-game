@@ -8,7 +8,9 @@ final class NoteColorsTests: XCTestCase {
         var red: CGFloat = 0
         var green: CGFloat = 0
         var blue: CGFloat = 0
-        XCTAssertTrue(try XCTUnwrap(color, line: line).getRed(&red, green: &green, blue: &blue, alpha: nil), line: line)
+        let color = try XCTUnwrap(color, line: line)
+        let isReadable = color.getRed(&red, green: &green, blue: &blue, alpha: nil)
+        XCTAssertTrue(isReadable, line: line)
         XCTAssertEqual(Double(red), tone.red, accuracy: 0.01, line: line)
         XCTAssertEqual(Double(green), tone.green, accuracy: 0.01, line: line)
         XCTAssertEqual(Double(blue), tone.blue, accuracy: 0.01, line: line)
