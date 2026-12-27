@@ -20,6 +20,8 @@ final class GameScene: SKScene {
     private let laneLights = Lane.allCases.map { _ in SKSpriteNode(texture: GameScene.glowTexture) }
     private let warning = SKSpriteNode(texture: GameScene.glowTexture)
     private let noteLayer = SKNode()
+    private var starField: StarField
+    private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
     private let shield = SKShapeNode(circleOfRadius: 32)
 
@@ -34,6 +36,9 @@ final class GameScene: SKScene {
         self.session = session
         self.reducesMotion = reducesMotion
         player = SKShapeNode(path: skin.path)
+        let stars = StarField(count: 28, seed: 7)
+        starField = stars
+        starNodes = stars.stars.map { SKShapeNode(circleOfRadius: 1 + 1.5 * $0.depth) }
         pulse = BeatPulse(beatDuration: session.chart.beatDuration)
         spawner = NoteSpawner(chart: session.chart)
         layout = FieldLayout(size: size)
@@ -56,6 +61,13 @@ final class GameScene: SKScene {
         glow.colorBlendFactor = 1
         glow.zPosition = -1
         hitLine.lineWidth = 3
+        for (star, node) in zip(stars.stars, starNodes) {
+            node.fillColor = .white
+            node.strokeColor = .clear
+            node.alpha = 0.15 + 0.35 * star.depth
+            node.zPosition = -2
+            field.addChild(node)
+        }
         field.addChild(glow)
         for light in laneLights {
             light.anchorPoint = .zero
@@ -92,6 +104,14 @@ final class GameScene: SKScene {
         activeNotes[id]?.node.alpha
     }
 
+    var starTravel: Double {
+        starField.travel
+    }
+
+    var shownCloseDodge: String? {
+        (field.childNode(withName: "close-dodge") as? SKLabelNode)?.text
+    }
+
     var glowStrength: CGFloat {
         glow.alpha
     }
@@ -109,7 +129,7 @@ final class GameScene: SKScene {
     }
 
     var showsCloseDodge: Bool {
-        field.childNode(withName: "close-dodge") != nil
+        shownCloseDodge != nil
     }
 
     func brightness(of lane: Lane) -> CGFloat {
@@ -149,6 +169,7 @@ final class GameScene: SKScene {
         }
         render(events)
         placeNotes()
+        updateStars()
         updateBackground()
         updateWarning()
     }
@@ -288,6 +309,15 @@ private extension GameScene {
             )
         }
         return SKTexture(image: image)
+    }
+
+    func updateStars() {
+        if !reducesMotion {
+            starField.advance(to: session.time, isFever: session.isFever)
+        }
+        for (star, node) in zip(starField.stars, starNodes) {
+            node.position = starField.position(of: star, in: size)
+        }
     }
 
     func updateBackground() {
@@ -529,7 +559,8 @@ private extension GameScene {
     }
 
     func showCloseDodge() {
-        let label = SKLabelNode(text: "아슬아슬! +\(ScoreBoard.closeDodgePoints)")
+        let bonus = session.board.isFever(at: session.time) ? ScoreBoard.feverBonus : 1
+        let label = SKLabelNode(text: "아슬아슬! +\(ScoreBoard.closeDodgePoints * bonus)")
         label.name = "close-dodge"
         label.fontName = "AppleSDGothicNeo-Bold"
         label.fontSize = 18
