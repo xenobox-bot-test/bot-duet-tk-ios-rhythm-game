@@ -1,6 +1,12 @@
 import XCTest
 @testable import RhythmDodge
 
+private extension ScoreBoard {
+    func judgedCount(before time: TimeInterval) -> Int {
+        timeline.filter { $0.time < time - 0.2 }.count
+    }
+}
+
 @MainActor
 final class ReplayTests: XCTestCase {
     private struct UnexpectedScreen: Error {}
@@ -35,9 +41,9 @@ final class ReplayTests: XCTestCase {
         return result
     }
 
-    private func playByHand(_ session: GameSession, seed: UInt64) {
+    private func playByHand(_ session: GameSession, seed: UInt64, missingEvery skipped: Int = .max) {
         var generator = SeededGenerator(seed: seed)
-        let moves = AutoPlayer(chart: session.chart).moves
+        let moves = AutoPlayer(chart: session.chart).moves.enumerated().filter { ($0.offset + 1) % skipped != 0 }.map(\.element)
         let holds = session.chart.notes.filter { $0.hold > 0 }
         var touches = moves.map { (time: $0.time + Double.random(in: -0.09...0.11, using: &generator), lane: $0.lane, isTap: true) }
         touches += holds.map { (time: $0.endTime + Double.random(in: -0.3...0.1, using: &generator), lane: $0.lane, isTap: false) }
@@ -115,6 +121,62 @@ final class ReplayTests: XCTestCase {
             flow.restart()
             XCTAssertNil(try game(in: flow).watching)
             XCTAssertFalse(flow.canReplay)
+        }
+    }
+
+    func testSkippingToAMistakeLandsJustBeforeIt() throws {
+        let chart = Chart(song: Song.library[2], difficulty: .hard)
+        let session = GameSession(chart: chart, neverFails: true)
+        playByHand(session, seed: 5, missingEvery: 9)
+        XCTAssertGreaterThan(session.mistakes.count, 3)
+        XCTAssertNil(session.nextMistakeStart)
+        var replay = try XCTUnwrap(session.makeReplay(intro: nil, feedback: nil))
+        var starts: [TimeInterval] = []
+        while let start = replay.nextMistakeStart {
+            starts.append(start)
+            replay = try XCTUnwrap(session.makeReplay(from: start, intro: nil, feedback: nil))
+            _ = replay.frame(at: 100)
+            XCTAssertEqual(replay.time, start, accuracy: 0.001)
+            XCTAssertEqual(replay.board.judgedCount(before: start), session.board.judgedCount(before: start))
+        }
+        XCTAssertEqual(starts, starts.sorted())
+        XCTAssertGreaterThan(starts.count, 1)
+        XCTAssertTrue(starts.allSatisfy { start in
+            session.mistakes.contains { abs($0 - GameSession.mistakeLead - start) < 0.001 }
+        })
+        var now = 100.0
+        while replay.phase == .playing, now < 100 + chart.duration + 1 {
+            now += 1.0 / 60
+            _ = replay.frame(at: now)
+        }
+        XCTAssertEqual(replay.board, session.board)
+    }
+
+    func testTheSkipButtonStaysInTheReplay() throws {
+        try withFlow { flow in
+            flow.settings.neverFails = true
+            flow.start()
+            let session = try game(in: flow)
+            _ = session.frame(at: 0)
+            _ = session.tap(.left, at: 0.1)
+            var now = 0.0
+            while session.phase == .playing, now < session.chart.duration + 1 {
+                now += 1.0 / 60
+                _ = session.frame(at: now)
+            }
+            flow.finish(cleared: true)
+            let finished = try result(in: flow)
+            flow.skipToNextMistake()
+            XCTAssertEqual(try result(in: flow), finished)
+            flow.watchReplay()
+            let whole = try game(in: flow)
+            flow.skipToNextMistake()
+            let skipped = try game(in: flow)
+            XCTAssertFalse(whole === skipped)
+            XCTAssertGreaterThan(skipped.startTime, 0)
+            XCTAssertEqual(skipped.watching, .replay)
+            flow.leaveGame()
+            XCTAssertEqual(try result(in: flow), finished)
         }
     }
 

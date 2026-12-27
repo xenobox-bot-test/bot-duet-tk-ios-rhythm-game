@@ -11,6 +11,8 @@ final class GameSession {
         let detail: String
     }
 
+    static let mistakeLead: TimeInterval = 2.5
+
     private(set) var board: ScoreBoard
     private(set) var phase = GameEngine.Phase.playing
     private(set) var state = PlayState()
@@ -31,6 +33,8 @@ final class GameSession {
     @ObservationIgnored let watching: Watching?
     @ObservationIgnored private(set) var inputs: [PlayedInput] = []
     @ObservationIgnored private var replayedInputs: [PlayedInput]
+    @ObservationIgnored private(set) var mistakes: [TimeInterval] = []
+    @ObservationIgnored private let mistakesAhead: [TimeInterval]
     @ObservationIgnored private let window: JudgementWindow
     @ObservationIgnored private let inputOffset: TimeInterval
     @ObservationIgnored private(set) var pace = ScorePace()
@@ -58,10 +62,12 @@ final class GameSession {
         endlessBest: Int? = nil,
         target: FriendTarget? = nil,
         watching: Watching? = nil,
-        replayedInputs: [PlayedInput] = []
+        replayedInputs: [PlayedInput] = [],
+        mistakesAhead: [TimeInterval] = []
     ) {
         self.watching = watching
         self.replayedInputs = replayedInputs
+        self.mistakesAhead = mistakesAhead
         self.window = window
         self.inputOffset = inputOffset
         self.startTime = startTime
@@ -123,11 +129,15 @@ final class GameSession {
         watching == .demo
     }
 
-    func makeReplay(intro: Intro, feedback: GameFeedback?) -> GameSession? {
+    var nextMistakeStart: TimeInterval? {
+        mistakesAhead.map { $0 - Self.mistakeLead }.first { $0 > engine.time }
+    }
+
+    func makeReplay(from time: TimeInterval = 0, intro: Intro?, feedback: GameFeedback?) -> GameSession? {
         guard !inputs.isEmpty else {
             return nil
         }
-        return GameSession(
+        let replay = GameSession(
             chart: chart,
             feedback: feedback,
             window: window,
@@ -135,12 +145,17 @@ final class GameSession {
             neverFails: neverFails,
             hue: hue,
             intro: intro,
-            startTime: startTime,
+            startTime: max(startTime, time),
             rules: rules,
             endlessBest: endlessBest,
             watching: .replay,
-            replayedInputs: inputs
+            replayedInputs: inputs,
+            mistakesAhead: mistakes
         )
+        if time > startTime {
+            replay.skip(to: time)
+        }
+        return replay
     }
 
     var neverFails: Bool {
@@ -242,6 +257,14 @@ final class GameSession {
         )
     }
 
+    private func skip(to time: TimeInterval) {
+        _ = replayInputs(until: time)
+        _ = engine.advance(to: time)
+        board = engine.board
+        updateProgress()
+        updateFever()
+    }
+
     private func replayInputs(until time: TimeInterval) -> [GameEvent] {
         let due = replayedInputs.prefix { $0.engineTime <= time }
         replayedInputs.removeFirst(due.count)
@@ -298,6 +321,9 @@ final class GameSession {
         }
         board = engine.board
         phase = engine.phase
+        if events.contains(where: \.isMistake) {
+            mistakes.append(engine.time)
+        }
         events.forEach { feedback?.play($0) }
         if engine.phase != .playing, state.finish() {
             feedback?.stop()

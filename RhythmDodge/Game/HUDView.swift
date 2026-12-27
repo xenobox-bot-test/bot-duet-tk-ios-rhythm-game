@@ -10,6 +10,7 @@ struct HUDView: View {
     let survival: String?
     let watching: Watching?
     let onTakeOver: () -> Void
+    let onNextMistake: (() -> Void)?
     let onPause: () -> Void
     @State private var pops = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,11 +35,17 @@ struct HUDView: View {
                         .font(.subheadline.bold())
                         .foregroundStyle(Color.accentColor)
                     Spacer()
+                    if let onNextMistake {
+                        Button("다음 실수", action: onNextMistake)
+                            .accessibilityIdentifier("next-mistake")
+                    }
                     Button(watching.leaveTitle, action: onTakeOver)
-                        .font(.subheadline.bold())
-                        .buttonStyle(.bordered)
                         .accessibilityIdentifier("take-over")
                 }
+                .font(.subheadline.bold())
+                .buttonStyle(.bordered)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
             Group {
                 SongProgressBar(progress: progress)

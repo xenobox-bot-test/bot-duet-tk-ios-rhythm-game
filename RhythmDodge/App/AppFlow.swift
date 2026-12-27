@@ -488,6 +488,22 @@ final class AppFlow {
         screen = .playing(replay)
     }
 
+    func skipToNextMistake() {
+        guard replayedResult != nil, case .playing(let session) = screen, let start = session.nextMistakeStart,
+              let finishedSession, let current else {
+            return
+        }
+        stopCurrentGame()
+        guard let replay = finishedSession.makeReplay(
+            from: start,
+            intro: nil,
+            feedback: makeFeedback(current.song.played(at: current.rate), settings)
+        ) else {
+            return
+        }
+        screen = .playing(replay)
+    }
+
     func leaveGame() {
         guard let result = replayedResult else {
             showSelection()

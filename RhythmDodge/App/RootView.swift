@@ -24,7 +24,8 @@ struct RootView: View {
                     onRestart: { flow.restart() },
                     onQuit: { flow.leaveGame() },
                     onTakeOver: { session.isDemo ? flow.start() : flow.leaveGame() },
-                    onPracticeHere: { flow.practiceFromHere() }
+                    onPracticeHere: { flow.practiceFromHere() },
+                    onNextMistake: { flow.skipToNextMistake() }
                 )
                     .id(ObjectIdentifier(session))
             case .practice(let practice):
