@@ -91,9 +91,16 @@ struct SongSelectView: View {
                     .accessibilityLabel("설정")
                     .accessibilityIdentifier("settings")
                 }
-                Text("박자에 맞춰 레인을 탭하고, 빨간 장애물은 피하세요")
+                TimelineView(.everyMinute) { context in
+                    Text(
+                        flow.isNewcomer
+                            ? "박자에 맞춰 레인을 탭하고, 빨간 장애물은 피하세요"
+                            : MissionStatus.progressText(for: flow.missions(on: context.date))
+                    )
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("tagline")
+                }
             }
 
             TimelineView(.everyMinute) { context in
@@ -127,6 +134,10 @@ struct SongSelectView: View {
                         flow.select(song)
                     }
                 }
+            }
+
+            TimelineView(.everyMinute) { context in
+                MissionCard(missions: flow.missions(on: context.date))
             }
 
             HStack(spacing: 12) {

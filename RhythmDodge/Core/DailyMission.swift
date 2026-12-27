@@ -1,0 +1,123 @@
+import Foundation
+
+struct DailyMission: Identifiable, Hashable, Sendable {
+    enum Kind: String, CaseIterable, Sendable {
+        case plays
+        case clears
+        case perfects
+        case fevers
+        case closeDodges
+
+        var targets: [Int] {
+            switch self {
+            case .plays: [3, 5]
+            case .clears: [2, 3]
+            case .perfects: [100, 200]
+            case .fevers: [2, 4]
+            case .closeDodges: [5, 10]
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .plays: "play.fill"
+            case .clears: "checkmark.seal.fill"
+            case .perfects: "star.fill"
+            case .fevers: "bolt.fill"
+            case .closeDodges: "wind"
+            }
+        }
+
+        func count(in stats: PlayerStats) -> Int {
+            switch self {
+            case .plays: stats.plays
+            case .clears: stats.clears
+            case .perfects: stats.perfects
+            case .fevers: stats.fevers
+            case .closeDodges: stats.closeDodges
+            }
+        }
+    }
+
+    static let dailyCount = 3
+
+    let kind: Kind
+    let target: Int
+
+    var id: Kind {
+        kind
+    }
+
+    var title: String {
+        switch kind {
+        case .plays: "\(target)판 플레이"
+        case .clears: "\(target)번 클리어"
+        case .perfects: "Perfect \(target)개"
+        case .fevers: "피버 \(target)번"
+        case .closeDodges: "아슬아슬하게 \(target)번 피하기"
+        }
+    }
+
+    static func missions(on day: Int) -> [DailyMission] {
+        var generator = SeededGenerator(seed: UInt64(day) &* 31)
+        return Kind.allCases.shuffled(using: &generator).prefix(dailyCount).map { kind in
+            DailyMission(kind: kind, target: kind.targets.randomElement(using: &generator) ?? kind.targets[0])
+        }
+    }
+}
+
+struct MissionStatus: Identifiable, Equatable, Sendable {
+    let mission: DailyMission
+    let count: Int
+
+    var id: DailyMission.Kind {
+        mission.kind
+    }
+
+    var isDone: Bool {
+        count >= mission.target
+    }
+
+    static func progressText(for missions: [MissionStatus]) -> String {
+        let done = missions.filter(\.isDone).count
+        return done == missions.count ? "오늘의 미션을 모두 끝냈어요!" : "오늘의 미션 \(done)/\(missions.count)"
+    }
+}
+
+struct DailyMissionStore {
+    private struct Start: Codable {
+        let day: Int
+        let stats: PlayerStats
+    }
+
+    private static let key = "daily-missions"
+
+    private let defaults: UserDefaults
+    private let calendar: Calendar
+
+    init(defaults: UserDefaults = .standard, calendar: Calendar = DailyChallenge.calendar) {
+        self.defaults = defaults
+        self.calendar = calendar
+    }
+
+    func begin(on date: Date, with stats: PlayerStats) {
+        let day = DailyChallenge(date: date, calendar: calendar).day
+        guard start?.day != day, let data = try? JSONEncoder().encode(Start(day: day, stats: stats)) else {
+            return
+        }
+        defaults.set(data, forKey: Self.key)
+    }
+
+    func statuses(on date: Date, with stats: PlayerStats) -> [MissionStatus] {
+        let day = DailyChallenge(date: date, calendar: calendar).day
+        let base = start.flatMap { $0.day == day ? $0.stats : nil } ?? stats
+        return DailyMission.missions(on: day).map { mission in
+            let count = mission.kind.count(in: stats) - mission.kind.count(in: base)
+            return MissionStatus(mission: mission, count: min(max(count, 0), mission.target))
+        }
+    }
+
+    private var start: Start? {
+        defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Start.self, from: $0) }
+    }
+}

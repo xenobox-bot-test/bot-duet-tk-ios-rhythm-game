@@ -1,0 +1,37 @@
+import SwiftUI
+
+struct MissionCard: View {
+    let missions: [MissionStatus]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("오늘의 미션")
+                .font(.headline)
+            ForEach(missions) { status in
+                HStack(spacing: 12) {
+                    Image(systemName: status.isDone ? "checkmark.circle.fill" : status.mission.kind.icon)
+                        .foregroundStyle(status.isDone ? Color.green : Color.secondary)
+                        .frame(width: 22)
+                        .accessibilityHidden(true)
+                    Text(status.mission.title)
+                        .font(.subheadline)
+                        .foregroundStyle(status.isDone ? Color.secondary : Color.primary)
+                    Spacer()
+                    ProgressView(value: Double(status.count), total: Double(status.mission.target))
+                        .tint(status.isDone ? Color.green : Color.accentColor)
+                        .frame(width: 64)
+                        .accessibilityHidden(true)
+                    Text("\(status.count)/\(status.mission.target)")
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 52, alignment: .trailing)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("mission-\(status.mission.kind.rawValue)")
+            }
+        }
+        .padding(16)
+        .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
+    }
+}

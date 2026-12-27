@@ -16,7 +16,8 @@ final class SectionPracticeTests: XCTestCase {
                 streaks: DailyStreakStore(defaults: defaults),
                 settingsStore: SettingsStore(defaults: defaults),
                 progressStore: PlayerProgressStore(defaults: defaults),
-                statsStore: PlayerStatsStore(defaults: defaults)
+                statsStore: PlayerStatsStore(defaults: defaults),
+                missionStore: DailyMissionStore(defaults: defaults)
             ),
             store
         )

@@ -99,14 +99,19 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         return min(count, target)
     }
 
-    static func rewardText(for achievements: [Achievement], _ skins: [PlayerSkin]) -> String? {
+    static func rewardText(
+        for achievements: [Achievement],
+        _ skins: [PlayerSkin],
+        missions: [DailyMission] = []
+    ) -> String? {
+        let missionText = missions.isEmpty ? nil : "미션 \(missions.count)개 완료"
         let achievementText: String? = switch achievements.count {
         case 0: nil
         case 1: "새 업적: \(achievements[0].title)"
         default: "새 업적 \(achievements.count)개"
         }
         let skinText = skins.isEmpty ? nil : "새 모양: \(skins.map(\.title).joined(separator: ", "))"
-        let parts = [achievementText, skinText].compactMap { $0 }
+        let parts = [missionText, achievementText, skinText].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 

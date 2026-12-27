@@ -46,7 +46,8 @@ struct CourseRun: Equatable, Sendable {
     var rewardText: String? {
         Achievement.rewardText(
             for: results.flatMap(\.newAchievements) + courseAchievements,
-            results.flatMap(\.unlockedSkins)
+            results.flatMap(\.unlockedSkins),
+            missions: results.flatMap(\.finishedMissions)
         )
     }
 
