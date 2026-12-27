@@ -206,7 +206,13 @@ struct GameResult: Equatable, Sendable {
     }
 
     var shareText: String {
-        [shareSummary, WordSong.invitation(for: song)].compactMap { $0 }.joined(separator: "\n")
+        [shareSummary, dailyStrip, WordSong.invitation(for: song)].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    private var dailyStrip: String? {
+        ShareStrip.dateText(for: song).map { date in
+            "\(date) \(ShareStrip.blocks(for: board.timeline.map(\.judgement), progress: cleared ? 1 : progress))"
+        }
     }
 
     private var shareSummary: String {
