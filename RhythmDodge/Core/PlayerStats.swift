@@ -16,9 +16,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var courseCount: Int?
     private var endlessSeconds: Int?
     private var playsByDay: [Int: Int]?
+    private var missionCount: Int?
 
     var fevers: Int {
         feverCount ?? 0
+    }
+
+    var missions: Int {
+        missionCount ?? 0
     }
 
     var longestEndless: Int {
@@ -71,6 +76,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     mutating func addPlay(on date: Date, calendar: Calendar = DailyChallenge.calendar) {
         playsByDay = PlayCalendar.adding(date, to: playsByDay ?? [:], calendar: calendar)
+    }
+
+    mutating func addMissions(_ count: Int) {
+        missionCount = missions + max(count, 0)
     }
 
     mutating func addCourseClear() {

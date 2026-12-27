@@ -5,8 +5,14 @@ struct MissionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("오늘의 미션")
-                .font(.headline)
+            HStack {
+                Text("오늘의 미션")
+                    .font(.headline)
+                Spacer()
+                Text("하나에 경험치 \(PlayerLevel.missionReward)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             ForEach(missions) { status in
                 HStack(spacing: 12) {
                     Image(systemName: status.isDone ? "checkmark.circle.fill" : status.mission.kind.icon)

@@ -524,8 +524,9 @@ final class AppFlow {
         result.usualAccuracy = stats.usualAccuracy
         stats.add(result, seconds: seconds)
         stats.addPlay(on: date)
-        statsStore.save(stats)
         result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
+        stats.addMissions(result.finishedMissions.count)
+        statsStore.save(stats)
         result.newLevel = level.number > before.number ? level : nil
     }
 

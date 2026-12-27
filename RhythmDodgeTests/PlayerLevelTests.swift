@@ -38,6 +38,10 @@ final class PlayerLevelTests: XCTestCase {
         XCTAssertEqual(PlayerLevel(stats: stats).experience, 0)
         stats.add(GameResult(song: Song.library[0], difficulty: .easy, cleared: true, board: board), seconds: 1)
         XCTAssertEqual(PlayerLevel(stats: stats).experience, 83)
+        stats.addMissions(2)
+        stats.addMissions(-1)
+        XCTAssertEqual(stats.missions, 2)
+        XCTAssertEqual(PlayerLevel(stats: stats).experience, 83 + 2 * PlayerLevel.missionReward)
     }
 
     func testAResultSaysWhenTheLevelGoesUp() throws {
@@ -51,16 +55,23 @@ final class PlayerLevelTests: XCTestCase {
             statsStore: PlayerStatsStore(defaults: defaults),
             missionStore: DailyMissionStore(defaults: defaults)
         )
-        var levels: [Int?] = []
-        for _ in 0..<4 {
+        let day = Date(timeIntervalSince1970: 1_798_000_000)
+        var experience = 0
+        var levelUps = 0
+        for _ in 0..<6 {
+            let before = PlayerLevel(experience: experience).number
             flow.start()
-            flow.finish(cleared: true)
+            flow.finish(cleared: true, on: day)
             guard case .result(let result) = flow.screen else {
                 return XCTFail("\(flow.screen)")
             }
-            levels.append(result.newLevel?.number)
+            experience += 30 + PlayerLevel.missionReward * result.finishedMissions.count
+            let after = PlayerLevel(experience: experience).number
+            XCTAssertEqual(flow.level.experience, experience)
+            XCTAssertEqual(result.newLevel?.number, after > before ? after : nil)
+            levelUps += after > before ? 1 : 0
         }
-        XCTAssertEqual(flow.level.experience, 4 * 30)
-        XCTAssertEqual(levels, [nil, nil, nil, 2])
+        XCTAssertGreaterThan(levelUps, 0)
+        XCTAssertEqual(PlayerStatsStore(defaults: defaults).load(), flow.stats)
     }
 }
