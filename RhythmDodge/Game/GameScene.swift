@@ -31,6 +31,7 @@ final class GameScene: SKScene {
         session: GameSession,
         size: CGSize,
         skin: PlayerSkin = .arrow,
+        tint: PlayerTint = .white,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
@@ -45,8 +46,8 @@ final class GameScene: SKScene {
         super.init(size: size)
         scaleMode = .resizeFill
         backgroundColor = SKColor(hue: session.hue, saturation: 0.6, brightness: 0.1, alpha: 1)
-        player.fillColor = .white
-        player.strokeColor = Palette.beat
+        player.fillColor = tint.fillColor
+        player.strokeColor = tint.strokeColor
         player.lineWidth = 3
         player.glowWidth = 4
         player.zPosition = 3
@@ -102,6 +103,10 @@ final class GameScene: SKScene {
 
     func opacity(ofNote id: Int) -> CGFloat? {
         activeNotes[id]?.node.alpha
+    }
+
+    var playerColor: UIColor {
+        player.fillColor
     }
 
     func hasMark(onNote id: Int) -> Bool {

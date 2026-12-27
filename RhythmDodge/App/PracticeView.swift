@@ -4,6 +4,7 @@ struct PracticeView: View {
     let practice: Practice
     @Binding var settings: GameSettings
     let skin: PlayerSkin
+    let tint: PlayerTint
     let onStart: () -> Void
     let onQuit: () -> Void
 
@@ -16,6 +17,7 @@ struct PracticeView: View {
                     session: practice.session,
                     settings: $settings,
                     skin: skin,
+                    tint: tint,
                     onFinish: { _ in practice.finishStage() },
                     onRestart: { practice.restartStage() },
                     onQuit: onQuit

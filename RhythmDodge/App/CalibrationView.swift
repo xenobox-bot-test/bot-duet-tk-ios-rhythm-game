@@ -4,6 +4,7 @@ struct CalibrationView: View {
     let calibration: Calibration
     @Binding var settings: GameSettings
     let skin: PlayerSkin
+    let tint: PlayerTint
     let onApply: () -> Void
     let onQuit: () -> Void
 
@@ -15,6 +16,7 @@ struct CalibrationView: View {
                     session: calibration.session,
                     settings: $settings,
                     skin: skin,
+                    tint: tint,
                     onFinish: { _ in calibration.finish() },
                     onRestart: { calibration.restart() },
                     onQuit: onQuit

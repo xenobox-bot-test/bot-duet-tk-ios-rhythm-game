@@ -46,6 +46,7 @@ final class AppFlow {
     private(set) var previewedSong: Song?
     private(set) var progress: PlayerProgress
     private(set) var skin: PlayerSkin
+    private(set) var tint = PlayerTint.white
     private(set) var stats: PlayerStats
     private(set) var isReminderDenied = false
 
@@ -115,6 +116,10 @@ final class AppFlow {
         stats = statsStore.load()
         settings = settingsStore.load()
         self.makeFeedback = makeFeedback
+        let savedTint = progressStore.loadTint()
+        if savedTint.isUnlocked(by: achievements.count) {
+            tint = savedTint
+        }
         preview?.onInterruption = { [weak self] in
             self?.stopPreview()
         }
@@ -221,6 +226,14 @@ final class AppFlow {
         }
         self.skin = skin
         progressStore.save(skin)
+    }
+
+    func choose(_ tint: PlayerTint) {
+        guard tint.isUnlocked(by: achievements.count) else {
+            return
+        }
+        self.tint = tint
+        progressStore.save(tint)
     }
 
     func startPractice(autoPlays: Bool = false) {

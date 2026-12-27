@@ -108,6 +108,7 @@ struct PlayerProgressStore {
     private static let topRanksKey = "progress.top-ranks"
     private static let streakKey = "progress.best-streak"
     private static let skinKey = "progress.skin"
+    private static let tintKey = "progress.tint"
 
     private let defaults: UserDefaults
 
@@ -132,6 +133,14 @@ struct PlayerProgressStore {
     func loadSkin() -> PlayerSkin {
         let saved = defaults.string(forKey: Self.skinKey).flatMap(PlayerSkin.init(rawValue:)) ?? .arrow
         return saved.isUnlocked(by: load()) ? saved : .arrow
+    }
+
+    func loadTint() -> PlayerTint {
+        defaults.string(forKey: Self.tintKey).flatMap(PlayerTint.init(rawValue:)) ?? .white
+    }
+
+    func save(_ tint: PlayerTint) {
+        defaults.set(tint.rawValue, forKey: Self.tintKey)
     }
 
     func save(_ skin: PlayerSkin) {
