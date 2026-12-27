@@ -104,6 +104,10 @@ final class GameScene: SKScene {
         activeNotes[id]?.node.alpha
     }
 
+    func hasMark(onNote id: Int) -> Bool {
+        activeNotes[id]?.node.childNode(withName: "mark") != nil
+    }
+
     var starTravel: Double {
         starField.travel
     }
@@ -405,6 +409,7 @@ private extension GameScene {
                 ring.strokeColor = color
                 ring.lineWidth = 2
                 node.addChild(ring)
+                node.addChild(mark(NoteMark.shield(radius: radius * 0.55), fill: color))
             }
         case .obstacle:
             let height = layout.height(
@@ -417,10 +422,23 @@ private extension GameScene {
             )
             node.fillColor = Palette.obstacle.withAlphaComponent(0.55)
             node.strokeColor = Palette.obstacle
+            let reach = min(layout.laneWidth * 0.14, height * 0.28)
+            node.addChild(mark(NoteMark.cross(reach: reach), stroke: .white))
         }
         node.lineWidth = 3
         noteLayer.addChild(node)
         activeNotes[note.id] = (note, node)
+    }
+
+    func mark(_ path: CGPath, fill: SKColor = .clear, stroke: SKColor = .clear) -> SKShapeNode {
+        let mark = SKShapeNode(path: path)
+        mark.name = "mark"
+        mark.fillColor = fill
+        mark.strokeColor = stroke
+        mark.lineWidth = 5
+        mark.lineCap = .round
+        mark.zPosition = 0.1
+        return mark
     }
 
     func tailLength(of note: Note) -> CGFloat {
