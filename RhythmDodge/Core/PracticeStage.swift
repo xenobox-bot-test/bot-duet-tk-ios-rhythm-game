@@ -22,7 +22,7 @@ enum PracticeStage: Int, CaseIterable, Sendable {
         case .hit: "원이 선에 닿는 순간 그 레인을 탭하세요"
         case .hold: "꼬리가 있는 원은 꼬리가 끝날 때까지 누르고 있으세요"
         case .dodge: "X 블록이 없는 레인을 탭해 옮겨 가세요"
-        case .shield: "금색 원을 치면 장애물을 한 번 막아 줘요"
+        case .shield: "방패가 그려진 원을 치면 장애물을 한 번 막아 줘요"
         case .mix: "원은 치고, X 블록은 피하세요"
         }
     }

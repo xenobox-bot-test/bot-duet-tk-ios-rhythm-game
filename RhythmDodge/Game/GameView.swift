@@ -7,6 +7,7 @@ struct GameView: View {
     let onRestart: () -> Void
     let onQuit: () -> Void
     let onTakeOver: () -> Void
+    let onPracticeHere: (() -> Void)?
     @State private var scene: GameScene
     @Environment(\.scenePhase) private var scenePhase
 
@@ -18,13 +19,15 @@ struct GameView: View {
         onFinish: @escaping (Bool) -> Void,
         onRestart: @escaping () -> Void,
         onQuit: @escaping () -> Void,
-        onTakeOver: @escaping () -> Void = {}
+        onTakeOver: @escaping () -> Void = {},
+        onPracticeHere: (() -> Void)? = nil
     ) {
         self.session = session
         _settings = settings
         self.onRestart = onRestart
         self.onQuit = onQuit
         self.onTakeOver = onTakeOver
+        self.onPracticeHere = onPracticeHere
         let scene = GameScene(
             session: session,
             size: CGSize(width: 390, height: 844),
@@ -67,6 +70,7 @@ struct GameView: View {
                     status: session.statusText,
                     settings: $settings,
                     onResume: { session.resume() },
+                    onPracticeHere: session.practiceStart == nil ? nil : onPracticeHere,
                     onRestart: onRestart,
                     onQuit: onQuit
                 )
@@ -112,6 +116,7 @@ private struct PauseMenu: View {
     let status: String
     @Binding var settings: GameSettings
     let onResume: () -> Void
+    let onPracticeHere: (() -> Void)?
     let onRestart: () -> Void
     let onQuit: () -> Void
 
@@ -139,6 +144,13 @@ private struct PauseMenu: View {
                 .foregroundStyle(.black)
                 .padding(.top, 12)
                 .accessibilityIdentifier("resume")
+                if let onPracticeHere {
+                    Button(action: onPracticeHere) {
+                        Text("여기부터 연습하기").frame(maxWidth: .infinity)
+                    }
+                    .accessibilityHint("이번 판은 기록되지 않아요")
+                    .accessibilityIdentifier("practice-here")
+                }
                 Button(action: onRestart) {
                     Text("다시 시작").frame(maxWidth: .infinity)
                 }

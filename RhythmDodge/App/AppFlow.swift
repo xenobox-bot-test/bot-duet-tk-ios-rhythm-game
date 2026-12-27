@@ -256,6 +256,15 @@ final class AppFlow {
         play(section, autoPlays: false)
     }
 
+    func practiceFromHere() {
+        guard case .playing(let session) = screen, let start = session.practiceStart, var section = current else {
+            return
+        }
+        section.sectionStart = start
+        section.course = nil
+        play(section, autoPlays: false)
+    }
+
     func startWholeSong() {
         current?.sectionStart = nil
         current?.rate = 1
@@ -486,6 +495,10 @@ final class AppFlow {
 
     func rankOverview(for song: Song) -> RankOverview {
         store.rankOverview(for: song)
+    }
+
+    var songRecords: [SongRecord] {
+        Song.library.map { store.songRecord(for: $0) }
     }
 
     var clearProgressText: String {

@@ -98,6 +98,58 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
+    func testAPausedGameCanTurnIntoPractice() throws {
+        try withFlow { flow, store in
+            flow.start(autoPlays: true)
+            let whole = try game(in: flow)
+            _ = whole.frame(at: 0)
+            XCTAssertNil(whole.practiceStart)
+            flow.practiceFromHere()
+            XCTAssertTrue(try game(in: flow) === whole)
+            _ = whole.frame(at: 20)
+            whole.pause()
+            flow.practiceFromHere()
+            let section = try game(in: flow)
+            XCTAssertFalse(section === whole)
+            XCTAssertEqual(section.startTime, 16 - section.chart.approachTime, accuracy: 0.001)
+            XCTAssertTrue(section.neverFails)
+            XCTAssertNil(section.practiceStart)
+            _ = section.frame(at: 0)
+            _ = section.frame(at: section.chart.duration)
+            flow.finish(cleared: true)
+            let practice = try outcome(in: flow)
+            XCTAssertTrue(practice.isSection)
+            XCTAssertEqual(store.best(for: practice.song, difficulty: practice.difficulty), 0)
+        }
+    }
+
+    func testPracticeFromACourseLeavesTheCourse() throws {
+        try withFlow { flow, _ in
+            flow.start(Course.library[0], autoPlays: true)
+            let session = try game(in: flow)
+            _ = session.frame(at: 0)
+            _ = session.frame(at: 20)
+            flow.practiceFromHere()
+            flow.finish(cleared: true)
+            XCTAssertTrue(try outcome(in: flow).isSection)
+        }
+    }
+
+    func testDemosAndEndlessGamesCannotTurnIntoPractice() throws {
+        try withFlow { flow, _ in
+            flow.watchDemo()
+            let demo = try game(in: flow)
+            _ = demo.frame(at: 0)
+            _ = demo.frame(at: 20)
+            XCTAssertNil(demo.practiceStart)
+            flow.startEndless(seed: 1, autoPlays: true)
+            let endless = try game(in: flow)
+            _ = endless.frame(at: 0)
+            _ = endless.frame(at: 20)
+            XCTAssertNil(endless.practiceStart)
+        }
+    }
+
     func testRetryRepeatsTheSectionUntilTheWholeSongIsChosen() throws {
         try withFlow { flow, _ in
             _ = try fail(flow, at: 20)

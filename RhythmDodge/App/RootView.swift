@@ -23,7 +23,8 @@ struct RootView: View {
                     onFinish: { flow.finish(cleared: $0) },
                     onRestart: { flow.restart() },
                     onQuit: { flow.showSelection() },
-                    onTakeOver: { flow.start() }
+                    onTakeOver: { flow.start() },
+                    onPracticeHere: { flow.practiceFromHere() }
                 )
                     .id(ObjectIdentifier(session))
             case .practice(let practice):
