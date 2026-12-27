@@ -12,6 +12,7 @@ final class GameScene: SKScene {
     private var shownCombo = 0
     private var shownTime: TimeInterval?
     private let cheersMoments: Bool
+    private let noteScale: CGFloat
     private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
     private let reducesMotion: Bool
@@ -37,11 +38,13 @@ final class GameScene: SKScene {
         skin: PlayerSkin = .arrow,
         tint: PlayerTint = .white,
         backdrop: Backdrop = .stars,
+        noteSize: NoteSize = .normal,
         showsTimingBar: Bool = true,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
         self.reducesMotion = reducesMotion
+        noteScale = noteSize.scale
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
         timingBar = showsTimingBar ? TimingBar() : nil
@@ -118,6 +121,10 @@ final class GameScene: SKScene {
 
     func opacity(ofNote id: Int) -> CGFloat? {
         activeNotes[id]?.node.alpha
+    }
+
+    func radius(ofNote id: Int) -> CGFloat? {
+        activeNotes[id]?.node.path.map { $0.boundingBox.width / 2 }
     }
 
     var playerColor: UIColor {
@@ -457,7 +464,7 @@ private extension GameScene {
         let node: SKShapeNode
         switch note.kind {
         case .beat, .shield:
-            let radius = min(layout.laneWidth * 0.24, 30)
+            let radius = min(layout.laneWidth * 0.24, 30) * noteScale
             let color = note.kind == .shield ? Palette.shield : Palette.beat
             node = SKShapeNode(circleOfRadius: radius)
             node.fillColor = color.withAlphaComponent(0.35)
@@ -483,7 +490,7 @@ private extension GameScene {
             )
             node.fillColor = Palette.obstacle.withAlphaComponent(0.55)
             node.strokeColor = Palette.obstacle
-            let reach = min(layout.laneWidth * 0.14, height * 0.28)
+            let reach = min(layout.laneWidth * 0.14 * noteScale, height * 0.28)
             node.addChild(mark(NoteMark.cross(reach: reach), stroke: .white))
         }
         node.lineWidth = 3
