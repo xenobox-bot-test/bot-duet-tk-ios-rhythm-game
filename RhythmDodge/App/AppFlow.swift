@@ -18,6 +18,17 @@ final class AppFlow {
         var dailyDate: Date?
         var sectionStart: TimeInterval?
         var rate = 1.0
+
+        var rule: DailyRule {
+            dailyDate.map { DailyChallenge(date: $0).rule } ?? .plain
+        }
+
+        var introDetail: String {
+            if sectionStart != nil {
+                return "구간 연습 · \(rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
+            }
+            return rule.detail ?? "\(difficulty.title) · \(Int(song.beatsPerMinute)) BPM"
+        }
     }
 
     private(set) var screen = Screen.select
@@ -380,12 +391,11 @@ final class AppFlow {
                 rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
                 intro: GameSession.Intro(
                     title: selection.song.title,
-                    detail: selection.sectionStart == nil
-                        ? "\(selection.difficulty.title) · \(Int(selection.song.beatsPerMinute)) BPM"
-                        : "구간 연습 · \(selection.rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
+                    detail: selection.introDetail
                 ),
                 neverFails: isUnranked,
-                startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0
+                startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
+                rules: selection.rule.rules
             )
         )
     }
@@ -400,7 +410,8 @@ final class AppFlow {
         neverFails: Bool? = nil,
         startTime: TimeInterval = 0,
         window: JudgementWindow = .standard,
-        inputOffset: TimeInterval? = nil
+        inputOffset: TimeInterval? = nil,
+        rules: GameRules = GameRules()
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -413,7 +424,8 @@ final class AppFlow {
             best: best,
             rival: rival,
             intro: intro,
-            startTime: startTime
+            startTime: startTime,
+            rules: rules
         )
     }
 

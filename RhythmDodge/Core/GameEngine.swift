@@ -27,7 +27,7 @@ struct GameEngine: Sendable {
     let neverFails: Bool
     private(set) var time: TimeInterval = 0
     private(set) var lane = Lane.center
-    private(set) var board = ScoreBoard()
+    private(set) var board: ScoreBoard
     private(set) var phase = Phase.playing
     private(set) var hasShield = false
     private(set) var holding: Note?
@@ -39,8 +39,10 @@ struct GameEngine: Sendable {
         chart: Chart,
         window: JudgementWindow = .standard,
         inputOffset: TimeInterval = 0,
-        neverFails: Bool = false
+        neverFails: Bool = false,
+        rules: GameRules = GameRules()
     ) {
+        board = ScoreBoard(rules: rules)
         self.chart = chart
         self.inputOffset = inputOffset
         self.neverFails = neverFails

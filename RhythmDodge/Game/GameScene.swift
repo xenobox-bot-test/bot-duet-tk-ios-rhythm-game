@@ -88,6 +88,10 @@ final class GameScene: SKScene {
         Set(activeNotes.keys)
     }
 
+    func opacity(ofNote id: Int) -> CGFloat? {
+        activeNotes[id]?.node.alpha
+    }
+
     var glowStrength: CGFloat {
         glow.alpha
     }
@@ -412,10 +416,14 @@ private extension GameScene {
                 let remaining = max(entry.note.endTime - max(session.time, entry.note.time), 0)
                 entry.node.position = CGPoint(x: layout.x(of: entry.note.lane), y: layout.hitLineY)
                 entry.node.childNode(withName: "tail")?.yScale = max(CGFloat(remaining / entry.note.hold), 0.001)
+                entry.node.alpha = 1
                 continue
             }
             let progress = spawner.progress(of: entry.note, at: session.time)
             entry.node.position = CGPoint(x: layout.x(of: entry.note.lane), y: layout.y(progress: progress))
+            if entry.note.kind.isHittable {
+                entry.node.alpha = CGFloat(session.rules.noteOpacity(at: progress))
+            }
             if entry.node.position.y < -60 - tailLength(of: entry.note) {
                 entry.node.removeFromParent()
                 activeNotes[id] = nil

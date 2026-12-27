@@ -10,6 +10,7 @@ struct DailyChallenge: Equatable, Sendable {
     let day: Int
     let song: Song
     let difficulty: Difficulty
+    let rule: DailyRule
 
     init(date: Date, calendar: Calendar = DailyChallenge.calendar) {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
@@ -25,6 +26,7 @@ struct DailyChallenge: Equatable, Sendable {
             seed: generator.next(),
             hue: Double.random(in: 0..<1, using: &generator)
         )
+        rule = (DailyRule.allCases + [.plain]).randomElement(using: &generator) ?? .plain
     }
 }
 

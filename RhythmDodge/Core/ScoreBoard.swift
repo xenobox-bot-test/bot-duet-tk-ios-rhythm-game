@@ -9,7 +9,6 @@ struct TimingPoint: Equatable, Sendable {
 
 struct ScoreBoard: Equatable, Sendable {
     static let maximumHealth = 100
-    static let obstacleDamage = 20
     static let dangerHealth = 30
     static let closeDodgePoints = 500
     static let holdPoints = 1000
@@ -18,6 +17,7 @@ struct ScoreBoard: Equatable, Sendable {
     static let feverDuration: TimeInterval = 8
     static let feverBonus = 2
 
+    let rules: GameRules
     private(set) var score = 0
     private(set) var combo = 0
     private(set) var maxCombo = 0
@@ -36,6 +36,10 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var feverCharge = 0
     private(set) var feverEnd: TimeInterval?
     private(set) var fevers = 0
+
+    init(rules: GameRules = GameRules()) {
+        self.rules = rules
+    }
 
     func chaseText(best: Int, lead: Int? = nil) -> String? {
         guard best > 0 else {
@@ -147,7 +151,7 @@ struct ScoreBoard: Equatable, Sendable {
     mutating func recordObstacleHit() {
         obstacleHits += 1
         combo = 0
-        health = max(health - Self.obstacleDamage, 0)
+        health = max(health - rules.obstacleDamage, 0)
         loseFeverCharge()
     }
 
@@ -159,7 +163,7 @@ struct ScoreBoard: Equatable, Sendable {
         guard !isFever(at: time) else {
             return
         }
-        feverCharge += amount
+        feverCharge += amount * rules.feverGain
         if feverCharge >= Self.feverTarget {
             feverCharge = 0
             fevers += 1
