@@ -12,7 +12,8 @@ struct Course: Identifiable, Hashable, Sendable {
     static let library: [Course] = [
         Course(id: "stroll", title: "산책 코스", songIDs: ["dawn-walk", "neon-run", "summer-rain"]),
         Course(id: "sprint", title: "질주 코스", songIDs: ["midnight-drive", "last-train", "red-wave"]),
-        Course(id: "storm", title: "폭풍 코스", songIDs: ["last-train", "red-wave", "star-storm"])
+        Course(id: "storm", title: "폭풍 코스", songIDs: ["last-train", "red-wave", "star-storm"]),
+        Course(id: "weather", title: "날씨 코스", songIDs: ["seaside", "summer-rain", "thunder"])
     ]
 }
 
