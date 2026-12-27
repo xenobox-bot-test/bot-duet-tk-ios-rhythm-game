@@ -8,6 +8,7 @@ struct Chart: Equatable, Sendable {
     static let holdOffset = 5
     static let holdBeats = 1.25
     static let beatsPerHold = 2.0
+    static let sectionLead: TimeInterval = 4
 
     let notes: [Note]
     let approachTime: TimeInterval
@@ -66,6 +67,23 @@ struct Chart: Equatable, Sendable {
         return Chart(
             notes: notes,
             approachTime: min(approachTime / speed.rawValue, max(firstTime, approachTime)),
+            duration: duration,
+            beatDuration: beatDuration
+        )
+    }
+
+    func sectionStart(before failure: TimeInterval) -> TimeInterval? {
+        let start = failure - Self.sectionLead
+        guard let opening = notes.first?.time, start > opening else {
+            return nil
+        }
+        return start
+    }
+
+    func section(from start: TimeInterval) -> Chart {
+        Chart(
+            notes: notes.filter { $0.time >= start },
+            approachTime: approachTime,
             duration: duration,
             beatDuration: beatDuration
         )

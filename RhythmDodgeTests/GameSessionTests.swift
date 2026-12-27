@@ -8,7 +8,7 @@ private final class FeedbackSpy: GameFeedback {
     private(set) var events: [GameEvent] = []
     private(set) var applied: [GameSettings] = []
 
-    func prepare() { calls.append("prepare") }
+    func prepare(at time: TimeInterval) { calls.append("prepare \(time)") }
     func start() { calls.append("start") }
     func pause() { calls.append("pause") }
     func resume(at time: TimeInterval) { calls.append("resume \(time)") }
@@ -68,7 +68,7 @@ final class GameSessionTests: XCTestCase {
         _ = session.frame(at: 4)
         _ = session.tap(.left, at: 5)
         _ = session.frame(at: 8)
-        XCTAssertEqual(spy.calls, ["prepare", "start", "pause", "resume 1.0", "stop"])
+        XCTAssertEqual(spy.calls, ["prepare 0.0", "start", "pause", "resume 1.0", "stop"])
         XCTAssertEqual(spy.events, [.judged(note, .perfect), .finished(cleared: true)])
         XCTAssertEqual(session.state.phase, .finished)
     }
@@ -91,7 +91,7 @@ final class GameSessionTests: XCTestCase {
         XCTAssertTrue(session.isInterrupted)
         session.resume()
         _ = session.frame(at: 5)
-        XCTAssertEqual(spy.calls, ["prepare", "start", "pause", "pause", "resume 1.0"])
+        XCTAssertEqual(spy.calls, ["prepare 0.0", "start", "pause", "pause", "resume 1.0"])
     }
 
     func testPausingByHandGivesNoReason() {
@@ -132,6 +132,6 @@ final class GameSessionTests: XCTestCase {
         let flow = AppFlow(makeFeedback: { _, _ in spy })
         flow.start()
         flow.showSelection()
-        XCTAssertEqual(spy.calls, ["prepare", "stop"])
+        XCTAssertEqual(spy.calls, ["prepare 0.0", "stop"])
     }
 }

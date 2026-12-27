@@ -1,3 +1,5 @@
+import Foundation
+
 enum ComboBadge: String, Sendable {
     case fullCombo = "풀콤보"
     case allPerfect = "올 퍼펙트"
@@ -39,8 +41,17 @@ struct GameResult: Equatable, Sendable {
     var best = 0
     var isNewRecord = false
     var isUnranked = false
+    var isSection = false
+    var sectionStart: TimeInterval?
     var unlockedSkins: [PlayerSkin] = []
     var newAchievements: [Achievement] = []
+
+    var outcomeText: String {
+        guard !isSection else {
+            return "연습 끝"
+        }
+        return cleared ? "클리어" : "실패"
+    }
 
     var isFullCombo: Bool {
         cleared
@@ -90,6 +101,9 @@ struct GameResult: Equatable, Sendable {
     }
 
     var recordText: String {
+        if isSection {
+            return "구간 연습 · 기록 안 됨"
+        }
         if isUnranked {
             return "실패 없이 하기 · 기록 안 됨"
         }
@@ -127,7 +141,7 @@ struct GameResult: Equatable, Sendable {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
         let text = "Rhythm Dodge \(song.title)(\(difficulty.title)) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
         if isUnranked {
-            return "\(text) · 실패 없이 하기"
+            return "\(text) · \(isSection ? "구간 연습" : "실패 없이 하기")"
         }
         if let reachedPercent {
             return "\(text) · 곡의 \(reachedPercent)%까지"
