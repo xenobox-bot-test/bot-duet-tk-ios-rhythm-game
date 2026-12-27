@@ -40,6 +40,8 @@ struct GameResult: Equatable, Sendable {
     var previousBest = 0
     var best = 0
     var isNewRecord = false
+    var topRuns: [RankedRun] = []
+    var place: Int?
     var isUnranked = false
     var isSection = false
     var sectionStart: TimeInterval?

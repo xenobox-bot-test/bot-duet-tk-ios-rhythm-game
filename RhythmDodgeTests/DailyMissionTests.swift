@@ -62,7 +62,7 @@ final class DailyMissionTests: XCTestCase {
                 missionStore: DailyMissionStore(defaults: defaults)
             )
             var finished: [DailyMission] = []
-            for _ in 0..<8 {
+            for index in 0..<8 {
                 flow.start(autoPlays: true)
                 guard case .playing(let session) = flow.screen else {
                     return XCTFail("playing")
@@ -77,6 +77,8 @@ final class DailyMissionTests: XCTestCase {
                     result.rewardText?.contains("미션 \(result.finishedMissions.count)개 완료") ?? false,
                     !result.finishedMissions.isEmpty
                 )
+                XCTAssertEqual(result.place, index < RankedRun.limit ? index + 1 : nil)
+                XCTAssertEqual(result.topRuns.count, min(index + 1, RankedRun.limit))
                 finished += result.finishedMissions
             }
             XCTAssertEqual(Set(finished).count, finished.count)

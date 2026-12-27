@@ -161,6 +161,9 @@ struct ResultView: View {
                     .accessibilityIdentifier("weak-lane")
             }
             offsetSuggestion
+            if result.topRuns.count > 1 {
+                TopRunsView(runs: result.topRuns, place: result.place)
+            }
         }
         .frame(maxWidth: .infinity)
     }
