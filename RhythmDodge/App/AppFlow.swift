@@ -221,6 +221,10 @@ final class AppFlow {
         restart()
     }
 
+    var level: PlayerLevel {
+        PlayerLevel(stats: stats)
+    }
+
     var achievements: [Achievement] {
         Achievement.earned(with: stats, progress)
     }
@@ -342,7 +346,7 @@ final class AppFlow {
         let earned = achievements
         guard !session.neverFails else {
             result.isUnranked = true
-            result.finishedMissions = recordStats(result, seconds: session.time, on: date)
+            recordStats(&result, seconds: session.time, on: date)
             result.newAchievements = achievements.filter { !earned.contains($0) }
             show(result)
             return
@@ -350,7 +354,7 @@ final class AppFlow {
         if let seconds = result.survivedSeconds {
             result.isNewRecord = store.recordEndless(seconds: seconds)
             result.bestSeconds = store.bestEndlessSeconds
-            result.finishedMissions = recordStats(result, seconds: session.time, on: date)
+            recordStats(&result, seconds: session.time, on: date)
             result.newAchievements = achievements.filter { !earned.contains($0) }
             show(result)
             return
@@ -365,7 +369,7 @@ final class AppFlow {
             streaks.recordClear(on: date)
             refreshReminders()
         }
-        result.finishedMissions = recordStats(result, seconds: session.time, on: date)
+        recordStats(&result, seconds: session.time, on: date)
         result.unlockedSkins = recordProgress(result, dailyDate: current.dailyDate)
         result.newAchievements = achievements.filter { !earned.contains($0) }
         show(result)
@@ -486,13 +490,15 @@ final class AppFlow {
         }
     }
 
-    private func recordStats(_ result: GameResult, seconds: TimeInterval, on date: Date) -> [DailyMission] {
+    private func recordStats(_ result: inout GameResult, seconds: TimeInterval, on date: Date) {
         missionStore.begin(on: date, with: stats)
         let finished = Set(missions(on: date).filter(\.isDone).map(\.mission))
+        let before = level
         stats.add(result, seconds: seconds)
         stats.addPlay(on: date)
         statsStore.save(stats)
-        return missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
+        result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
+        result.newLevel = level.number > before.number ? level : nil
     }
 
     private func recordProgress(_ result: GameResult, dailyDate: Date?) -> [PlayerSkin] {
