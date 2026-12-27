@@ -46,10 +46,12 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("note-speed")
+                    Toggle("좌우 뒤집기", isOn: $settings.mirrorsLanes)
+                        .accessibilityIdentifier("mirror")
                 } header: {
-                    Text("노트 속도")
+                    Text("노트")
                 } footer: {
-                    Text("빠를수록 노트 사이가 넓게 보여요. 박자와 점수는 그대로예요.")
+                    Text("속도가 빠를수록 노트 사이가 넓게 보여요. 뒤집으면 왼쪽과 오른쪽이 바뀌어요. 박자와 점수는 그대로예요.")
                 }
                 Section {
                     Toggle("실패 없이 하기", isOn: $settings.neverFails)

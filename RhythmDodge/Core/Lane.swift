@@ -17,3 +17,13 @@ enum Lane: Int, CaseIterable, Codable, Sendable {
         return Lane(rawValue: target) ?? self
     }
 }
+
+extension Lane {
+    var mirrored: Lane {
+        switch self {
+        case .left: .right
+        case .center: .center
+        case .right: .left
+        }
+    }
+}
