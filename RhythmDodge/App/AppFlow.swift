@@ -297,6 +297,8 @@ final class AppFlow {
         }
         result.previousPercent = store.farthestPercent(for: current.song, difficulty: current.difficulty)
         result.previousBest = store.best(for: current.song, difficulty: current.difficulty)
+        result.place = store.addRun(result, on: date)
+        result.topRuns = store.topRuns(for: current.song, difficulty: current.difficulty)
         result.isNewRecord = store.record(result)
         result.best = store.best(for: current.song, difficulty: current.difficulty)
         if cleared, let date = current.dailyDate {

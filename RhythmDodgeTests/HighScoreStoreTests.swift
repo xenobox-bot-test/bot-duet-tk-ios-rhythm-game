@@ -33,6 +33,38 @@ final class HighScoreStoreTests: XCTestCase {
         }
     }
 
+    func testTheBestFiveRunsAreKeptInOrder() throws {
+        try withStore { store, _ in
+            let song = Song.library[0]
+            let day = Date(timeIntervalSince1970: 1_798_300_800)
+            XCTAssertEqual(store.topRuns(for: song, difficulty: .normal), [])
+            XCTAssertNil(store.addRun(result(9, cleared: false), on: day))
+            XCTAssertEqual(store.addRun(result(3), on: day), 1)
+            XCTAssertEqual(store.addRun(result(5), on: day), 1)
+            XCTAssertEqual(store.addRun(result(4), on: day), 2)
+            XCTAssertEqual(store.addRun(result(4), on: day), 3)
+            XCTAssertEqual(store.addRun(result(2), on: day), 5)
+            XCTAssertNil(store.addRun(result(1), on: day))
+            XCTAssertEqual(store.addRun(result(6), on: day), 1)
+            let runs = store.topRuns(for: song, difficulty: .normal)
+            XCTAssertEqual(runs.map(\.score), [6000, 5000, 4000, 4000, 3000])
+            XCTAssertEqual(runs.first, RankedRun(score: 6000, rank: "S", date: day))
+            XCTAssertEqual(store.topRuns(for: song, difficulty: .hard), [])
+        }
+    }
+
+    func testABestScoreFromBeforeTheListIsTheFirstRun() throws {
+        try withStore { store, _ in
+            _ = store.record(result(4))
+            XCTAssertEqual(
+                store.topRuns(for: Song.library[0], difficulty: .normal),
+                [RankedRun(score: 4000, rank: "S", date: nil)]
+            )
+            XCTAssertEqual(store.addRun(result(2), on: .now), 2)
+            XCTAssertEqual(store.topRuns(for: Song.library[0], difficulty: .normal).map(\.score), [4000, 2000])
+        }
+    }
+
     func testFailedRunsAreNotRecorded() throws {
         try withStore { store, _ in
             XCTAssertFalse(store.record(result(5, cleared: false)))

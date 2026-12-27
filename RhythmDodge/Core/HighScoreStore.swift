@@ -42,6 +42,28 @@ struct HighScoreStore {
         return percent > 0 ? min(percent, 99) : nil
     }
 
+    func topRuns(for song: Song, difficulty: Difficulty) -> [RankedRun] {
+        if let data = defaults.data(forKey: topRunsKey(song, difficulty)),
+           let runs = try? JSONDecoder().decode([RankedRun].self, from: data) {
+            return runs
+        }
+        let score = best(for: song, difficulty: difficulty)
+        guard score > 0 else {
+            return []
+        }
+        return [RankedRun(score: score, rank: bestRank(for: song, difficulty: difficulty)?.rawValue ?? "", date: nil)]
+    }
+
+    func addRun(_ result: GameResult, on date: Date) -> Int? {
+        guard result.cleared else {
+            return nil
+        }
+        let run = RankedRun(score: result.board.score, rank: result.rank.rawValue, date: date)
+        let (runs, place) = RankedRun.insert(run, into: topRuns(for: result.song, difficulty: result.difficulty))
+        defaults.set(try? JSONEncoder().encode(runs), forKey: topRunsKey(result.song, result.difficulty))
+        return place
+    }
+
     func record(_ result: GameResult) -> Bool {
         recordRank(result)
         recordFarthest(result)
@@ -98,6 +120,10 @@ struct HighScoreStore {
 
     private func key(_ course: Course, _ difficulty: Difficulty) -> String {
         "course-best.\(course.id).\(difficulty.rawValue)"
+    }
+
+    private func topRunsKey(_ song: Song, _ difficulty: Difficulty) -> String {
+        "top-runs.\(song.id).\(difficulty.rawValue)"
     }
 
     private func farthestKey(_ song: Song, _ difficulty: Difficulty) -> String {
