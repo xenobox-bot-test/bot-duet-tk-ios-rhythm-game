@@ -25,6 +25,20 @@ struct SettingsView: View {
                         .accessibilityIdentifier("haptics")
                 }
                 Section {
+                    Picker("치는 소리", selection: $settings.hitSound) {
+                        ForEach(HitSound.allCases) { sound in
+                            Text(sound.title).tag(sound)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(!settings.playsEffects)
+                    .accessibilityIdentifier("hit-sound")
+                } header: {
+                    Text("치는 소리")
+                } footer: {
+                    Text("고르면 한 번 들려줘요. 다음 판부터 바뀌어요.")
+                }
+                Section {
                     Picker("노트 속도", selection: $settings.noteSpeed) {
                         ForEach(NoteSpeed.allCases) { speed in
                             Text(speed.title).tag(speed)

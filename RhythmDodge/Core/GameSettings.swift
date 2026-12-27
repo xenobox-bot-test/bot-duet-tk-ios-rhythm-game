@@ -20,6 +20,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var playsMusic = true
     var playsEffects = true
     var usesHaptics = true
+    var hitSound = HitSound.bell
     var noteSpeed = NoteSpeed.normal
     var neverFails = false
     var remindsDaily = false
@@ -52,6 +53,7 @@ extension GameSettings {
         playsMusic = try values.decodeIfPresent(Bool.self, forKey: .playsMusic) ?? playsMusic
         playsEffects = try values.decodeIfPresent(Bool.self, forKey: .playsEffects) ?? playsEffects
         usesHaptics = try values.decodeIfPresent(Bool.self, forKey: .usesHaptics) ?? usesHaptics
+        hitSound = (try? values.decodeIfPresent(HitSound.self, forKey: .hitSound)) ?? hitSound
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily

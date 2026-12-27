@@ -79,6 +79,10 @@ final class AppFlow {
             if !settings.playsMusic {
                 stopPreview()
             }
+            if settings.hitSound != oldValue.hitSound {
+                stopPreview()
+                preview?.play(settings.hitSound)
+            }
         }
     }
 
