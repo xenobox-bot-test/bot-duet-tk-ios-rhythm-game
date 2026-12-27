@@ -122,10 +122,16 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("backdrop")
+                    Picker("노트 크기", selection: $settings.noteSize) {
+                        ForEach(NoteSize.allCases) { size in
+                            Text(size.title).tag(size)
+                        }
+                    }
+                    .accessibilityIdentifier("note-size")
                 } header: {
                     Text("플레이 화면")
                 } footer: {
-                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요.")
+                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 노트를 크게 해도 판정은 그대로예요.")
                 }
                 Section {
                     LabeledContent("보정") {
