@@ -112,6 +112,40 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
+    func testASlowerChartKeepsItsShape() {
+        let chart = Chart(song: Song.library[0], difficulty: .hard)
+        let slow = chart.played(at: 0.5)
+        XCTAssertEqual(slow.notes.map(\.lane), chart.notes.map(\.lane))
+        XCTAssertEqual(slow.notes.map(\.id), chart.notes.map(\.id))
+        XCTAssertEqual(slow.notes.map(\.time), chart.notes.map { $0.time * 2 })
+        XCTAssertEqual(slow.notes.map(\.hold), chart.notes.map { $0.hold * 2 })
+        XCTAssertEqual(slow.duration, chart.duration * 2)
+        XCTAssertEqual(slow.beatDuration, Song.library[0].played(at: 0.5).beatDuration, accuracy: 0.0001)
+        XCTAssertEqual(chart.played(at: 1), chart)
+    }
+
+    func testTheSectionCanBePlayedSlowlyAndAtFullSpeedAgain() throws {
+        try withFlow { flow, _ in
+            _ = try fail(flow, at: 20)
+            flow.startSection(at: Chart.slowRate)
+            let slow = try game(in: flow)
+            XCTAssertEqual(slow.chart.beatDuration, flow.song.beatDuration / Chart.slowRate, accuracy: 0.0001)
+            XCTAssertEqual(slow.startTime, 16 / Chart.slowRate - slow.chart.approachTime, accuracy: 0.001)
+            XCTAssertEqual(slow.intro?.detail.contains("75"), true)
+            _ = slow.frame(at: 0)
+            _ = slow.frame(at: slow.chart.duration)
+            flow.finish(cleared: true)
+            let practice = try outcome(in: flow)
+            XCTAssertEqual(practice.sectionRate, Chart.slowRate)
+            XCTAssertEqual(practice.song, flow.song)
+            flow.startSection()
+            XCTAssertEqual(try game(in: flow).chart.beatDuration, flow.song.beatDuration, accuracy: 0.0001)
+            flow.startWholeSong()
+            XCTAssertEqual(try game(in: flow).chart, Chart(song: flow.song, difficulty: flow.difficulty))
+            flow.showSelection()
+        }
+    }
+
     func testAnEarlyFailureHasNoSection() throws {
         try withFlow { flow, _ in
             XCTAssertNil(try fail(flow, at: 3).sectionStart)

@@ -9,7 +9,7 @@ struct ResultView: View {
     let onChangeDifficulty: (Difficulty) -> Void
     let onNextSong: () -> Void
     let onSelectSong: () -> Void
-    let onPracticeSection: () -> Void
+    let onPracticeSection: (Double) -> Void
     let onPlayWholeSong: () -> Void
     @State private var appliedOffset: Int?
     @State private var isRevealed = false
@@ -97,11 +97,26 @@ struct ResultView: View {
             }
 
             if result.isSection {
-                sectionButton("처음부터 도전하기", icon: "arrow.counterclockwise", action: onPlayWholeSong)
-                    .accessibilityIdentifier("whole-song")
+                HStack(spacing: 10) {
+                    sectionButton("처음부터 도전", icon: "arrow.counterclockwise", action: onPlayWholeSong)
+                        .accessibilityIdentifier("whole-song")
+                    if result.sectionRate < 1 {
+                        sectionButton("원래 속도로", icon: "hare.fill") {
+                            onPracticeSection(1)
+                        }
+                        .accessibilityIdentifier("practice-section")
+                    } else {
+                        slowSectionButton
+                    }
+                }
             } else if result.sectionStart != nil {
-                sectionButton("막힌 곳부터 연습하기", icon: "scope", action: onPracticeSection)
+                HStack(spacing: 10) {
+                    sectionButton("막힌 곳부터 연습", icon: "scope") {
+                        onPracticeSection(1)
+                    }
                     .accessibilityIdentifier("practice-section")
+                    slowSectionButton
+                }
             }
 
             if let reward = result.rewardText {
@@ -148,6 +163,14 @@ struct ResultView: View {
             offsetSuggestion
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var slowSectionButton: some View {
+        sectionButton("천천히", icon: "tortoise.fill") {
+            onPracticeSection(Chart.slowRate)
+        }
+        .accessibilityLabel("천천히 구간 연습")
+        .accessibilityIdentifier("practice-slowly")
     }
 
     private func sectionButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {

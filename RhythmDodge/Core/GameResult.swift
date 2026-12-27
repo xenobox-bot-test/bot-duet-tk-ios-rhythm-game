@@ -43,6 +43,7 @@ struct GameResult: Equatable, Sendable {
     var isUnranked = false
     var isSection = false
     var sectionStart: TimeInterval?
+    var sectionRate = 1.0
     var unlockedSkins: [PlayerSkin] = []
     var newAchievements: [Achievement] = []
 
