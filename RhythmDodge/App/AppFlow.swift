@@ -241,6 +241,11 @@ final class AppFlow {
         start()
     }
 
+    func startAlone(_ song: Song) {
+        self.song = song
+        start()
+    }
+
     func startCurrentSong(on difficulty: Difficulty) {
         song = current?.song ?? song
         self.difficulty = difficulty

@@ -95,6 +95,27 @@ final class CourseTests: XCTestCase {
         XCTAssertEqual(run.health, 100)
     }
 
+    func testTheWeakestSongCanBePlayedAlone() throws {
+        try withFlow { flow, _ in
+            let songs = Course.library[0].songs
+            var run = CourseRun(course: Course.library[0], difficulty: .normal)
+            for (song, misses) in zip(songs, [1, 9, 0]) {
+                var board = ScoreBoard()
+                (0..<10).forEach { _ in board.record(.perfect, offset: 0) }
+                (0..<misses).forEach { _ in board.record(.miss) }
+                XCTAssertNil(run.results.count < 2 ? run.weakestSong : nil)
+                run.add(GameResult(song: song, difficulty: .normal, cleared: true, board: board))
+            }
+            XCTAssertEqual(run.weakestSong, songs[1])
+            XCTAssertTrue(run.shareText.contains("산책 코스(보통) 완주"))
+            XCTAssertTrue(run.shareText.contains("\(songs[2].title) S"))
+            flow.startAlone(songs[1])
+            XCTAssertEqual(try game(in: flow).intro?.title, songs[1].title)
+            XCTAssertEqual(flow.song, songs[1])
+            flow.showSelection()
+        }
+    }
+
     func testAFailureEndsTheCourseWithoutARecord() throws {
         try withFlow { flow, store in
             let course = Course.library[1]
@@ -107,6 +128,8 @@ final class CourseTests: XCTestCase {
             XCTAssertNil(run.nextSong)
             XCTAssertEqual(run.results.count, 2)
             XCTAssertEqual(run.recordText, "3곡을 모두 깨야 기록돼요")
+            XCTAssertTrue(run.shareText.contains("1/3곡"))
+            XCTAssertNil(CourseRun(course: course, difficulty: .normal).weakestSong)
             XCTAssertEqual(store.best(for: course, difficulty: .normal), 0)
         }
     }
