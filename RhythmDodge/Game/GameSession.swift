@@ -11,7 +11,7 @@ final class GameSession {
         let detail: String
     }
 
-    private(set) var board = ScoreBoard()
+    private(set) var board: ScoreBoard
     private(set) var phase = GameEngine.Phase.playing
     private(set) var state = PlayState()
     private(set) var countdown: Int?
@@ -24,6 +24,7 @@ final class GameSession {
     @ObservationIgnored let hue: Double
     @ObservationIgnored let best: Int
     @ObservationIgnored let startTime: TimeInterval
+    @ObservationIgnored let rules: GameRules
     @ObservationIgnored private(set) var pace = ScorePace()
     @ObservationIgnored private let rival: ScorePace?
     @ObservationIgnored private var engine: GameEngine
@@ -43,9 +44,12 @@ final class GameSession {
         best: Int = 0,
         rival: ScorePace? = nil,
         intro: Intro? = nil,
-        startTime: TimeInterval = 0
+        startTime: TimeInterval = 0,
+        rules: GameRules = GameRules()
     ) {
         self.startTime = startTime
+        self.rules = rules
+        board = ScoreBoard(rules: rules)
         self.intro = intro
         self.chart = chart
         self.best = best
@@ -56,7 +60,8 @@ final class GameSession {
             chart: chart,
             window: window,
             inputOffset: autoPlays ? 0 : inputOffset,
-            neverFails: neverFails
+            neverFails: neverFails,
+            rules: rules
         )
         autoPlayer = autoPlays ? AutoPlayer(chart: chart) : nil
         feedback?.onInterruption = { [weak self] in
