@@ -4,6 +4,7 @@ struct SelectionStore {
     private static let songKey = "selection.song"
     private static let difficultyKey = "selection.difficulty"
     private static let pinnedKey = "selection.pinned"
+    private static let wordsKey = "selection.words"
 
     private let defaults: UserDefaults
 
@@ -22,6 +23,14 @@ struct SelectionStore {
 
     var pinnedSongIDs: Set<String> {
         Set(defaults.stringArray(forKey: Self.pinnedKey) ?? [])
+    }
+
+    var recentWords: [String] {
+        defaults.stringArray(forKey: Self.wordsKey) ?? []
+    }
+
+    func save(recentWords: [String]) {
+        defaults.set(recentWords, forKey: Self.wordsKey)
     }
 
     func save(pinnedSongIDs: Set<String>) {
