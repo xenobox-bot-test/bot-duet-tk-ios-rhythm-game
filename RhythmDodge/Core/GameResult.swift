@@ -33,6 +33,15 @@ struct GameResult: Equatable, Sendable {
             }
         }
 
+        var requiredAccuracy: Double {
+            switch self {
+            case .s: 0.95
+            case .a: 0.85
+            case .b: 0.7
+            case .c, .failed: 0
+            }
+        }
+
         static func < (left: Rank, right: Rank) -> Bool {
             left.level < right.level
         }
@@ -175,6 +184,19 @@ struct GameResult: Equatable, Sendable {
         return "정확도 \(accuracy) · 최대 \(board.maxCombo)콤보"
     }
 
+    var nextRankText: String? {
+        guard cleared, survivedSeconds == nil, let next = rank.next else {
+            return nil
+        }
+        let missing = next.requiredAccuracy - board.accuracy
+        guard missing > 0 else {
+            return "장애물에 한 번도 안 부딪히면 \(next.rawValue)등급이에요"
+        }
+        let points = max((missing * 1000).rounded(.up) / 10, 0.1)
+        let dodging = next == .s && board.obstacleHits > 0 ? ", 부딪히지 않기" : ""
+        return "\(next.rawValue)등급까지 정확도 \(points.formatted(.number.precision(.fractionLength(1))))%p\(dodging)"
+    }
+
     var cardDetail: String {
         let text = "\(survivedSeconds == nil ? difficulty.title : outcomeText) · \(summaryText)"
         if isUnranked {
@@ -207,11 +229,7 @@ struct GameResult: Equatable, Sendable {
         guard cleared else {
             return .failed
         }
-        switch board.accuracy {
-        case 0.95... where board.obstacleHits == 0: return .s
-        case 0.85...: return .a
-        case 0.70...: return .b
-        default: return .c
-        }
+        let reached = Rank.allCases.first { board.accuracy >= $0.requiredAccuracy } ?? .c
+        return reached == .s && board.obstacleHits > 0 ? .a : reached
     }
 }

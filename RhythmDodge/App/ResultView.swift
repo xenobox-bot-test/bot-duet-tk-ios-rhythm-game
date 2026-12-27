@@ -145,6 +145,12 @@ struct ResultView: View {
                 .font(.subheadline.bold())
                 .monospacedDigit()
                 .accessibilityIdentifier("summary-line")
+            if let next = result.nextRankText {
+                Text(next)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("next-rank")
+            }
             if let tip = PlayTip.best(for: result.board) {
                 Label(tip.text, systemImage: "lightbulb.fill")
                     .font(.subheadline)
