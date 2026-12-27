@@ -103,6 +103,23 @@ final class GameSettingsTests: XCTestCase {
         XCTAssertEqual(old.hitSound, .bell)
     }
 
+    func testVolumesAreSteppedKeptAndSilencedByTheSwitches() throws {
+        var settings = GameSettings()
+        XCTAssertEqual([settings.musicVolume, settings.effectsVolume], [1, 1])
+        settings.setMusic(percent: 43)
+        settings.setEffects(percent: 0)
+        XCTAssertEqual([settings.musicPercent, settings.effectsPercent], [40, 10])
+        settings.setEffects(percent: 500)
+        XCTAssertEqual(settings.effectsPercent, 100)
+        let copy = try JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(copy, settings)
+        settings.playsMusic = false
+        XCTAssertEqual(settings.musicVolume, 0)
+        XCTAssertEqual(settings.musicPercent, 40)
+        let old = try JSONDecoder().decode(GameSettings.self, from: Data(#"{"playsMusic":true}"#.utf8))
+        XCTAssertEqual(old.musicPercent, 100)
+    }
+
     func testBrokenSettingsFallBackToDefaults() throws {
         let name = "settings-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

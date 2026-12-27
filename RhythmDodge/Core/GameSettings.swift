@@ -16,6 +16,8 @@ enum NoteSpeed: Double, CaseIterable, Codable, Identifiable, Sendable {
 struct GameSettings: Codable, Equatable, Sendable {
     static let offsetRange = -200...200
     static let offsetStep = 5
+    static let volumeRange = 10...100
+    static let volumeStep = 10
 
     var playsMusic = true
     var playsEffects = true
@@ -29,9 +31,32 @@ struct GameSettings: Codable, Equatable, Sendable {
     var remindsDaily = false
     var reminderHour = 20
     private(set) var inputOffsetMilliseconds = 0
+    private(set) var musicPercent = 100
+    private(set) var effectsPercent = 100
 
     var inputOffset: TimeInterval {
         Double(inputOffsetMilliseconds) / 1000
+    }
+
+    var musicVolume: Float {
+        playsMusic ? Float(musicPercent) / 100 : 0
+    }
+
+    var effectsVolume: Float {
+        playsEffects ? Float(effectsPercent) / 100 : 0
+    }
+
+    mutating func setMusic(percent: Int) {
+        musicPercent = Self.volume(percent)
+    }
+
+    mutating func setEffects(percent: Int) {
+        effectsPercent = Self.volume(percent)
+    }
+
+    private static func volume(_ percent: Int) -> Int {
+        let stepped = Int((Double(percent) / Double(volumeStep)).rounded()) * volumeStep
+        return min(max(stepped, volumeRange.lowerBound), volumeRange.upperBound)
     }
 
     mutating func setInputOffset(milliseconds: Int) {
@@ -64,6 +89,8 @@ extension GameSettings {
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily
         reminderHour = try values.decodeIfPresent(Int.self, forKey: .reminderHour) ?? reminderHour
+        setMusic(percent: try values.decodeIfPresent(Int.self, forKey: .musicPercent) ?? musicPercent)
+        setEffects(percent: try values.decodeIfPresent(Int.self, forKey: .effectsPercent) ?? effectsPercent)
         setInputOffset(milliseconds: try values.decodeIfPresent(Int.self, forKey: .inputOffsetMilliseconds) ?? 0)
     }
 }
