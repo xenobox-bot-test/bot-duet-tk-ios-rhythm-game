@@ -23,6 +23,13 @@ final class PlayerLevelTests: XCTestCase {
         XCTAssertEqual(titles, ["새내기", "리듬 여행자", "박자 사냥꾼", "레인의 주인", "리듬 달인"])
     }
 
+    func testTheGoalNamesTheNextTitle() {
+        XCTAssertEqual(PlayerLevel(experience: 0).goalText, "다음 레벨까지 경험치 100 · 레벨 5에서 리듬 여행자")
+        XCTAssertEqual(PlayerLevel(experience: 1_050).goalText, "다음 레벨까지 경험치 450 · 레벨 10에서 박자 사냥꾼")
+        let top = PlayerLevel(experience: PlayerLevel.threshold(of: 30))
+        XCTAssertEqual(top.goalText, "다음 레벨까지 경험치 3,000")
+    }
+
     func testEveryPartOfTheStatsCounts() {
         var board = ScoreBoard()
         board.record(.perfect, offset: 0)
