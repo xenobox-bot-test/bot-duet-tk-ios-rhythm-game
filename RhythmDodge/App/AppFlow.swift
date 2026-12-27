@@ -63,6 +63,7 @@ final class AppFlow {
     private(set) var isReminderDenied = false
     private(set) var pinnedSongIDs: Set<String>
     private(set) var recentWords: [String]
+    private(set) var customSongIDs: [String]
 
     var songOrder: SongOrder {
         didSet {
@@ -138,6 +139,7 @@ final class AppFlow {
         difficulty = selectionStore?.difficulty ?? .normal
         pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
         recentWords = selectionStore?.recentWords ?? []
+        customSongIDs = selectionStore?.customSongIDs ?? []
         songOrder = selectionStore?.songOrder ?? .standard
         self.reminders = reminders
         self.preview = preview
@@ -214,6 +216,11 @@ final class AppFlow {
             return
         }
         play(Selection(song: song, difficulty: difficulty, course: run), autoPlays: autoPlays)
+    }
+
+    func makeCustomCourse(of songIDs: [String]) {
+        customSongIDs = songIDs
+        selectionStore?.save(customSongIDs: songIDs)
     }
 
     func startEndless(seed: UInt64 = .random(in: .min ... .max), autoPlays: Bool = false) {

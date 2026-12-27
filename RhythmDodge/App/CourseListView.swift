@@ -3,7 +3,9 @@ import SwiftUI
 struct CourseListView: View {
     let weekly: WeeklyCourse
     let difficulty: Difficulty
+    let customSongIDs: [String]
     let best: (Course) -> Int
+    let onMakeCustom: ([String]) -> Void
     let onChoose: (Course) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -23,8 +25,21 @@ struct CourseListView: View {
                     }
                 } header: {
                     Text("난이도: \(difficulty.title)")
+                }
+                Section {
+                    let custom = CustomCourse.course(with: customSongIDs)
+                    if let custom {
+                        button(for: custom)
+                            .accessibilityIdentifier("course-custom")
+                    }
+                    NavigationLink {
+                        CustomCourseView(songIDs: custom?.songIDs ?? [], onSave: onMakeCustom)
+                    } label: {
+                        Label(custom == nil ? "나만의 코스 만들기" : "곡 바꾸기", systemImage: "slider.horizontal.3")
+                    }
+                    .accessibilityIdentifier("make-course")
                 } footer: {
-                    Text("세 곡을 쉬지 않고 이어서 해요. 체력도 이어지고, 곡 사이에 \(CourseRun.restHealing)만큼 회복돼요.")
+                    Text("곡을 쉬지 않고 이어서 해요. 체력도 이어지고, 곡 사이에 \(CourseRun.restHealing)만큼 회복돼요.")
                 }
             }
             .navigationTitle("코스")
