@@ -15,7 +15,7 @@ final class WeeklyGoalTests: XCTestCase {
     }
 
     func testTheTextCountsDownToTheGoal() throws {
-        let page = try page([20_270_102: 5, 20_270_103: 1, 20_270_105: 4], day: 5)
+        let page = try self.page([20_270_102: 5, 20_270_103: 1, 20_270_105: 4], day: 5)
         XCTAssertEqual(page.activeDaysThisWeek, 2)
         XCTAssertNil(WeeklyGoal.off.text(for: page))
         XCTAssertEqual(WeeklyGoal.two.text(for: page), "이번 주 목표 달성 · 2일 플레이")
