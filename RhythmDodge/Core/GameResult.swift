@@ -179,6 +179,10 @@ struct GameResult: Equatable, Sendable {
     }
 
     var shareText: String {
+        [shareSummary, WordSong.invitation(for: song)].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    private var shareSummary: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
         let detail = survivedSeconds == nil ? "(\(difficulty.title))" : " \(outcomeText)"
         let text = "Rhythm Dodge \(song.title)\(detail) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"

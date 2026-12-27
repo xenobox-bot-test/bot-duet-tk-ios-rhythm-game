@@ -38,7 +38,7 @@ struct SongSelectView: View {
             }
         }
         .sheet(isPresented: $showsWordSong, onDismiss: startChosenWordSong) {
-            WordSongView(difficulty: flow.difficulty, best: { flow.best(for: $0) }) {
+            WordSongView(recent: flow.recentWords, difficulty: flow.difficulty, best: { flow.best(for: $0) }) {
                 chosenWordSong = $0
             }
         }

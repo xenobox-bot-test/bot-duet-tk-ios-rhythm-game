@@ -36,6 +36,23 @@ final class WordSongTests: XCTestCase {
         }
     }
 
+    func testRecentWordsAreKeptInOrderWithoutRepeats() {
+        var recent: [String] = []
+        for word in ["a", "b", "c", "A", "d", "e", "f"] {
+            recent = WordSong.adding(word, to: recent)
+        }
+        XCTAssertEqual(recent, ["f", "e", "d", "A", "c"])
+    }
+
+    func testSharingInvitesAFriendToTheSameWord() throws {
+        let song = try XCTUnwrap(WordSong.song(for: "바다"))
+        let shared = GameResult(song: song, difficulty: .normal, cleared: true, board: ScoreBoard()).shareText
+        XCTAssertTrue(shared.contains("Rhythm Dodge 바다(보통)"))
+        XCTAssertTrue(shared.hasSuffix("같은 곡으로 겨룰 수 있어요!"))
+        let usual = GameResult(song: Song.library[0], difficulty: .normal, cleared: true, board: ScoreBoard())
+        XCTAssertFalse(usual.shareText.contains("\n"))
+    }
+
     func testAWordSongKeepsItsOwnRecordAndNotTheSelection() throws {
         let name = "word-song-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
@@ -46,7 +63,8 @@ final class WordSongTests: XCTestCase {
             settingsStore: SettingsStore(defaults: defaults),
             progressStore: PlayerProgressStore(defaults: defaults),
             statsStore: PlayerStatsStore(defaults: defaults),
-            missionStore: DailyMissionStore(defaults: defaults)
+            missionStore: DailyMissionStore(defaults: defaults),
+            selectionStore: SelectionStore(defaults: defaults)
         )
         let song = try XCTUnwrap(WordSong.song(for: "바다"))
         let selected = flow.song
@@ -60,6 +78,7 @@ final class WordSongTests: XCTestCase {
         flow.finish(cleared: true)
         XCTAssertGreaterThan(store.best(for: song, difficulty: flow.difficulty), 0)
         XCTAssertEqual(flow.song, selected)
+        XCTAssertEqual(SelectionStore(defaults: defaults).recentWords, ["바다"])
         XCTAssertEqual(flow.nextSong, selected)
         XCTAssertEqual(flow.clearProgressText, "클리어 0/\(Song.library.count * Difficulty.allCases.count)")
     }

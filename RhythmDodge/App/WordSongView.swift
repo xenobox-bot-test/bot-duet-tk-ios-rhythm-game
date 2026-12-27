@@ -1,10 +1,11 @@
 import SwiftUI
 
 struct WordSongView: View {
+    let recent: [String]
     let difficulty: Difficulty
     let best: (Song) -> Int
     let onStart: (Song) -> Void
-    @AppStorage("word-song.last") private var word = ""
+    @State private var word = ""
     @FocusState private var isTyping: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -49,6 +50,18 @@ struct WordSongView: View {
                         .accessibilityIdentifier("word-start")
                     }
                 }
+                let others = recent.filter { $0 != word }
+                if !others.isEmpty {
+                    Section("최근에 한 곡") {
+                        ForEach(others, id: \.self) { other in
+                            Button(other) {
+                                word = other
+                                isTyping = false
+                            }
+                            .foregroundStyle(.white)
+                        }
+                    }
+                }
             }
             .navigationTitle("이름으로 만드는 곡")
             .navigationBarTitleDisplayMode(.inline)
@@ -63,6 +76,7 @@ struct WordSongView: View {
         }
         .presentationDetents([.medium, .large])
         .onAppear {
+            word = recent.first ?? ""
             isTyping = word.isEmpty
         }
     }

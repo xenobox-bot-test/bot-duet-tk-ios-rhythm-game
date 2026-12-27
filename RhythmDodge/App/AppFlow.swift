@@ -57,6 +57,7 @@ final class AppFlow {
     private(set) var stats: PlayerStats
     private(set) var isReminderDenied = false
     private(set) var pinnedSongIDs: Set<String>
+    private(set) var recentWords: [String]
 
     private(set) var song: Song {
         didSet {
@@ -122,6 +123,7 @@ final class AppFlow {
         song = selectionStore?.song ?? Song.library[0]
         difficulty = selectionStore?.difficulty ?? .normal
         pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
+        recentWords = selectionStore?.recentWords ?? []
         self.reminders = reminders
         self.preview = preview
         progress = progressStore.load()
@@ -257,6 +259,8 @@ final class AppFlow {
     }
 
     func startWordSong(_ song: Song, autoPlays: Bool = false) {
+        recentWords = WordSong.adding(song.title, to: recentWords)
+        selectionStore?.save(recentWords: recentWords)
         play(Selection(song: song, difficulty: difficulty), autoPlays: autoPlays)
     }
 
