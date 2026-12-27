@@ -154,6 +154,12 @@ struct ResultView: View {
                 )
             }
             .font(.subheadline)
+            if let change = result.accuracyChangeText {
+                Text(change)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("accuracy-change")
+            }
             if let timing = result.timingSummary {
                 Text("평균 타이밍 \(timing)")
                     .font(.subheadline)

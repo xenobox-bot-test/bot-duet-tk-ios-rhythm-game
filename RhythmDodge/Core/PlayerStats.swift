@@ -2,6 +2,7 @@ import Foundation
 
 struct PlayerStats: Codable, Equatable, Sendable {
     static let trendLimit = 20
+    static let usualCount = 5
 
     private(set) var plays = 0
     private(set) var clears = 0
@@ -30,6 +31,11 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var accuracyTrend: [Double] {
         recentAccuracies ?? []
+    }
+
+    var usualAccuracy: Double? {
+        let recent = accuracyTrend.suffix(Self.usualCount)
+        return recent.count == Self.usualCount ? recent.reduce(0, +) / Double(recent.count) : nil
     }
 
     var clearRate: Double {
