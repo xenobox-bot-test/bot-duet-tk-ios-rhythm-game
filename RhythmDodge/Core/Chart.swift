@@ -9,6 +9,7 @@ struct Chart: Equatable, Sendable {
     static let holdBeats = 1.25
     static let beatsPerHold = 2.0
     static let sectionLead: TimeInterval = 4
+    static let slowRate = 0.75
 
     let notes: [Note]
     let approachTime: TimeInterval
@@ -86,6 +87,17 @@ struct Chart: Equatable, Sendable {
             approachTime: approachTime,
             duration: duration,
             beatDuration: beatDuration
+        )
+    }
+
+    func played(at rate: Double) -> Chart {
+        Chart(
+            notes: notes.map { note in
+                Note(id: note.id, kind: note.kind, lane: note.lane, time: note.time / rate, hold: note.hold / rate)
+            },
+            approachTime: approachTime / rate,
+            duration: duration / rate,
+            beatDuration: beatDuration / rate
         )
     }
 

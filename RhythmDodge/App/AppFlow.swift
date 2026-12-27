@@ -17,6 +17,7 @@ final class AppFlow {
         let difficulty: Difficulty
         var dailyDate: Date?
         var sectionStart: TimeInterval?
+        var rate = 1.0
     }
 
     private(set) var screen = Screen.select
@@ -132,16 +133,18 @@ final class AppFlow {
         }
     }
 
-    func startSection() {
+    func startSection(at rate: Double = 1) {
         guard case .result(let result) = screen, let start = result.sectionStart, var section = current else {
             return
         }
         section.sectionStart = start
+        section.rate = rate
         play(section, autoPlays: false)
     }
 
     func startWholeSong() {
         current?.sectionStart = nil
+        current?.rate = 1
         restart()
     }
 
@@ -240,6 +243,8 @@ final class AppFlow {
         guard current.sectionStart == nil else {
             result.isUnranked = true
             result.isSection = true
+            result.sectionStart = current.sectionStart
+            result.sectionRate = current.rate
             screen = .result(result)
             return
         }
@@ -363,13 +368,13 @@ final class AppFlow {
         stopCurrentGame()
         current = selection
         let whole = Chart(song: selection.song, difficulty: selection.difficulty).paced(by: settings.noteSpeed)
-        let chart = selection.sectionStart.map(whole.section) ?? whole
+        let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
         screen = .playing(
             makeSession(
                 chart: chart,
-                song: selection.song,
+                song: selection.song.played(at: selection.rate),
                 autoPlays: autoPlays,
                 best: best,
                 rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
@@ -377,10 +382,10 @@ final class AppFlow {
                     title: selection.song.title,
                     detail: selection.sectionStart == nil
                         ? "\(selection.difficulty.title) · \(Int(selection.song.beatsPerMinute)) BPM"
-                        : "\(selection.difficulty.title) · 구간 연습"
+                        : "구간 연습 · \(selection.rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
                 ),
                 neverFails: isUnranked,
-                startTime: selection.sectionStart.map { max($0 - chart.approachTime, 0) } ?? 0
+                startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0
             )
         )
     }

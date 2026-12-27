@@ -50,7 +50,7 @@ struct RootView: View {
                     onChangeDifficulty: { flow.startCurrentSong(on: $0) },
                     onNextSong: { flow.startNextSong() },
                     onSelectSong: { flow.showSelection() },
-                    onPracticeSection: { flow.startSection() },
+                    onPracticeSection: { flow.startSection(at: $0) },
                     onPlayWholeSong: { flow.startWholeSong() }
                 )
             }
