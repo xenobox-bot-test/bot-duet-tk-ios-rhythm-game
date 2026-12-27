@@ -17,6 +17,7 @@ final class GameSession {
     private(set) var countdown: Int?
     private(set) var progress = 0.0
     private(set) var isFever = false
+    private(set) var survivedSeconds = 0
     private(set) var isInterrupted = false
     private(set) var intro: Intro?
 
@@ -25,7 +26,7 @@ final class GameSession {
     @ObservationIgnored let best: Int
     @ObservationIgnored let startTime: TimeInterval
     @ObservationIgnored let rules: GameRules
-    @ObservationIgnored let isEndless: Bool
+    @ObservationIgnored let endlessBest: Int?
     @ObservationIgnored private(set) var pace = ScorePace()
     @ObservationIgnored private let rival: ScorePace?
     @ObservationIgnored private var engine: GameEngine
@@ -47,10 +48,10 @@ final class GameSession {
         intro: Intro? = nil,
         startTime: TimeInterval = 0,
         rules: GameRules = GameRules(),
-        isEndless: Bool = false
+        endlessBest: Int? = nil
     ) {
         self.startTime = startTime
-        self.isEndless = isEndless
+        self.endlessBest = endlessBest
         self.rules = rules
         board = ScoreBoard(rules: rules)
         self.intro = intro
@@ -79,6 +80,14 @@ final class GameSession {
 
     var reachedProgress: Double {
         chart.duration > 0 ? min(engine.time / chart.duration, 1) : 0
+    }
+
+    var isEndless: Bool {
+        endlessBest != nil
+    }
+
+    var survivalText: String? {
+        endlessBest.map { Endless.statusText(seconds: survivedSeconds, best: $0) }
     }
 
     var statusText: String {
@@ -200,6 +209,9 @@ final class GameSession {
         let current = (reachedProgress * steps).rounded(.down) / steps
         if current != progress {
             progress = current
+        }
+        if isEndless, Int(engine.time) != survivedSeconds {
+            survivedSeconds = Int(engine.time)
         }
     }
 

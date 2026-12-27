@@ -10,6 +10,7 @@ final class GameScene: SKScene {
     private var shownLane = Lane.center
     private var shownMultiplier = 1
     private var shownCombo = 0
+    private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
     private let reducesMotion: Bool
 
@@ -137,6 +138,10 @@ final class GameScene: SKScene {
         (field.childNode(withName: "milestone") as? SKLabelNode)?.text
     }
 
+    var shownStageBanner: String? {
+        (field.childNode(withName: "stage") as? SKLabelNode)?.text
+    }
+
     var showsCloseDodge: Bool {
         shownCloseDodge != nil
     }
@@ -180,6 +185,7 @@ final class GameScene: SKScene {
         placeNotes()
         updateStars()
         updateBackground()
+        updateStage()
         updateWarning()
     }
 
@@ -345,6 +351,17 @@ private extension GameScene {
             showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
         }
         shownCombo = session.board.combo
+    }
+
+    func updateStage() {
+        guard session.isEndless else {
+            return
+        }
+        let stage = Endless.difficulty(at: session.time)
+        if stage != shownStage {
+            shownStage = stage
+            showBanner("\(stage.title)!", name: "stage", color: Palette.good, height: 0.45)
+        }
     }
 
     func showBanner(_ text: String, name: String, color: SKColor, height: CGFloat) {

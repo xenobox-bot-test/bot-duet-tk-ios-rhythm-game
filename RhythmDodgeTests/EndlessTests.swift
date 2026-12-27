@@ -103,9 +103,30 @@ final class EndlessTests: XCTestCase {
 
     func testPausingShowsTheTime() {
         let song = Endless.song(seed: 1)
-        let session = GameSession(chart: Endless.chart(for: song), autoPlays: true, isEndless: true)
+        let session = GameSession(chart: Endless.chart(for: song), autoPlays: true, endlessBest: 0)
         _ = session.frame(at: 0)
         _ = session.frame(at: 65)
         XCTAssertTrue(session.statusText.hasPrefix("1:05 · "))
+        XCTAssertEqual(session.survivalText, "1:05 · 어려움")
+        XCTAssertNil(GameSession(chart: Endless.chart(for: song)).survivalText)
+    }
+
+    func testTheStatusComparesWithTheBestTime() {
+        XCTAssertEqual(Endless.statusText(seconds: 5, best: 0), "0:05 · 쉬움")
+        XCTAssertEqual(Endless.statusText(seconds: 40, best: 83), "0:40 · 보통 · 최고 1:23")
+        XCTAssertEqual(Endless.statusText(seconds: 83, best: 83), "1:23 · 어려움 · 최고 1:23")
+        XCTAssertEqual(Endless.statusText(seconds: 130, best: 83), "2:10 · 마스터 · 신기록!")
+        XCTAssertEqual(Endless.difficulty(at: 10_000), .master)
+    }
+
+    func testTheSceneAnnouncesEachStage() {
+        let chart = Endless.chart(for: Endless.song(seed: 1))
+        let session = GameSession(chart: chart, autoPlays: true, endlessBest: 0)
+        let scene = GameScene(session: session, size: CGSize(width: 300, height: 600))
+        scene.update(100)
+        scene.update(110)
+        XCTAssertNil(scene.shownStageBanner)
+        scene.update(130)
+        XCTAssertEqual(scene.shownStageBanner, "보통!")
     }
 }

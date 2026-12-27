@@ -500,7 +500,7 @@ final class AppFlow {
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
                 rules: selection.rules,
-                isEndless: selection.isEndless
+                endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil
             )
         )
     }
@@ -517,7 +517,7 @@ final class AppFlow {
         window: JudgementWindow = .standard,
         inputOffset: TimeInterval? = nil,
         rules: GameRules = GameRules(),
-        isEndless: Bool = false
+        endlessBest: Int? = nil
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -532,7 +532,7 @@ final class AppFlow {
             intro: intro,
             startTime: startTime,
             rules: rules,
-            isEndless: isEndless
+            endlessBest: endlessBest
         )
     }
 
