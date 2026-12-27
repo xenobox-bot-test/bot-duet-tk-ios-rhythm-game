@@ -137,6 +137,15 @@ struct GameResult: Equatable, Sendable {
         }
     }
 
+    var cardDetail: String {
+        let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
+        let text = "\(difficulty.title) · 정확도 \(accuracy) · 최대 \(board.maxCombo)콤보"
+        if isUnranked {
+            return "\(text)\n\(isSection ? "구간 연습" : "실패 없이 하기")"
+        }
+        return reachedPercent.map { "\(text)\n곡의 \($0)%까지" } ?? text
+    }
+
     var shareText: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
         let text = "Rhythm Dodge \(song.title)(\(difficulty.title)) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"

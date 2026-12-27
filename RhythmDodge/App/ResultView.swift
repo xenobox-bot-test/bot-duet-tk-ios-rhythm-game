@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ResultView: View {
     let result: GameResult
+    let skin: PlayerSkin
     @Binding var settings: GameSettings
     let nextSong: Song
     let onRetry: () -> Void
@@ -12,6 +13,7 @@ struct ResultView: View {
     let onPlayWholeSong: () -> Void
     @State private var appliedOffset: Int?
     @State private var isRevealed = false
+    @State private var card: Image?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -30,6 +32,7 @@ struct ResultView: View {
             settings.usesHaptics && result.deservesCelebration ? .success : nil
         }
         .onAppear {
+            card = ResultCard.image(for: result, skin: skin).map { Image(uiImage: $0) }
             withAnimation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.25)) {
                 isRevealed = true
             }
@@ -157,11 +160,8 @@ struct ResultView: View {
 
     private var actions: some View {
         VStack(spacing: 12) {
-            ShareLink(item: result.shareText) {
-                Label("결과 공유", systemImage: "square.and.arrow.up")
-                    .font(.subheadline.bold())
-            }
-            .accessibilityIdentifier("share")
+            shareLink
+                .accessibilityIdentifier("share")
             Button(action: onRetry) {
                 Text("다시 하기").frame(maxWidth: .infinity)
             }
@@ -185,6 +185,28 @@ struct ResultView: View {
             .buttonStyle(.bordered)
         }
         .controlSize(.large)
+    }
+
+    @ViewBuilder
+    private var shareLink: some View {
+        if let card {
+            ShareLink(
+                item: card,
+                message: Text(result.shareText),
+                preview: SharePreview("\(result.song.title) \(result.rank.rawValue)등급", image: card)
+            ) {
+                shareLabel
+            }
+        } else {
+            ShareLink(item: result.shareText) {
+                shareLabel
+            }
+        }
+    }
+
+    private var shareLabel: some View {
+        Label("결과 공유", systemImage: "square.and.arrow.up")
+            .font(.subheadline.bold())
     }
 
     @ViewBuilder
