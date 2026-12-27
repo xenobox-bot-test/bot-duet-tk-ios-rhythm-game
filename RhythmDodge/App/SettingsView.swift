@@ -76,6 +76,12 @@ struct SettingsView: View {
                     )
                 }
                 Section {
+                    Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
+                        .accessibilityIdentifier("timing-bar")
+                } footer: {
+                    Text("플레이 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요.")
+                }
+                Section {
                     LabeledContent("보정") {
                         Text("\(settings.inputOffsetMilliseconds)ms")
                             .monospacedDigit()
