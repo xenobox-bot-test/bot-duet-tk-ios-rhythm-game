@@ -42,6 +42,15 @@ final class GameFlowUITests: XCTestCase {
         assertSeparate([app.buttons["song-midnight-drive"], app.buttons["song-red-wave"]], in: app)
         app.buttons["쉬움"].tap()
         capture("1-select", of: app)
+        let order = app.buttons["song-order"]
+        for title in ["느린 곡부터", "기본 순서"] {
+            order.tap()
+            let choice = app.buttons[title]
+            XCTAssertTrue(choice.waitForExistence(timeout: 10))
+            choice.tap()
+            XCTAssertTrue(choice.waitForNonExistence(timeout: 10))
+            XCTAssertTrue(order.label.contains(title))
+        }
         app.swipeUp(velocity: .fast)
         app.swipeUp(velocity: .fast)
         let last = app.buttons["song-thunder"]
@@ -157,8 +166,10 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertEqual(music.value as? String, after)
         XCTAssertTrue(fast.isSelected)
 
-        app.swipeUp(velocity: .fast)
         let calibrate = app.buttons["calibrate"]
+        for _ in 0..<3 where !calibrate.isHittable {
+            app.swipeUp(velocity: .fast)
+        }
         XCTAssertTrue(calibrate.waitForExistence(timeout: 10))
         calibrate.tap()
         let guide = app.staticTexts["calibration-guide"]

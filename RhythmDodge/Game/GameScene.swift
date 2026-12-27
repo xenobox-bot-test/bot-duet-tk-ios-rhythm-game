@@ -29,6 +29,7 @@ final class GameScene: SKScene {
     private let player: SKShapeNode
     private let shield = SKShapeNode(circleOfRadius: 32)
     private let timingBar: TimingBar?
+    let noteColors: NoteColors
 
     var onFinish: ((Bool) -> Void)?
 
@@ -40,12 +41,14 @@ final class GameScene: SKScene {
         backdrop: Backdrop = .stars,
         noteSize: NoteSize = .normal,
         hitLine lineHeight: HitLineHeight = .normal,
+        noteColors: NoteColors = .standard,
         showsTimingBar: Bool = true,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
         self.reducesMotion = reducesMotion
         noteScale = noteSize.scale
+        self.noteColors = noteColors
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
         timingBar = showsTimingBar ? TimingBar() : nil
@@ -66,8 +69,8 @@ final class GameScene: SKScene {
         player.lineWidth = 3
         player.glowWidth = 4
         player.zPosition = 3
-        shield.strokeColor = Palette.shield
-        shield.fillColor = Palette.shield.withAlphaComponent(0.15)
+        shield.strokeColor = noteColors.shield.skColor
+        shield.fillColor = noteColors.shield.skColor.withAlphaComponent(0.15)
         shield.lineWidth = 3
         shield.isHidden = true
         player.addChild(shield)
@@ -95,7 +98,7 @@ final class GameScene: SKScene {
         }
         warning.anchorPoint = .zero
         warning.blendMode = .add
-        warning.color = Palette.obstacle
+        warning.color = noteColors.obstacle.skColor
         warning.colorBlendFactor = 1
         warning.alpha = 0
         field.addChild(warning)
@@ -122,6 +125,10 @@ final class GameScene: SKScene {
 
     func opacity(ofNote id: Int) -> CGFloat? {
         activeNotes[id]?.node.alpha
+    }
+
+    func strokeColor(ofNote id: Int) -> SKColor? {
+        activeNotes[id]?.node.strokeColor
     }
 
     func radius(ofNote id: Int) -> CGFloat? {
@@ -265,10 +272,7 @@ final class GameScene: SKScene {
 
 private extension GameScene {
     enum Palette {
-        static let beat = SKColor(red: 0.20, green: 0.90, blue: 0.95, alpha: 1)
-        static let obstacle = SKColor(red: 1.00, green: 0.25, blue: 0.35, alpha: 1)
         static let good = SKColor(red: 1.00, green: 0.85, blue: 0.30, alpha: 1)
-        static let shield = SKColor(red: 1.00, green: 0.82, blue: 0.20, alpha: 1)
         static let early = SKColor(red: 0.45, green: 0.75, blue: 1.00, alpha: 1)
         static let late = SKColor(red: 1.00, green: 0.60, blue: 0.35, alpha: 1)
         static let tiers = [
@@ -466,7 +470,7 @@ private extension GameScene {
         switch note.kind {
         case .beat, .shield:
             let radius = min(layout.laneWidth * 0.24, 30) * noteScale
-            let color = note.kind == .shield ? Palette.shield : Palette.beat
+            let color = note.kind == .shield ? noteColors.shield.skColor : noteColors.beat.skColor
             node = SKShapeNode(circleOfRadius: radius)
             node.fillColor = color.withAlphaComponent(0.35)
             node.strokeColor = color
@@ -489,8 +493,8 @@ private extension GameScene {
                 rectOf: CGSize(width: layout.laneWidth * 0.8, height: height),
                 cornerRadius: 8
             )
-            node.fillColor = Palette.obstacle.withAlphaComponent(0.55)
-            node.strokeColor = Palette.obstacle
+            node.fillColor = noteColors.obstacle.skColor.withAlphaComponent(0.55)
+            node.strokeColor = noteColors.obstacle.skColor
             let reach = min(layout.laneWidth * 0.14 * noteScale, height * 0.28)
             node.addChild(mark(NoteMark.cross(reach: reach), stroke: .white))
         }
@@ -558,10 +562,10 @@ private extension GameScene {
             case .holdCompleted(let note):
                 endHold(note, text: "HOLD!", color: Palette.good)
             case .holdBroken(let note):
-                endHold(note, text: "끊김", color: Palette.obstacle)
+                endHold(note, text: "끊김", color: noteColors.obstacle.skColor)
             case .obstacleBlocked(let note):
                 removeNode(for: note)
-                addBurst(at: player.position, color: Palette.shield)
+                addBurst(at: player.position, color: noteColors.shield.skColor)
             case .obstacleHit(let note):
                 removeNode(for: note)
                 showObstacleHit()
@@ -592,9 +596,9 @@ private extension GameScene {
 
     func show(_ judgement: Judgement, side: TimingSide?, for note: Note) {
         let style: (color: SKColor, text: String) = switch judgement {
-        case .perfect: (Palette.beat, "PERFECT")
+        case .perfect: (noteColors.beat.skColor, "PERFECT")
         case .good: (Palette.good, "GOOD")
-        case .miss: (Palette.obstacle, "MISS")
+        case .miss: (noteColors.obstacle.skColor, "MISS")
         }
         let position = CGPoint(x: layout.x(of: note.lane), y: layout.hitLineY)
         if judgement != .miss {
@@ -677,7 +681,7 @@ private extension GameScene {
     }
 
     func showObstacleHit() {
-        addBurst(at: player.position, color: Palette.obstacle)
+        addBurst(at: player.position, color: noteColors.obstacle.skColor)
         guard !reducesMotion else {
             return
         }

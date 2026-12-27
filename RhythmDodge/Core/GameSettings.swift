@@ -28,6 +28,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var backdrop = Backdrop.stars
     var noteSize = NoteSize.normal
     var hitLine = HitLineHeight.normal
+    var noteColors = NoteColors.standard
     var mirrorsLanes = false
     var neverFails = false
     var remindsDaily = false
@@ -89,6 +90,7 @@ extension GameSettings {
         backdrop = (try? values.decodeIfPresent(Backdrop.self, forKey: .backdrop)) ?? backdrop
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
         hitLine = (try? values.decodeIfPresent(HitLineHeight.self, forKey: .hitLine)) ?? hitLine
+        noteColors = (try? values.decodeIfPresent(NoteColors.self, forKey: .noteColors)) ?? noteColors
         mirrorsLanes = try values.decodeIfPresent(Bool.self, forKey: .mirrorsLanes) ?? mirrorsLanes
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily
