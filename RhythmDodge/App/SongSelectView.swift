@@ -51,7 +51,7 @@ struct SongSelectView: View {
             }
         }
         .sheet(isPresented: $showsStats) {
-            StatsView(stats: flow.stats, progress: flow.progress)
+            StatsView(stats: flow.stats, progress: flow.progress, records: flow.songRecords)
         }
         .sheet(isPresented: $showsSettings, onDismiss: calibrateIfWanted) {
             SettingsView(settings: $flow.settings, isReminderDenied: flow.isReminderDenied) {
@@ -390,7 +390,7 @@ private struct SongRow: View {
                             .font(.headline)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
-                        ranks
+                        RankStrip(overview: overview)
                     }
                     HStack(spacing: 6) {
                         if isPinned {
@@ -450,19 +450,5 @@ private struct SongRow: View {
         .accessibilityIdentifier("song-\(song.id)")
         .accessibilityValue(isPreviewing ? "미리듣기 재생 중" : "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private var ranks: some View {
-        HStack(spacing: 3) {
-            ForEach(Array(overview.ranks.enumerated()), id: \.offset) { _, rank in
-                Text(rank?.rawValue ?? "–")
-                    .font(.system(.caption2, design: .rounded, weight: .black))
-                    .foregroundStyle(rank == .s ? Color.yellow : .white.opacity(rank == nil ? 0.35 : 0.9))
-                    .frame(width: 16, height: 16)
-                    .background(.white.opacity(0.1), in: .rect(cornerRadius: 4))
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel(overview.spokenText)
     }
 }

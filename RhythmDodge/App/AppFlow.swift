@@ -488,6 +488,10 @@ final class AppFlow {
         store.rankOverview(for: song)
     }
 
+    var songRecords: [SongRecord] {
+        Song.library.map { store.songRecord(for: $0) }
+    }
+
     var clearProgressText: String {
         RankOverview.progressText(for: Song.library.map { store.rankOverview(for: $0) })
     }

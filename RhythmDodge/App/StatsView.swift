@@ -3,6 +3,7 @@ import SwiftUI
 struct StatsView: View {
     let stats: PlayerStats
     let progress: PlayerProgress
+    let records: [SongRecord]
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -88,6 +89,20 @@ struct StatsView: View {
                 row("끝낸 미션", "\(stats.missions.formatted())개", icon: "checklist")
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
+            }
+            Section("곡별 기록") {
+                ForEach(records) { record in
+                    NavigationLink {
+                        SongRecordView(record: record)
+                    } label: {
+                        HStack {
+                            Text(record.song.title)
+                            Spacer()
+                            RankStrip(overview: record.overview)
+                        }
+                    }
+                    .accessibilityIdentifier("record-\(record.id)")
+                }
             }
             Section("업적 \(Achievement.earned(with: stats, progress).count)/\(Achievement.allCases.count)") {
                 ForEach(Achievement.allCases) { achievement in
