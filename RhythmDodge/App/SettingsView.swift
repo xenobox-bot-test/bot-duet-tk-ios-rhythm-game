@@ -123,6 +123,13 @@ struct SettingsView: View {
                     Text("음악이 치는 소리를 가리면 음악을 조금 줄여 보세요.")
                 }
                 Section {
+                    Toggle("박자마다 진동", isOn: $settings.vibratesOnBeats)
+                        .disabled(!settings.usesHaptics)
+                        .accessibilityIdentifier("beat-haptics")
+                } footer: {
+                    Text("소리를 끄고 할 때 손으로 박자를 느낄 수 있어요. 진동이 켜져 있어야 해요.")
+                }
+                Section {
                     Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
                         .accessibilityIdentifier("timing-bar")
                     Picker("배경", selection: $settings.backdrop) {
