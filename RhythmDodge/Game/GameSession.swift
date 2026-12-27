@@ -28,6 +28,7 @@ final class GameSession {
     @ObservationIgnored let rules: GameRules
     @ObservationIgnored let endlessBest: Int?
     @ObservationIgnored let target: FriendTarget?
+    @ObservationIgnored let isDemo: Bool
     @ObservationIgnored private(set) var pace = ScorePace()
     @ObservationIgnored private let rival: ScorePace?
     @ObservationIgnored private var engine: GameEngine
@@ -50,8 +51,10 @@ final class GameSession {
         startTime: TimeInterval = 0,
         rules: GameRules = GameRules(),
         endlessBest: Int? = nil,
-        target: FriendTarget? = nil
+        target: FriendTarget? = nil,
+        isDemo: Bool = false
     ) {
+        self.isDemo = isDemo
         self.startTime = startTime
         self.endlessBest = endlessBest
         self.target = target

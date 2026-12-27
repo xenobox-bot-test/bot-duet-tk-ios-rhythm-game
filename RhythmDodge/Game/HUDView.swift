@@ -8,6 +8,7 @@ struct HUDView: View {
     let isFever: Bool
     let progress: Double
     let survival: String?
+    let onTakeOver: (() -> Void)?
     let onPause: () -> Void
     @State private var pops = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -25,6 +26,18 @@ struct HUDView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("일시정지")
                 .accessibilityIdentifier("pause")
+            }
+            if let onTakeOver {
+                HStack {
+                    Label("시범", systemImage: "play.rectangle.fill")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Color.accentColor)
+                    Spacer()
+                    Button("내가 해 볼게요", action: onTakeOver)
+                        .font(.subheadline.bold())
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("take-over")
+                }
             }
             Group {
                 SongProgressBar(progress: progress)

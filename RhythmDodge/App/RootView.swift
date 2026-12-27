@@ -22,7 +22,8 @@ struct RootView: View {
                     tint: flow.tint,
                     onFinish: { flow.finish(cleared: $0) },
                     onRestart: { flow.restart() },
-                    onQuit: { flow.showSelection() }
+                    onQuit: { flow.showSelection() },
+                    onTakeOver: { flow.start() }
                 )
                     .id(ObjectIdentifier(session))
             case .practice(let practice):

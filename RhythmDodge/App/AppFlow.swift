@@ -21,6 +21,7 @@ final class AppFlow {
         var rate = 1.0
         var course: CourseRun?
         var target: FriendTarget?
+        var isDemo = false
 
         var isEndless: Bool {
             song.id == Endless.id
@@ -37,6 +38,9 @@ final class AppFlow {
         }
 
         var introDetail: String {
+            if isDemo {
+                return "\(difficulty.title) 시범 · 잘 보고 따라 해 보세요"
+            }
             if let course {
                 return course.introText
             }
@@ -188,6 +192,10 @@ final class AppFlow {
         play(Selection(song: song, difficulty: difficulty), autoPlays: autoPlays)
     }
 
+    func watchDemo() {
+        play(Selection(song: song, difficulty: difficulty, isDemo: true), autoPlays: true)
+    }
+
     func startDaily(on date: Date = .now, autoPlays: Bool = false) {
         let daily = DailyChallenge(date: date)
         store.forgetDailies(except: daily.song)
@@ -226,7 +234,7 @@ final class AppFlow {
         } else if current?.isEndless == true {
             startEndless()
         } else if let current {
-            play(current, autoPlays: false)
+            play(current, autoPlays: current.isDemo)
         } else {
             start()
         }
@@ -356,6 +364,10 @@ final class AppFlow {
 
     func finish(cleared: Bool, on date: Date = .now) {
         guard case .playing(let session) = screen, let current else {
+            return
+        }
+        guard !current.isDemo else {
+            showSelection()
             return
         }
         var result = GameResult(
@@ -569,7 +581,7 @@ final class AppFlow {
             : Chart(song: selection.song, difficulty: selection.difficulty)
         let whole = (settings.mirrorsLanes ? original.mirrored() : original).paced(by: settings.noteSpeed)
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
-        let isUnranked = settings.neverFails || selection.sectionStart != nil
+        let isUnranked = settings.neverFails || selection.sectionStart != nil || selection.isDemo
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
         screen = .playing(
             makeSession(
@@ -586,7 +598,8 @@ final class AppFlow {
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
                 rules: selection.rules,
                 endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
-                target: isUnranked ? nil : selection.target
+                target: isUnranked ? nil : selection.target,
+                isDemo: selection.isDemo
             )
         )
     }
@@ -604,7 +617,8 @@ final class AppFlow {
         inputOffset: TimeInterval? = nil,
         rules: GameRules = GameRules(),
         endlessBest: Int? = nil,
-        target: FriendTarget? = nil
+        target: FriendTarget? = nil,
+        isDemo: Bool = false
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -620,7 +634,8 @@ final class AppFlow {
             startTime: startTime,
             rules: rules,
             endlessBest: endlessBest,
-            target: target
+            target: target,
+            isDemo: isDemo
         )
     }
 
