@@ -21,7 +21,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var score = 0
     private(set) var combo = 0
     private(set) var maxCombo = 0
-    private(set) var health = ScoreBoard.maximumHealth
+    private(set) var health: Int
     private(set) var obstacleHits = 0
     private(set) var blockedObstacles = 0
     private(set) var closeDodges = 0
@@ -39,6 +39,7 @@ struct ScoreBoard: Equatable, Sendable {
 
     init(rules: GameRules = GameRules()) {
         self.rules = rules
+        health = rules.startingHealth
     }
 
     func chaseText(best: Int, lead: Int? = nil) -> String? {

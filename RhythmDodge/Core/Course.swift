@@ -1,0 +1,76 @@
+import Foundation
+
+struct Course: Identifiable, Hashable, Sendable {
+    let id: String
+    let title: String
+    let songIDs: [String]
+
+    var songs: [Song] {
+        songIDs.compactMap { id in Song.library.first { $0.id == id } }
+    }
+
+    static let library: [Course] = [
+        Course(id: "stroll", title: "산책 코스", songIDs: ["dawn-walk", "neon-run", "summer-rain"]),
+        Course(id: "sprint", title: "질주 코스", songIDs: ["midnight-drive", "last-train", "red-wave"]),
+        Course(id: "storm", title: "폭풍 코스", songIDs: ["last-train", "red-wave", "star-storm"])
+    ]
+}
+
+struct CourseRun: Equatable, Sendable {
+    static let restHealing = 20
+
+    let course: Course
+    let difficulty: Difficulty
+    private(set) var results: [GameResult] = []
+    var best = 0
+    var isNewRecord = false
+
+    init(course: Course, difficulty: Difficulty) {
+        self.course = course
+        self.difficulty = difficulty
+    }
+
+    var total: Int {
+        results.reduce(0) { $0 + $1.board.score }
+    }
+
+    var isCleared: Bool {
+        results.count == course.songs.count && results.allSatisfy(\.cleared)
+    }
+
+    var isUnranked: Bool {
+        results.contains(where: \.isUnranked)
+    }
+
+    var nextSong: Song? {
+        guard results.allSatisfy(\.cleared), results.count < course.songs.count else {
+            return nil
+        }
+        return course.songs[results.count]
+    }
+
+    var health: Int {
+        guard let last = results.last else {
+            return ScoreBoard.maximumHealth
+        }
+        return min(last.board.health + Self.restHealing, ScoreBoard.maximumHealth)
+    }
+
+    var stepText: String {
+        "\(course.title) \(min(results.count + 1, course.songs.count))/\(course.songs.count) · \(difficulty.title)"
+    }
+
+    var recordText: String {
+        if isUnranked {
+            return "실패 없이 하기 · 기록 안 됨"
+        }
+        if !isCleared {
+            return "\(course.songs.count)곡을 모두 깨야 기록돼요"
+        }
+        return isNewRecord ? "신기록!" : "최고 점수 \(best.formatted())"
+    }
+
+    mutating func add(_ result: GameResult) {
+        results.append(result)
+    }
+}

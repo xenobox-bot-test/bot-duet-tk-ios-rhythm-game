@@ -10,6 +10,7 @@ final class AppFlow {
         case practice(Practice)
         case calibration(Calibration)
         case result(GameResult)
+        case course(CourseRun)
     }
 
     private struct Selection {
@@ -18,12 +19,22 @@ final class AppFlow {
         var dailyDate: Date?
         var sectionStart: TimeInterval?
         var rate = 1.0
+        var course: CourseRun?
 
         var rule: DailyRule {
             dailyDate.map { DailyChallenge(date: $0).rule } ?? .plain
         }
 
+        var rules: GameRules {
+            var rules = rule.rules
+            rules.startingHealth = course?.health ?? rules.startingHealth
+            return rules
+        }
+
         var introDetail: String {
+            if let course {
+                return course.stepText
+            }
             if sectionStart != nil {
                 return "구간 연습 · \(rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
             }
@@ -64,6 +75,7 @@ final class AppFlow {
     }
 
     @ObservationIgnored private var current: Selection?
+    @ObservationIgnored private var isAutoPlaying = false
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
     @ObservationIgnored private let settingsStore: SettingsStore
@@ -136,8 +148,18 @@ final class AppFlow {
         )
     }
 
+    func start(_ course: Course, autoPlays: Bool = false) {
+        let run = CourseRun(course: course, difficulty: difficulty)
+        guard let song = run.nextSong else {
+            return
+        }
+        play(Selection(song: song, difficulty: difficulty, course: run), autoPlays: autoPlays)
+    }
+
     func restart() {
-        if let current {
+        if let course = current?.course {
+            start(course.course)
+        } else if let current {
             play(current, autoPlays: false)
         } else {
             start()
@@ -256,7 +278,7 @@ final class AppFlow {
             result.isSection = true
             result.sectionStart = current.sectionStart
             result.sectionRate = current.rate
-            screen = .result(result)
+            show(result)
             return
         }
         if !cleared {
@@ -267,7 +289,7 @@ final class AppFlow {
             result.isUnranked = true
             recordStats(result, seconds: session.time)
             result.newAchievements = achievements.filter { !earned.contains($0) }
-            screen = .result(result)
+            show(result)
             return
         }
         result.previousPercent = store.farthestPercent(for: current.song, difficulty: current.difficulty)
@@ -281,12 +303,31 @@ final class AppFlow {
         recordStats(result, seconds: session.time)
         result.unlockedSkins = recordProgress(result, dailyDate: current.dailyDate)
         result.newAchievements = achievements.filter { !earned.contains($0) }
-        screen = .result(result)
+        show(result)
+    }
+
+    private func show(_ result: GameResult) {
+        guard var run = current?.course else {
+            screen = .result(result)
+            return
+        }
+        run.add(result)
+        if let song = run.nextSong {
+            play(Selection(song: song, difficulty: run.difficulty, course: run), autoPlays: isAutoPlaying)
+            return
+        }
+        run.isNewRecord = store.record(run)
+        run.best = store.best(for: run.course, difficulty: run.difficulty)
+        screen = .course(run)
     }
 
     func showSelection() {
         stopCurrentGame()
         screen = .select
+    }
+
+    func best(for course: Course) -> Int {
+        store.best(for: course, difficulty: difficulty)
     }
 
     func best(for song: Song) -> Int {
@@ -378,6 +419,7 @@ final class AppFlow {
     private func play(_ selection: Selection, autoPlays: Bool) {
         stopCurrentGame()
         current = selection
+        isAutoPlaying = autoPlays
         let whole = Chart(song: selection.song, difficulty: selection.difficulty).paced(by: settings.noteSpeed)
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil
@@ -395,7 +437,7 @@ final class AppFlow {
                 ),
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
-                rules: selection.rule.rules
+                rules: selection.rules
             )
         )
     }
@@ -439,7 +481,7 @@ final class AppFlow {
         case .playing(let session): session
         case .practice(let practice): practice.session
         case .calibration(let calibration): calibration.session
-        case .select, .result: nil
+        case .select, .result, .course: nil
         }
     }
 }
