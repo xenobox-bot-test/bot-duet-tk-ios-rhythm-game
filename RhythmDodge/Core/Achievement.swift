@@ -9,6 +9,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case closeDodges
     case streak
     case hour
+    case fevers
+    case course
+    case courses
 
     var id: String { rawValue }
 
@@ -24,6 +27,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .closeDodges: "간발의 차"
         case .streak: "일주일 개근"
         case .hour: "한 시간의 리듬"
+        case .fevers: "식지 않는 열기"
+        case .course: "첫 완주"
+        case .courses: "코스 마스터"
         }
     }
 
@@ -39,6 +45,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .closeDodges: "아슬아슬하게 100번 피하기"
         case .streak: "오늘의 도전 7일 연속"
         case .hour: "60분 플레이"
+        case .fevers: "피버 30번"
+        case .course: "코스 1번 완주"
+        case .courses: "코스 10번 완주"
         }
     }
 
@@ -54,15 +63,19 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .closeDodges: "wind"
         case .streak: "calendar"
         case .hour: "clock.fill"
+        case .fevers: "bolt.fill"
+        case .course: "flag.checkered"
+        case .courses: "medal.fill"
         }
     }
 
     var target: Int {
         switch self {
-        case .firstClear, .fullCombo: 1
+        case .firstClear, .fullCombo, .course: 1
         case .topRanks: 5
         case .streak: 7
-        case .flawless: 10
+        case .flawless, .courses: 10
+        case .fevers: 30
         case .regular: 50
         case .hour: 60
         case .combo, .closeDodges: 100
@@ -80,8 +93,21 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .closeDodges: stats.closeDodges
         case .streak: progress.bestStreak
         case .hour: Int(stats.seconds / 60)
+        case .fevers: stats.fevers
+        case .course, .courses: stats.courseClears
         }
         return min(count, target)
+    }
+
+    static func rewardText(for achievements: [Achievement], _ skins: [PlayerSkin]) -> String? {
+        let achievementText: String? = switch achievements.count {
+        case 0: nil
+        case 1: "새 업적: \(achievements[0].title)"
+        default: "새 업적 \(achievements.count)개"
+        }
+        let skinText = skins.isEmpty ? nil : "새 모양: \(skins.map(\.title).joined(separator: ", "))"
+        let parts = [achievementText, skinText].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     static func earned(with stats: PlayerStats, _ progress: PlayerProgress) -> [Achievement] {

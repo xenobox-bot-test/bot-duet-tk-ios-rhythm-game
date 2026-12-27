@@ -24,6 +24,7 @@ struct CourseRun: Equatable, Sendable {
     private(set) var results: [GameResult] = []
     var best = 0
     var isNewRecord = false
+    var courseAchievements: [Achievement] = []
 
     init(course: Course, difficulty: Difficulty) {
         self.course = course
@@ -40,6 +41,13 @@ struct CourseRun: Equatable, Sendable {
 
     var isUnranked: Bool {
         results.contains(where: \.isUnranked)
+    }
+
+    var rewardText: String? {
+        Achievement.rewardText(
+            for: results.flatMap(\.newAchievements) + courseAchievements,
+            results.flatMap(\.unlockedSkins)
+        )
     }
 
     var nextSong: Song? {
