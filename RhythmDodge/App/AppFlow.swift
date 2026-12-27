@@ -37,7 +37,7 @@ final class AppFlow {
 
         var introDetail: String {
             if let course {
-                return course.stepText
+                return course.introText
             }
             if isEndless {
                 return "갈수록 어려워져요. 얼마나 버틸 수 있나요?"

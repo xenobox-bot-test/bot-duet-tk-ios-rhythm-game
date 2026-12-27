@@ -7,8 +7,22 @@ struct CourseResultView: View {
     let onSelectSong: () -> Void
 
     var body: some View {
+        ScrollView {
+            summary
+                .padding(24)
+                .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            actions
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(.black)
+        }
+    }
+
+    private var summary: some View {
         VStack(spacing: 16) {
-            Spacer()
             Image(systemName: run.isCleared ? "flag.checkered" : "flag.slash.fill")
                 .font(.system(size: 56))
                 .foregroundStyle(run.isCleared ? Color.accentColor : .red)
@@ -64,7 +78,11 @@ struct CourseResultView: View {
                 .controlSize(.regular)
                 .accessibilityIdentifier("course-weakest")
             }
-            Spacer()
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 12) {
             ShareLink(item: run.shareText) {
                 Label("결과 공유", systemImage: "square.and.arrow.up")
                     .font(.subheadline.bold())
@@ -82,6 +100,5 @@ struct CourseResultView: View {
             .buttonStyle(.bordered)
         }
         .controlSize(.large)
-        .padding(24)
     }
 }

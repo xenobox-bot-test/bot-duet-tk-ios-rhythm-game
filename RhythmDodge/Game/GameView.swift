@@ -87,6 +87,7 @@ private struct IntroBanner: View {
                 .multilineTextAlignment(.center)
             Text(intro.detail)
                 .font(.headline)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
         }
         .padding(24)

@@ -70,6 +70,13 @@ struct CourseRun: Equatable, Sendable {
         "\(course.title) \(min(results.count + 1, course.songs.count))/\(course.songs.count) · \(difficulty.title)"
     }
 
+    var introText: String {
+        guard let last = results.last else {
+            return stepText
+        }
+        return "\(stepText)\n앞 곡 \(last.rank.rawValue)등급 · 체력 \(health)에서 시작"
+    }
+
     var recordText: String {
         if isUnranked {
             return "실패 없이 하기 · 기록 안 됨"
