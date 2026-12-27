@@ -160,6 +160,14 @@ struct ResultView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("weak-lane")
             }
+            if let tip = PlayTip.best(for: result.board) {
+                Label(tip.text, systemImage: "lightbulb.fill")
+                    .font(.subheadline)
+                    .frame(maxWidth: 320, alignment: .leading)
+                    .padding(14)
+                    .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
+                    .accessibilityIdentifier("tip")
+            }
             offsetSuggestion
             if result.topRuns.count > 1 {
                 TopRunsView(runs: result.topRuns, place: result.place)
