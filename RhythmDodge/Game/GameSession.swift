@@ -35,6 +35,7 @@ final class GameSession {
     init(
         chart: Chart,
         feedback: GameFeedback? = nil,
+        window: JudgementWindow = .standard,
         inputOffset: TimeInterval = 0,
         autoPlays: Bool = false,
         neverFails: Bool = false,
@@ -51,7 +52,12 @@ final class GameSession {
         self.rival = rival
         self.hue = hue
         self.feedback = feedback
-        engine = GameEngine(chart: chart, inputOffset: autoPlays ? 0 : inputOffset, neverFails: neverFails)
+        engine = GameEngine(
+            chart: chart,
+            window: window,
+            inputOffset: autoPlays ? 0 : inputOffset,
+            neverFails: neverFails
+        )
         autoPlayer = autoPlays ? AutoPlayer(chart: chart) : nil
         feedback?.onInterruption = { [weak self] in
             self?.interrupt()
