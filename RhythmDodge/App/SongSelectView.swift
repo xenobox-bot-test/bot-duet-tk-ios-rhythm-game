@@ -257,11 +257,15 @@ struct SongSelectView: View {
     private var startButtons: some View {
         if flow.isNewcomer {
             practiceButton(title: "처음이신가요? 연습하기")
-            startButton
+            HStack(spacing: 12) {
+                demoButton
+                startButton
+            }
         } else {
             HStack(spacing: 12) {
                 practiceButton(title: "연습")
                     .fixedSize(horizontal: true, vertical: false)
+                demoButton
                 startButton
             }
         }
@@ -277,6 +281,19 @@ struct SongSelectView: View {
         }
         .buttonStyle(.bordered)
         .accessibilityIdentifier("practice")
+    }
+
+    private var demoButton: some View {
+        Button {
+            flow.watchDemo()
+        } label: {
+            Text("시범")
+                .font(.subheadline.bold())
+        }
+        .buttonStyle(.bordered)
+        .fixedSize(horizontal: true, vertical: false)
+        .accessibilityLabel("시범 보기")
+        .accessibilityIdentifier("demo")
     }
 
     private var startButton: some View {

@@ -6,6 +6,7 @@ struct GameView: View {
     @Binding var settings: GameSettings
     let onRestart: () -> Void
     let onQuit: () -> Void
+    let onTakeOver: () -> Void
     @State private var scene: GameScene
     @Environment(\.scenePhase) private var scenePhase
 
@@ -16,12 +17,14 @@ struct GameView: View {
         tint: PlayerTint,
         onFinish: @escaping (Bool) -> Void,
         onRestart: @escaping () -> Void,
-        onQuit: @escaping () -> Void
+        onQuit: @escaping () -> Void,
+        onTakeOver: @escaping () -> Void = {}
     ) {
         self.session = session
         _settings = settings
         self.onRestart = onRestart
         self.onQuit = onQuit
+        self.onTakeOver = onTakeOver
         let scene = GameScene(
             session: session,
             size: CGSize(width: 390, height: 844),
@@ -50,6 +53,7 @@ struct GameView: View {
                 isFever: session.isFever,
                 progress: session.progress,
                 survival: session.survivalText,
+                onTakeOver: session.isDemo ? onTakeOver : nil,
                 onPause: { session.pause() }
             )
             if let intro = session.intro, session.state.phase == .running {
