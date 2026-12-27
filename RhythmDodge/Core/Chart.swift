@@ -90,6 +90,17 @@ struct Chart: Equatable, Sendable {
         )
     }
 
+    func mirrored() -> Chart {
+        Chart(
+            notes: notes.map { note in
+                Note(id: note.id, kind: note.kind, lane: note.lane.mirrored, time: note.time, hold: note.hold)
+            },
+            approachTime: approachTime,
+            duration: duration,
+            beatDuration: beatDuration
+        )
+    }
+
     func played(at rate: Double) -> Chart {
         Chart(
             notes: notes.map { note in

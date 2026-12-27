@@ -157,7 +157,7 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertEqual(music.value as? String, after)
         XCTAssertTrue(fast.isSelected)
 
-        app.swipeUp()
+        app.swipeUp(velocity: .fast)
         let calibrate = app.buttons["calibrate"]
         XCTAssertTrue(calibrate.waitForExistence(timeout: 10))
         calibrate.tap()

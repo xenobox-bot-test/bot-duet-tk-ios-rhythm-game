@@ -506,7 +506,7 @@ final class AppFlow {
         let original = selection.isEndless
             ? Endless.chart(for: selection.song)
             : Chart(song: selection.song, difficulty: selection.difficulty)
-        let whole = original.paced(by: settings.noteSpeed)
+        let whole = (settings.mirrorsLanes ? original.mirrored() : original).paced(by: settings.noteSpeed)
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
