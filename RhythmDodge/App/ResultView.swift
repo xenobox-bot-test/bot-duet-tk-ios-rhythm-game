@@ -14,6 +14,7 @@ struct ResultView: View {
     @State private var appliedOffset: Int?
     @State private var isRevealed = false
     @State private var card: Image?
+    @AppStorage("result.details") private var showsDetails = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -140,7 +141,55 @@ struct ResultView: View {
                     .accessibilityIdentifier("unlocked")
             }
 
+            Text(result.summaryText)
+                .font(.subheadline.bold())
+                .monospacedDigit()
+                .accessibilityIdentifier("summary-line")
+            if let tip = PlayTip.best(for: result.board) {
+                Label(tip.text, systemImage: "lightbulb.fill")
+                    .font(.subheadline)
+                    .frame(maxWidth: 320, alignment: .leading)
+                    .padding(14)
+                    .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
+                    .accessibilityIdentifier("tip")
+            }
+            offsetSuggestion
+            if result.topRuns.count > 1 {
+                TopRunsView(runs: result.topRuns, place: result.place, showsTime: result.survivedSeconds != nil)
+            }
+            Button {
+                withAnimation(reduceMotion ? nil : .default) {
+                    showsDetails.toggle()
+                }
+            } label: {
+                Label(showsDetails ? "간단히 보기" : "자세히 보기", systemImage: showsDetails ? "chevron.up" : "chevron.down")
+                    .font(.subheadline.bold())
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .accessibilityIdentifier("details")
+            if showsDetails {
+                details
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var details: some View {
+        VStack(spacing: 14) {
             TimingChart(points: result.board.timeline)
+            if let timing = result.timingSummary {
+                Text("평균 타이밍 \(timing)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("timing-summary")
+            }
+            if let change = result.accuracyChangeText {
+                Text(change)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("accuracy-change")
+            }
             Grid(horizontalSpacing: 14, verticalSpacing: 8) {
                 row(
                     ("정확도", result.board.accuracy.formatted(.percent.precision(.fractionLength(1)))),
@@ -160,38 +209,14 @@ struct ResultView: View {
                 )
             }
             .font(.subheadline)
-            if let change = result.accuracyChangeText {
-                Text(change)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("accuracy-change")
-            }
-            if let timing = result.timingSummary {
-                Text("평균 타이밍 \(timing)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("timing-summary")
-            }
+            LaneAccuracyView(board: result.board)
             if let weak = result.board.weakLane {
                 Text("\(weak.lane.title) 레인에서 \(weak.misses)번 놓쳤어요")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("weak-lane")
             }
-            if let tip = PlayTip.best(for: result.board) {
-                Label(tip.text, systemImage: "lightbulb.fill")
-                    .font(.subheadline)
-                    .frame(maxWidth: 320, alignment: .leading)
-                    .padding(14)
-                    .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
-                    .accessibilityIdentifier("tip")
-            }
-            offsetSuggestion
-            if result.topRuns.count > 1 {
-                TopRunsView(runs: result.topRuns, place: result.place, showsTime: result.survivedSeconds != nil)
-            }
         }
-        .frame(maxWidth: .infinity)
     }
 
     private var slowSectionButton: some View {

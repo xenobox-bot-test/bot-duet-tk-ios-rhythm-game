@@ -187,11 +187,17 @@ final class GameFlowUITests: XCTestCase {
         capture("4-result", of: app)
         assertSeparate(
             [outcome, app.staticTexts["rank"], app.staticTexts["final-score"], app.staticTexts["best-score"],
-             app.staticTexts["full-combo"],
-             app.otherElements["timing-chart"], app.staticTexts["timing-summary"], app.buttons["share"],
+             app.staticTexts["full-combo"], app.staticTexts["summary-line"], app.buttons["details"], app.buttons["share"],
              app.buttons["retry"], app.buttons["select-song"], app.buttons["next-song"]],
             in: app
         )
+        let chart = app.otherElements["timing-chart"]
+        if !chart.exists {
+            app.buttons["details"].tap()
+        }
+        XCTAssertTrue(chart.waitForExistence(timeout: 10))
+        assertSeparate([app.staticTexts["summary-line"], app.buttons["details"], chart, app.staticTexts["timing-summary"]], in: app)
+        capture("15-details", of: app)
 
         app.buttons["retry"].tap()
         XCTAssertTrue(app.buttons["pause"].waitForExistence(timeout: 10))

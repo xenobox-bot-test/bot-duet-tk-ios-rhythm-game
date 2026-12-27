@@ -22,6 +22,13 @@ final class UsualAccuracyTests: XCTestCase {
         XCTAssertNil(PlayerStats().usualAccuracy)
     }
 
+    func testOneLineSumsUpTheGame() {
+        let played = result(perfects: 3, misses: 1)
+        let accuracy = 0.75.formatted(.percent.precision(.fractionLength(1)))
+        XCTAssertEqual(played.summaryText, "정확도 \(accuracy) · 최대 3콤보")
+        XCTAssertEqual(played.cardDetail, "보통 · \(played.summaryText)")
+    }
+
     func testTheTextSaysHowFarFromTheAverage() {
         XCTAssertNil(result(perfects: 1, misses: 0).accuracyChangeText)
         XCTAssertEqual(result(perfects: 1, misses: 0, usual: 0.9).accuracyChangeText, "정확도가 최근 5판 평균보다 10%p 높아요")

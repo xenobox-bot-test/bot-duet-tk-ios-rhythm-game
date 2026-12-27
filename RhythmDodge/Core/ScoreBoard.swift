@@ -86,6 +86,15 @@ struct ScoreBoard: Equatable, Sendable {
         hitCount > 0 ? offsetTotal / Double(hitCount) : nil
     }
 
+    func accuracy(in lane: Lane) -> Double? {
+        let judgements = timeline.filter { $0.lane == lane }.map(\.judgement)
+        guard !judgements.isEmpty else {
+            return nil
+        }
+        let earned = judgements.reduce(0.0) { $0 + ($1 == .perfect ? 1 : $1 == .good ? 0.6 : 0) }
+        return earned / Double(judgements.count)
+    }
+
     var weakLane: (lane: Lane, misses: Int)? {
         let missed = timeline.filter { $0.judgement == .miss }.compactMap(\.lane)
         let counts = Lane.allCases.map { lane in (lane: lane, misses: missed.filter { $0 == lane }.count) }
