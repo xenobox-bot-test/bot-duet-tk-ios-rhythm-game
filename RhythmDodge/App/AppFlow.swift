@@ -56,6 +56,7 @@ final class AppFlow {
     private(set) var tint = PlayerTint.white
     private(set) var stats: PlayerStats
     private(set) var isReminderDenied = false
+    private(set) var pinnedSongIDs: Set<String>
 
     private(set) var song: Song {
         didSet {
@@ -120,6 +121,7 @@ final class AppFlow {
         self.selectionStore = selectionStore
         song = selectionStore?.song ?? Song.library[0]
         difficulty = selectionStore?.difficulty ?? .normal
+        pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
         self.reminders = reminders
         self.preview = preview
         progress = progressStore.load()
@@ -144,6 +146,19 @@ final class AppFlow {
         }
         previewedSong = song
         preview?.play(song)
+    }
+
+    var songs: [Song] {
+        Song.library.filter { isPinned($0) } + Song.library.filter { !isPinned($0) }
+    }
+
+    func isPinned(_ song: Song) -> Bool {
+        pinnedSongIDs.contains(song.id)
+    }
+
+    func togglePin() {
+        pinnedSongIDs.formSymmetricDifference([song.id])
+        selectionStore?.save(pinnedSongIDs: pinnedSongIDs)
     }
 
     func stopPreview() {
@@ -215,10 +230,10 @@ final class AppFlow {
     }
 
     var nextSong: Song {
-        guard let current, let index = Song.library.firstIndex(of: current.song) else {
+        guard let current, let index = songs.firstIndex(of: current.song) else {
             return song
         }
-        return Song.library[(index + 1) % Song.library.count]
+        return songs[(index + 1) % songs.count]
     }
 
     func startNextSong() {

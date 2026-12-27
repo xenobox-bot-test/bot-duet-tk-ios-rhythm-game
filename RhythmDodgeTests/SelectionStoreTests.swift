@@ -42,6 +42,26 @@ final class SelectionStoreTests: XCTestCase {
         }
     }
 
+    func testPinnedSongsComeFirstAndStayPinned() throws {
+        try withDefaults { defaults in
+            let flow = makeFlow(defaults)
+            XCTAssertEqual(flow.songs, Song.library)
+            flow.select(Song.library[4])
+            flow.togglePin()
+            flow.select(Song.library[2])
+            flow.togglePin()
+            XCTAssertEqual(flow.songs.prefix(3), [Song.library[2], Song.library[4], Song.library[0]])
+            XCTAssertEqual(Set(flow.songs), Set(Song.library))
+            XCTAssertEqual(makeFlow(defaults).songs, flow.songs)
+
+            flow.start()
+            XCTAssertEqual(flow.nextSong, Song.library[4])
+            flow.togglePin()
+            XCTAssertFalse(flow.isPinned(Song.library[2]))
+            XCTAssertEqual(flow.songs.first, Song.library[4])
+        }
+    }
+
     func testMovingOnFromAResultIsRememberedToo() throws {
         try withDefaults { defaults in
             let flow = makeFlow(defaults)
