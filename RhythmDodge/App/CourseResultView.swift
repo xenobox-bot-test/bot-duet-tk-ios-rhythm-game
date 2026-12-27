@@ -3,6 +3,7 @@ import SwiftUI
 struct CourseResultView: View {
     let run: CourseRun
     let onRetry: () -> Void
+    let onPractice: (Song) -> Void
     let onSelectSong: () -> Void
 
     var body: some View {
@@ -52,7 +53,23 @@ struct CourseResultView: View {
             }
             .padding(16)
             .background(.white.opacity(0.08), in: .rect(cornerRadius: 14))
+            if let song = run.weakestSong {
+                Button {
+                    onPractice(song)
+                } label: {
+                    Label("\(song.title)만 다시 해 보기", systemImage: "scope")
+                        .font(.subheadline.bold())
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.regular)
+                .accessibilityIdentifier("course-weakest")
+            }
             Spacer()
+            ShareLink(item: run.shareText) {
+                Label("결과 공유", systemImage: "square.and.arrow.up")
+                    .font(.subheadline.bold())
+            }
+            .accessibilityIdentifier("course-share")
             Button(action: onRetry) {
                 Text("코스 다시 하기").frame(maxWidth: .infinity)
             }

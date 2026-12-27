@@ -80,6 +80,24 @@ struct CourseRun: Equatable, Sendable {
         return isNewRecord ? "신기록!" : "최고 점수 \(best.formatted())"
     }
 
+    var shareText: String {
+        let songs = results
+            .map { "\($0.song.title) \($0.rank.rawValue)" }
+            .joined(separator: ", ")
+        let outcome = isCleared ? "완주" : "\(results.filter(\.cleared).count)/\(course.songs.count)곡"
+        let text = "Rhythm Dodge \(course.title)(\(difficulty.title)) \(outcome) · \(total.formatted())점 · \(songs)"
+        return isUnranked ? "\(text) · 실패 없이 하기" : text
+    }
+
+    var weakestSong: Song? {
+        guard results.count > 1,
+              let weakest = results.min(by: { $0.board.accuracy < $1.board.accuracy }),
+              weakest.rank != .s else {
+            return nil
+        }
+        return weakest.song
+    }
+
     mutating func add(_ result: GameResult) {
         results.append(result)
     }
