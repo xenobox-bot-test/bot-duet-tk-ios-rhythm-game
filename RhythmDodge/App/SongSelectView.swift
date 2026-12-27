@@ -10,6 +10,7 @@ struct SongSelectView: View {
     @State private var chosenCourse: Course?
     @State private var showsWordSong = false
     @State private var chosenWordSong: Song?
+    @State private var friendTarget: FriendTarget?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -40,6 +41,7 @@ struct SongSelectView: View {
         .sheet(isPresented: $showsWordSong, onDismiss: startChosenWordSong) {
             WordSongView(recent: flow.recentWords, difficulty: flow.difficulty, best: { flow.best(for: $0) }) {
                 chosenWordSong = $0
+                friendTarget = $1
             }
         }
         .sheet(isPresented: $showsStats) {
@@ -65,7 +67,7 @@ struct SongSelectView: View {
             return
         }
         chosenWordSong = nil
-        flow.startWordSong(song)
+        flow.startWordSong(song, target: friendTarget)
     }
 
     private func calibrateIfWanted() {

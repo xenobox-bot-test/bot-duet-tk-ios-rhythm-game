@@ -63,6 +63,7 @@ struct GameResult: Equatable, Sendable {
     var finishedMissions: [DailyMission] = []
     var newLevel: PlayerLevel?
     var usualAccuracy: Double?
+    var target: FriendTarget?
 
     var outcomeText: String {
         guard !isSection else {

@@ -20,6 +20,7 @@ final class AppFlow {
         var sectionStart: TimeInterval?
         var rate = 1.0
         var course: CourseRun?
+        var target: FriendTarget?
 
         var isEndless: Bool {
             song.id == Endless.id
@@ -262,10 +263,10 @@ final class AppFlow {
         start()
     }
 
-    func startWordSong(_ song: Song, autoPlays: Bool = false) {
+    func startWordSong(_ song: Song, target: FriendTarget? = nil, autoPlays: Bool = false) {
         recentWords = WordSong.adding(song.title, to: recentWords)
         selectionStore?.save(recentWords: recentWords)
-        play(Selection(song: song, difficulty: difficulty), autoPlays: autoPlays)
+        play(Selection(song: song, difficulty: difficulty, target: target), autoPlays: autoPlays)
     }
 
     func startAlone(_ song: Song) {
@@ -384,6 +385,7 @@ final class AppFlow {
             show(result)
             return
         }
+        result.target = session.target
         result.previousPercent = store.farthestPercent(for: current.song, difficulty: current.difficulty)
         result.previousBest = store.best(for: current.song, difficulty: current.difficulty)
         result.place = store.addRun(result, on: date)
@@ -566,7 +568,8 @@ final class AppFlow {
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
                 rules: selection.rules,
-                endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil
+                endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
+                target: isUnranked ? nil : selection.target
             )
         )
     }
@@ -583,7 +586,8 @@ final class AppFlow {
         window: JudgementWindow = .standard,
         inputOffset: TimeInterval? = nil,
         rules: GameRules = GameRules(),
-        endlessBest: Int? = nil
+        endlessBest: Int? = nil,
+        target: FriendTarget? = nil
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -598,7 +602,8 @@ final class AppFlow {
             intro: intro,
             startTime: startTime,
             rules: rules,
-            endlessBest: endlessBest
+            endlessBest: endlessBest,
+            target: target
         )
     }
 

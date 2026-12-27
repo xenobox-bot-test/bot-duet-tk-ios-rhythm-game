@@ -44,6 +44,7 @@ struct GameView: View {
                 board: session.board,
                 best: session.best,
                 lead: session.lead,
+                target: session.target,
                 isFever: session.isFever,
                 progress: session.progress,
                 survival: session.survivalText,

@@ -4,8 +4,9 @@ struct WordSongView: View {
     let recent: [String]
     let difficulty: Difficulty
     let best: (Song) -> Int
-    let onStart: (Song) -> Void
+    let onStart: (Song, FriendTarget?) -> Void
     @State private var word = ""
+    @State private var friendScore = ""
     @FocusState private var isTyping: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -42,12 +43,17 @@ struct WordSongView: View {
                                     .monospacedDigit()
                             }
                         }
+                        TextField("친구 점수 (없어도 돼요)", text: $friendScore)
+                            .keyboardType(.numberPad)
+                            .accessibilityIdentifier("friend-score")
                         Button("\(difficulty.title) 난이도로 시작") {
-                            onStart(song)
+                            onStart(song, FriendTarget(text: friendScore))
                             dismiss()
                         }
                         .font(.headline)
                         .accessibilityIdentifier("word-start")
+                    } footer: {
+                        Text("친구 점수를 넣으면 플레이하는 동안 얼마나 남았는지 보여 줘요. 난이도도 친구와 똑같이 맞추세요.")
                     }
                 }
                 let others = recent.filter { $0 != word }
