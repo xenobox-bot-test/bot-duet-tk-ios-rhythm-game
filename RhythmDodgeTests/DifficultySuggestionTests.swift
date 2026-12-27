@@ -19,11 +19,13 @@ final class DifficultySuggestionTests: XCTestCase {
     func testRankSLeadsToTheNextDifficulty() {
         XCTAssertEqual(result(.easy).suggestedDifficulty, .normal)
         XCTAssertEqual(result(.normal).suggestedDifficulty, .hard)
-        XCTAssertNil(result(.hard).suggestedDifficulty)
+        XCTAssertEqual(result(.hard).suggestedDifficulty, .master)
+        XCTAssertNil(result(.master).suggestedDifficulty)
         XCTAssertNil(result(.easy, misses: 5).suggestedDifficulty)
     }
 
     func testAnEarlyFailureLeadsToAnEasierGame() {
+        XCTAssertEqual(result(.master, cleared: false, progress: 0.25).suggestedDifficulty, .hard)
         XCTAssertEqual(result(.hard, cleared: false, progress: 0.25).suggestedDifficulty, .normal)
         XCTAssertEqual(result(.normal, cleared: false, progress: 0.5).suggestedDifficulty, .easy)
         XCTAssertNil(result(.easy, cleared: false, progress: 0.25).suggestedDifficulty)

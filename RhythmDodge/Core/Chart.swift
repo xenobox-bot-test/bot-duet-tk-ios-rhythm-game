@@ -149,7 +149,11 @@ private extension Difficulty {
     }
 
     var offbeatRate: Double {
-        self == .hard ? 0.3 : 0
+        switch self {
+        case .easy, .normal: 0
+        case .hard: 0.3
+        case .master: 0.5
+        }
     }
 
     var obstacleRate: Double {
@@ -157,10 +161,15 @@ private extension Difficulty {
         case .easy: 0.35
         case .normal: 0.45
         case .hard: 0.7
+        case .master: 0.9
         }
     }
 
     var doubleWallRate: Double {
-        self == .hard ? 0.35 : 0
+        switch self {
+        case .easy, .normal: 0
+        case .hard: 0.35
+        case .master: 0.6
+        }
     }
 }

@@ -102,7 +102,7 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(daily.waitForExistence(timeout: 20))
         assertSeparate(
             [app.buttons["skins"], app.buttons["settings"], daily, app.buttons["song-neon-run"], app.buttons["song-midnight-drive"],
-             app.buttons["song-red-wave"], app.buttons["쉬움"], app.buttons["practice"], app.buttons["start"]],
+             app.buttons["song-red-wave"], app.buttons["쉬움"], app.buttons["마스터"], app.buttons["practice"], app.buttons["start"]],
             in: app
         )
         capture("8-daily", of: app)
