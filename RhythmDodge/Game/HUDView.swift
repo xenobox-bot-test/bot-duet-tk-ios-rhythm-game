@@ -8,7 +8,8 @@ struct HUDView: View {
     let isFever: Bool
     let progress: Double
     let survival: String?
-    let onTakeOver: (() -> Void)?
+    let watching: Watching?
+    let onTakeOver: () -> Void
     let onPause: () -> Void
     @State private var pops = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -27,13 +28,13 @@ struct HUDView: View {
                 .accessibilityLabel("일시정지")
                 .accessibilityIdentifier("pause")
             }
-            if let onTakeOver {
+            if let watching {
                 HStack {
-                    Label("시범", systemImage: "play.rectangle.fill")
+                    Label(watching.title, systemImage: "play.rectangle.fill")
                         .font(.subheadline.bold())
                         .foregroundStyle(Color.accentColor)
                     Spacer()
-                    Button("내가 해 볼게요", action: onTakeOver)
+                    Button(watching.leaveTitle, action: onTakeOver)
                         .font(.subheadline.bold())
                         .buttonStyle(.bordered)
                         .accessibilityIdentifier("take-over")

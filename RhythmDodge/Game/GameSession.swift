@@ -28,7 +28,11 @@ final class GameSession {
     @ObservationIgnored let rules: GameRules
     @ObservationIgnored let endlessBest: Int?
     @ObservationIgnored let target: FriendTarget?
-    @ObservationIgnored let isDemo: Bool
+    @ObservationIgnored let watching: Watching?
+    @ObservationIgnored private(set) var inputs: [PlayedInput] = []
+    @ObservationIgnored private var replayedInputs: [PlayedInput]
+    @ObservationIgnored private let window: JudgementWindow
+    @ObservationIgnored private let inputOffset: TimeInterval
     @ObservationIgnored private(set) var pace = ScorePace()
     @ObservationIgnored private let rival: ScorePace?
     @ObservationIgnored private var engine: GameEngine
@@ -53,9 +57,13 @@ final class GameSession {
         rules: GameRules = GameRules(),
         endlessBest: Int? = nil,
         target: FriendTarget? = nil,
-        isDemo: Bool = false
+        watching: Watching? = nil,
+        replayedInputs: [PlayedInput] = []
     ) {
-        self.isDemo = isDemo
+        self.watching = watching
+        self.replayedInputs = replayedInputs
+        self.window = window
+        self.inputOffset = inputOffset
         self.startTime = startTime
         self.endlessBest = endlessBest
         self.target = target
@@ -108,7 +116,31 @@ final class GameSession {
     }
 
     var practiceStart: TimeInterval? {
-        isDemo || isEndless || startTime > 0 ? nil : chart.sectionStart(before: engine.time)
+        watching != nil || isEndless || startTime > 0 ? nil : chart.sectionStart(before: engine.time)
+    }
+
+    var isDemo: Bool {
+        watching == .demo
+    }
+
+    func makeReplay(intro: Intro, feedback: GameFeedback?) -> GameSession? {
+        guard !inputs.isEmpty else {
+            return nil
+        }
+        return GameSession(
+            chart: chart,
+            feedback: feedback,
+            window: window,
+            inputOffset: inputOffset,
+            neverFails: neverFails,
+            hue: hue,
+            intro: intro,
+            startTime: startTime,
+            rules: rules,
+            endlessBest: endlessBest,
+            watching: .replay,
+            replayedInputs: inputs
+        )
     }
 
     var neverFails: Bool {
@@ -134,6 +166,7 @@ final class GameSession {
         for move in autoPlayer?.movesDue(at: time) ?? [] {
             events += engine.tap(move.lane, at: move.time)
         }
+        events += replayInputs(until: time)
         events += engine.advance(to: time)
         publish(events)
         if beats.reachesNewBeat(at: engine.time), engine.phase == .playing {
@@ -149,19 +182,23 @@ final class GameSession {
     }
 
     func tap(_ lane: Lane, at now: TimeInterval) -> [GameEvent] {
-        guard state.acceptsInput, autoPlayer == nil else {
+        guard state.acceptsInput, autoPlayer == nil, watching == nil else {
             return []
         }
-        let events = engine.tap(lane, at: clock.elapsed(at: now))
+        let time = clock.elapsed(at: now)
+        remember(.tap, lane, at: time)
+        let events = engine.tap(lane, at: time)
         publish(events)
         return events
     }
 
     func release(_ lane: Lane, at now: TimeInterval) -> [GameEvent] {
-        guard state.acceptsInput, autoPlayer == nil else {
+        guard state.acceptsInput, autoPlayer == nil, watching == nil else {
             return []
         }
-        let events = engine.release(lane, at: clock.elapsed(at: now))
+        let time = clock.elapsed(at: now)
+        remember(.release, lane, at: time)
+        let events = engine.release(lane, at: time)
         publish(events)
         return events
     }
@@ -197,6 +234,24 @@ final class GameSession {
 
     func stop() {
         feedback?.stop()
+    }
+
+    private func remember(_ action: PlayedInput.Action, _ lane: Lane, at time: TimeInterval) {
+        inputs.append(
+            PlayedInput(action: action, lane: lane, inputTime: time, engineTime: max(time, engine.time))
+        )
+    }
+
+    private func replayInputs(until time: TimeInterval) -> [GameEvent] {
+        let due = replayedInputs.prefix { $0.engineTime <= time }
+        replayedInputs.removeFirst(due.count)
+        return due.flatMap { input in
+            let events = engine.advance(to: input.engineTime)
+            switch input.action {
+            case .tap: return events + engine.tap(input.lane, at: input.inputTime)
+            case .release: return events + engine.release(input.lane, at: input.inputTime)
+            }
+        }
     }
 
     private func updateState(at now: TimeInterval) {

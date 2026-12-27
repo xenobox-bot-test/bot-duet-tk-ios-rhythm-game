@@ -57,7 +57,8 @@ struct GameView: View {
                 isFever: session.isFever,
                 progress: session.progress,
                 survival: session.survivalText,
-                onTakeOver: session.isDemo ? onTakeOver : nil,
+                watching: session.watching,
+                onTakeOver: onTakeOver,
                 onPause: { session.pause() }
             )
             if let intro = session.intro, session.state.phase == .running {
