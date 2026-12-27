@@ -595,6 +595,10 @@ final class AppFlow {
         )
     }
 
+    func weeklyGoalText(on date: Date) -> String? {
+        settings.weeklyGoal.text(for: stats.playCalendar(endingOn: date))
+    }
+
     func missions(on date: Date) -> [MissionStatus] {
         missionStore.statuses(on: date, with: stats)
     }
@@ -624,7 +628,10 @@ final class AppFlow {
         let before = level
         result.usualAccuracy = stats.usualAccuracy
         stats.add(result, seconds: seconds)
+        let hadReachedGoal = settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         stats.addPlay(on: date)
+        result.reachesWeeklyGoal = !hadReachedGoal
+            && settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
         stats.addMissions(result.finishedMissions.count)
         statsStore.save(stats)

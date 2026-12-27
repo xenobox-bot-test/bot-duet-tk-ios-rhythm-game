@@ -4,6 +4,7 @@ struct StatsView: View {
     let stats: PlayerStats
     let progress: PlayerProgress
     let records: [SongRecord]
+    @Binding var weeklyGoal: WeeklyGoal
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -72,6 +73,17 @@ struct StatsView: View {
                     Label(calendar.weekText, systemImage: "calendar")
                         .font(.subheadline)
                         .accessibilityIdentifier("week-text")
+                    Picker("한 주에 플레이할 날", selection: $weeklyGoal) {
+                        ForEach(WeeklyGoal.allCases) { goal in
+                            Text(goal.title).tag(goal)
+                        }
+                    }
+                    .accessibilityIdentifier("weekly-goal-picker")
+                    if let text = weeklyGoal.text(for: calendar) {
+                        Text(text)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             if stats.accuracyTrend.count > 1 {

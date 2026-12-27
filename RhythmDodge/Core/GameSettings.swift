@@ -34,6 +34,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var neverFails = false
     var remindsDaily = false
     var reminderHour = 20
+    var weeklyGoal = WeeklyGoal.off
     private(set) var inputOffsetMilliseconds = 0
     private(set) var musicPercent = 100
     private(set) var effectsPercent = 100
@@ -97,6 +98,7 @@ extension GameSettings {
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily
         reminderHour = try values.decodeIfPresent(Int.self, forKey: .reminderHour) ?? reminderHour
+        weeklyGoal = (try? values.decodeIfPresent(WeeklyGoal.self, forKey: .weeklyGoal)) ?? weeklyGoal
         setMusic(percent: try values.decodeIfPresent(Int.self, forKey: .musicPercent) ?? musicPercent)
         setEffects(percent: try values.decodeIfPresent(Int.self, forKey: .effectsPercent) ?? effectsPercent)
         setInputOffset(milliseconds: try values.decodeIfPresent(Int.self, forKey: .inputOffsetMilliseconds) ?? 0)

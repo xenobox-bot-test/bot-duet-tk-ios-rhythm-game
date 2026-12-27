@@ -44,12 +44,24 @@ struct PlayCalendar: Equatable, Sendable {
         weeks.joined().compactMap { $0 }.filter { $0.plays > 0 }.count
     }
 
+    var activeDaysThisWeek: Int {
+        thisWeek.filter { $0.plays > 0 }.count
+    }
+
+    var openDaysThisWeek: Int {
+        7 - thisWeek.count + (thisWeek.last?.plays == 0 ? 1 : 0)
+    }
+
+    private var thisWeek: [Day] {
+        weeks[Self.weekCount - 1].compactMap { $0 }
+    }
+
     var summary: String {
         "최근 \(Self.weekCount)주 가운데 \(activeDays)일 플레이"
     }
 
     var weekText: String {
-        let week = weeks[Self.weekCount - 1].compactMap { $0?.plays }
+        let week = thisWeek.map(\.plays)
         let before = weeks[Self.weekCount - 2].prefix(week.count).compactMap { $0?.plays }
         let plays = week.reduce(0, +)
         let change = plays - before.reduce(0, +)
