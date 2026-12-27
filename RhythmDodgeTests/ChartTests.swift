@@ -52,14 +52,14 @@ final class ChartTests: XCTestCase {
         }
     }
 
-    func testOnlyHardChartsBlockTwoLanesAndLeaveTheNextNoteOpen() {
+    func testOnlyHardAndMasterChartsBlockTwoLanesAndLeaveTheNextNoteOpen() {
         for song in Song.library {
             for difficulty in Difficulty.allCases {
                 let name = "\(song.id)-\(difficulty.rawValue)"
                 let notes = Chart(song: song, difficulty: difficulty).notes
                 let walls = Dictionary(grouping: notes.filter { $0.kind == .obstacle }, by: \.time)
                 let doubles = walls.filter { $0.value.count > 1 }
-                XCTAssertEqual(doubles.isEmpty, difficulty != .hard, name)
+                XCTAssertEqual(doubles.isEmpty, [.easy, .normal].contains(difficulty), name)
                 XCTAssertLessThan(doubles.count, walls.count, name)
                 for (time, pair) in doubles {
                     let next = notes.first { $0.time > time && $0.kind.isHittable }
@@ -76,7 +76,14 @@ final class ChartTests: XCTestCase {
             let counts = Difficulty.allCases.map { Chart(song: song, difficulty: $0).notes.count }
             XCTAssertEqual(counts, counts.sorted(), song.id)
             XCTAssertLessThan(counts[0], counts[2], song.id)
+            XCTAssertLessThan(counts[2], counts[3], song.id)
         }
+    }
+
+    func testHarderDifficultyShowsNotesLater() {
+        let times = Difficulty.allCases.map(\.approachTime)
+        XCTAssertEqual(times, times.sorted(by: >))
+        XCTAssertEqual(Set(times).count, Difficulty.allCases.count)
     }
 
     func testAutoPlayerClearsEveryChartPerfectly() {

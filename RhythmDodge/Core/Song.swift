@@ -59,6 +59,7 @@ enum Difficulty: String, CaseIterable, Identifiable, Codable, Sendable {
     case easy
     case normal
     case hard
+    case master
 
     var id: String { rawValue }
 
@@ -67,6 +68,7 @@ enum Difficulty: String, CaseIterable, Identifiable, Codable, Sendable {
         case .easy: "쉬움"
         case .normal: "보통"
         case .hard: "어려움"
+        case .master: "마스터"
         }
     }
 
@@ -74,7 +76,8 @@ enum Difficulty: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .easy: .normal
         case .normal: .hard
-        case .hard: nil
+        case .hard: .master
+        case .master: nil
         }
     }
 
@@ -83,6 +86,7 @@ enum Difficulty: String, CaseIterable, Identifiable, Codable, Sendable {
         case .easy: nil
         case .normal: .easy
         case .hard: .normal
+        case .master: .hard
         }
     }
 
@@ -91,6 +95,7 @@ enum Difficulty: String, CaseIterable, Identifiable, Codable, Sendable {
         case .easy: 2.0
         case .normal: 1.6
         case .hard: 1.2
+        case .master: 1.0
         }
     }
 }
