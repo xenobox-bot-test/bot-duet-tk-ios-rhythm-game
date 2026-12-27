@@ -22,7 +22,13 @@ struct GameView: View {
         _settings = settings
         self.onRestart = onRestart
         self.onQuit = onQuit
-        let scene = GameScene(session: session, size: CGSize(width: 390, height: 844), skin: skin, tint: tint)
+        let scene = GameScene(
+            session: session,
+            size: CGSize(width: 390, height: 844),
+            skin: skin,
+            tint: tint,
+            showsTimingBar: settings.wrappedValue.showsTimingBar
+        )
         scene.onFinish = onFinish
         _scene = State(initialValue: scene)
     }
@@ -39,6 +45,7 @@ struct GameView: View {
                 lead: session.lead,
                 isFever: session.isFever,
                 progress: session.progress,
+                survival: session.survivalText,
                 onPause: { session.pause() }
             )
             if let intro = session.intro, session.state.phase == .running {

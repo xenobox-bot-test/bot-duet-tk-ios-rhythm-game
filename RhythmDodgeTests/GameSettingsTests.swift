@@ -84,6 +84,25 @@ final class GameSettingsTests: XCTestCase {
         XCTAssertFalse(store.load().playsMusic)
     }
 
+    func testHitSoundsAreDifferentAndSaved() throws {
+        let synthesizer = SongSynthesizer(song: Song.library[0], sampleRate: 8000)
+        for judgement in [Judgement.perfect, .good] {
+            let sounds = HitSound.allCases.map { $0.samples(for: judgement, using: synthesizer) }
+            XCTAssertEqual(Set(sounds).count, HitSound.allCases.count)
+            for samples in sounds {
+                let peak = samples.map(abs).max() ?? 0
+                XCTAssertGreaterThan(peak, 0.2)
+                XCTAssertLessThan(peak, 1)
+            }
+        }
+        var settings = GameSettings()
+        settings.hitSound = .wood
+        let data = try JSONEncoder().encode(settings)
+        XCTAssertEqual(try JSONDecoder().decode(GameSettings.self, from: data), settings)
+        let old = try JSONDecoder().decode(GameSettings.self, from: Data(#"{"playsMusic":false}"#.utf8))
+        XCTAssertEqual(old.hitSound, .bell)
+    }
+
     func testBrokenSettingsFallBackToDefaults() throws {
         let name = "settings-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

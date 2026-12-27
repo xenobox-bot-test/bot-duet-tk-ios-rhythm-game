@@ -10,6 +10,7 @@ final class GameScene: SKScene {
     private var shownLane = Lane.center
     private var shownMultiplier = 1
     private var shownCombo = 0
+    private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
     private let reducesMotion: Bool
 
@@ -24,6 +25,7 @@ final class GameScene: SKScene {
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
     private let shield = SKShapeNode(circleOfRadius: 32)
+    private let timingBar: TimingBar?
 
     var onFinish: ((Bool) -> Void)?
 
@@ -32,11 +34,13 @@ final class GameScene: SKScene {
         size: CGSize,
         skin: PlayerSkin = .arrow,
         tint: PlayerTint = .white,
+        showsTimingBar: Bool = true,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
         self.reducesMotion = reducesMotion
         player = SKShapeNode(path: skin.path)
+        timingBar = showsTimingBar ? TimingBar() : nil
         let stars = StarField(count: 28, seed: 7)
         starField = stars
         starNodes = stars.stars.map { SKShapeNode(circleOfRadius: 1 + 1.5 * $0.depth) }
@@ -88,6 +92,10 @@ final class GameScene: SKScene {
         field.addChild(hitLine)
         field.addChild(noteLayer)
         field.addChild(player)
+        if let timingBar {
+            timingBar.zPosition = 1
+            field.addChild(timingBar)
+        }
         addChild(field)
         rebuildField()
     }
@@ -137,6 +145,14 @@ final class GameScene: SKScene {
         (field.childNode(withName: "milestone") as? SKLabelNode)?.text
     }
 
+    var shownStageBanner: String? {
+        (field.childNode(withName: "stage") as? SKLabelNode)?.text
+    }
+
+    var timingTicks: [CGFloat]? {
+        timingBar?.tickPositions
+    }
+
     var showsCloseDodge: Bool {
         shownCloseDodge != nil
     }
@@ -180,6 +196,7 @@ final class GameScene: SKScene {
         placeNotes()
         updateStars()
         updateBackground()
+        updateStage()
         updateWarning()
     }
 
@@ -259,6 +276,8 @@ private extension GameScene {
             light.position = CGPoint(x: layout.laneWidth * CGFloat(lane.rawValue), y: 0)
         }
         warning.size = CGSize(width: layout.laneWidth, height: size.height * 0.6)
+        timingBar?.resize(to: min(size.width * 0.5, 220))
+        timingBar?.position = CGPoint(x: size.width / 2, y: layout.hitLineY * 0.36)
         updateBackground()
         updateWarning()
         player.removeAllActions()
@@ -345,6 +364,17 @@ private extension GameScene {
             showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
         }
         shownCombo = session.board.combo
+    }
+
+    func updateStage() {
+        guard session.isEndless else {
+            return
+        }
+        let stage = Endless.difficulty(at: session.time)
+        if stage != shownStage {
+            shownStage = stage
+            showBanner("\(stage.title)!", name: "stage", color: Palette.good, height: 0.45)
+        }
     }
 
     func showBanner(_ text: String, name: String, color: SKColor, height: CGFloat) {
@@ -540,6 +570,10 @@ private extension GameScene {
                 removeNode(for: note)
             }
             addBurst(at: position, color: style.color)
+            let hit = session.board.timeline.last { $0.time == note.time && $0.lane == note.lane }
+            if let offset = hit?.offset {
+                timingBar?.add(offset: offset, color: style.color)
+            }
         }
         let label = SKLabelNode(text: style.text)
         label.fontName = "AvenirNext-Heavy"

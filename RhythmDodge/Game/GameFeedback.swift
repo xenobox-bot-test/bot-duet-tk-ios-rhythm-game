@@ -48,8 +48,8 @@ final class LiveFeedback: GameFeedback {
         var buffers: [Effect: AVAudioPCMBuffer] = [:]
         for effect in Effect.allCases {
             let samples = switch effect {
-            case .perfect: synthesizer.tone(frequency: 1320, duration: 0.12, volume: 0.35)
-            case .good: synthesizer.tone(frequency: 880, duration: 0.12, volume: 0.3)
+            case .perfect: settings.hitSound.samples(for: .perfect, using: synthesizer)
+            case .good: settings.hitSound.samples(for: .good, using: synthesizer)
             case .miss: synthesizer.tone(frequency: 160, duration: 0.15, volume: 0.3)
             case .shield: synthesizer.tone(frequency: 1760, duration: 0.3, volume: 0.35)
             case .block: synthesizer.tone(frequency: 520, duration: 0.25, volume: 0.45)

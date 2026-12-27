@@ -7,6 +7,7 @@ private final class PreviewSpy: SongPreview {
     private(set) var calls: [String] = []
 
     func play(_ song: Song) { calls.append(song.id) }
+    func play(_ sound: HitSound) { calls.append(sound.rawValue) }
     func stop() { calls.append("stop") }
 }
 
@@ -48,6 +49,16 @@ final class SongPreviewTests: XCTestCase {
                 spy.calls,
                 ["midnight-drive", "stop", "midnight-drive", "stop", "midnight-drive", "stop"]
             )
+        }
+    }
+
+    func testChoosingAHitSoundPlaysItOnce() throws {
+        try withFlow { flow, spy in
+            flow.select(Song.library[1])
+            flow.settings.hitSound = .drum
+            XCTAssertNil(flow.previewedSong)
+            flow.settings.usesHaptics = false
+            XCTAssertEqual(spy.calls, ["midnight-drive", "stop", "drum"])
         }
     }
 

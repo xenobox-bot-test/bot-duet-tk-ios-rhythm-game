@@ -53,6 +53,26 @@ enum Endless {
         )
     }
 
+    static func difficulty(at time: TimeInterval) -> Difficulty {
+        let beatDuration = song(seed: 0).beatDuration
+        var end = 0.0
+        for stage in stages {
+            end += Double(stage.beats + Chart.leadInBeats) * beatDuration
+            if time < end {
+                return stage.difficulty
+            }
+        }
+        return .master
+    }
+
+    static func statusText(seconds: Int, best: Int) -> String {
+        let text = "\(timeText(seconds)) · \(difficulty(at: Double(seconds)).title)"
+        guard best > 0 else {
+            return text
+        }
+        return seconds > best ? "\(text) · 신기록!" : "\(text) · 최고 \(timeText(best))"
+    }
+
     static func timeText(_ seconds: Int) -> String {
         let rest = seconds % 60
         return "\(seconds / 60):\(rest < 10 ? "0" : "")\(rest)"

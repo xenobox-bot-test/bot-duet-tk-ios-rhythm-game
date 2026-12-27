@@ -4,6 +4,7 @@ import AVFoundation
 protocol SongPreview: AnyObject {
     var onInterruption: (() -> Void)? { get set }
     func play(_ song: Song)
+    func play(_ sound: HitSound)
     func stop()
 }
 
@@ -29,6 +30,19 @@ final class LiveSongPreview: SongPreview {
         watcher.start(for: engine) { [weak self] interruption in
             self?.handle(interruption)
         }
+    }
+
+    func play(_ sound: HitSound) {
+        if engine != nil {
+            player.stop()
+        }
+        let synthesizer = SongSynthesizer(song: Song.library[0], sampleRate: 22_050)
+        let samples = sound.samples(for: .perfect, using: synthesizer)
+        guard let buffer = AVAudioPCMBuffer.mono(samples, format: format), startEngine() else {
+            return
+        }
+        player.scheduleBuffer(buffer, at: nil, options: [])
+        player.play()
     }
 
     func stop() {

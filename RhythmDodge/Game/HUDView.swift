@@ -6,6 +6,7 @@ struct HUDView: View {
     let lead: Int?
     let isFever: Bool
     let progress: Double
+    let survival: String?
     let onPause: () -> Void
     @State private var pops = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,6 +35,13 @@ struct HUDView: View {
                         .foregroundStyle(chaseColor)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("chase")
+                }
+                if let survival {
+                    Text(survival)
+                        .font(.caption.bold())
+                        .monospacedDigit()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("survival")
                 }
                 if board.combo > 1 {
                     combo

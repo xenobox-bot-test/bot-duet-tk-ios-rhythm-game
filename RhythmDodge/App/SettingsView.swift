@@ -25,6 +25,20 @@ struct SettingsView: View {
                         .accessibilityIdentifier("haptics")
                 }
                 Section {
+                    Picker("치는 소리", selection: $settings.hitSound) {
+                        ForEach(HitSound.allCases) { sound in
+                            Text(sound.title).tag(sound)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(!settings.playsEffects)
+                    .accessibilityIdentifier("hit-sound")
+                } header: {
+                    Text("치는 소리")
+                } footer: {
+                    Text("고르면 한 번 들려줘요. 다음 판부터 바뀌어요.")
+                }
+                Section {
                     Picker("노트 속도", selection: $settings.noteSpeed) {
                         ForEach(NoteSpeed.allCases) { speed in
                             Text(speed.title).tag(speed)
@@ -60,6 +74,12 @@ struct SettingsView: View {
                             ? "알림이 꺼져 있어요. 아이폰 설정에서 Rhythm Dodge의 알림을 켜 주세요."
                             : "그날의 도전을 아직 깨지 않았을 때만 알려 줘요."
                     )
+                }
+                Section {
+                    Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
+                        .accessibilityIdentifier("timing-bar")
+                } footer: {
+                    Text("플레이 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요.")
                 }
                 Section {
                     LabeledContent("보정") {
