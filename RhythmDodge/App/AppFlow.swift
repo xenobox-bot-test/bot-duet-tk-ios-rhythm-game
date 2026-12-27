@@ -170,6 +170,13 @@ final class AppFlow {
         preview?.play(song)
     }
 
+    func selectRandom() {
+        guard let song = Song.library.filter({ $0 != song }).randomElement() else {
+            return
+        }
+        select(song)
+    }
+
     var songs: [Song] {
         let sorted = songOrder.sorted(Song.library) { isCleared($0) }
         return sorted.filter { isPinned($0) } + sorted.filter { !isPinned($0) }
