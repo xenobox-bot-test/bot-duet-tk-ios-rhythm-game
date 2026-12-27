@@ -256,6 +256,10 @@ final class AppFlow {
         start()
     }
 
+    func startWordSong(_ song: Song, autoPlays: Bool = false) {
+        play(Selection(song: song, difficulty: difficulty), autoPlays: autoPlays)
+    }
+
     func startAlone(_ song: Song) {
         self.song = song
         start()
