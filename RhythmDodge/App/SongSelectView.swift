@@ -94,7 +94,7 @@ struct SongSelectView: View {
                 TimelineView(.everyMinute) { context in
                     Text(
                         flow.isNewcomer
-                            ? "박자에 맞춰 레인을 탭하고, 빨간 장애물은 피하세요"
+                            ? "박자에 맞춰 레인을 탭하고, X 표시 블록은 피하세요"
                             : MissionStatus.progressText(for: flow.missions(on: context.date))
                     )
                     .font(.subheadline)

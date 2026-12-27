@@ -63,8 +63,10 @@ final class SceneRenderTests: XCTestCase {
 
         let beat = bitmap.pixel(at: CGPoint(x: layout.x(of: .left), y: y), in: size)
         XCTAssertGreaterThan(beat.green, beat.red + 30)
-        let obstacle = bitmap.pixel(at: CGPoint(x: layout.x(of: .right), y: y), in: size)
+        let obstacle = bitmap.pixel(at: CGPoint(x: layout.x(of: .right) + layout.laneWidth * 0.3, y: y), in: size)
         XCTAssertGreaterThan(obstacle.red, obstacle.green + 60)
+        let cross = bitmap.pixel(at: CGPoint(x: layout.x(of: .right), y: y), in: size)
+        XCTAssertGreaterThan(min(cross.red, cross.green, cross.blue), 200)
         let empty = bitmap.pixel(at: CGPoint(x: layout.x(of: .center), y: y), in: size)
         XCTAssertLessThan(max(empty.red, empty.green), 40)
         let player = bitmap.pixel(at: CGPoint(x: layout.x(of: .center), y: layout.hitLineY + 6), in: size)
