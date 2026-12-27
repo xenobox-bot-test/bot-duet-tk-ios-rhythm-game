@@ -52,6 +52,10 @@ struct CourseRun: Equatable, Sendable {
         )
     }
 
+    var newLevel: PlayerLevel? {
+        results.compactMap(\.newLevel).last
+    }
+
     var nextSong: Song? {
         guard results.allSatisfy(\.cleared), results.count < course.songs.count else {
             return nil

@@ -119,6 +119,12 @@ struct ResultView: View {
                 }
             }
 
+            if let level = result.newLevel {
+                Label("레벨 업! \(level.text)", systemImage: "arrow.up.circle.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityIdentifier("level-up")
+            }
             if let reward = result.rewardText {
                 Label(reward, systemImage: "sparkles")
                     .font(.subheadline.bold())

@@ -38,6 +38,12 @@ struct CourseResultView: View {
             Text(run.recordText)
                 .font(.headline)
                 .foregroundStyle(run.isNewRecord ? Color.accentColor : .secondary)
+            if let level = run.newLevel {
+                Label("레벨 업! \(level.text)", systemImage: "arrow.up.circle.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityIdentifier("level-up")
+            }
             if let reward = run.rewardText {
                 Label(reward, systemImage: "sparkles")
                     .font(.subheadline.bold())

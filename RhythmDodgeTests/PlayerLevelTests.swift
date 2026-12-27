@@ -1,0 +1,59 @@
+import XCTest
+@testable import RhythmDodge
+
+@MainActor
+final class PlayerLevelTests: XCTestCase {
+    func testEachLevelNeedsMoreThanTheLast() {
+        XCTAssertEqual([-5, 0, 99, 100, 299, 300, 600, 1_000].map { PlayerLevel(experience: $0).number }, [1, 1, 1, 2, 2, 3, 4, 5])
+        let gaps = (1...40).map { PlayerLevel.threshold(of: $0 + 1) - PlayerLevel.threshold(of: $0) }
+        XCTAssertEqual(gaps, gaps.sorted())
+    }
+
+    func testTheBarFillsUpToTheNextLevel() {
+        let level = PlayerLevel(experience: 200)
+        XCTAssertEqual(level.progress, 0.5)
+        XCTAssertEqual(level.remaining, 100)
+        XCTAssertEqual(level.text, "레벨 2 · 새내기")
+        XCTAssertEqual(level.spokenText, "레벨 2 · 새내기, 다음 레벨까지 경험치 100")
+        XCTAssertEqual(PlayerLevel(experience: 300).progress, 0)
+    }
+
+    func testTheTitleChangesWithTheLevel() {
+        let titles = [1, 5, 10, 20, 30].map { PlayerLevel(experience: PlayerLevel.threshold(of: $0)).title }
+        XCTAssertEqual(titles, ["새내기", "리듬 여행자", "박자 사냥꾼", "레인의 주인", "리듬 달인"])
+    }
+
+    func testEveryPartOfTheStatsCounts() {
+        var board = ScoreBoard()
+        board.record(.perfect, offset: 0)
+        board.recordCloseDodge()
+        var stats = PlayerStats()
+        XCTAssertEqual(PlayerLevel(stats: stats).experience, 0)
+        stats.add(GameResult(song: Song.library[0], difficulty: .easy, cleared: true, board: board), seconds: 1)
+        XCTAssertEqual(PlayerLevel(stats: stats).experience, 83)
+    }
+
+    func testAResultSaysWhenTheLevelGoesUp() throws {
+        let name = "player-level-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let flow = AppFlow(
+            store: HighScoreStore(defaults: defaults),
+            settingsStore: SettingsStore(defaults: defaults),
+            progressStore: PlayerProgressStore(defaults: defaults),
+            statsStore: PlayerStatsStore(defaults: defaults),
+            missionStore: DailyMissionStore(defaults: defaults)
+        )
+        var levels: [Int?] = []
+        for _ in 0..<4 {
+            flow.start()
+            flow.finish(cleared: true)
+            guard case .result(let result) = flow.screen else {
+                return XCTFail("\(flow.screen)")
+            }
+            levels.append(result.newLevel?.number)
+        }
+        XCTAssertEqual(flow.level.experience, 4 * 30)
+        XCTAssertEqual(levels, [nil, nil, nil, 2])
+    }
+}

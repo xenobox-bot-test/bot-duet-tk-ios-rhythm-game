@@ -101,6 +101,9 @@ struct SongSelectView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("tagline")
                 }
+                if !flow.isNewcomer {
+                    LevelRow(level: flow.level)
+                }
             }
 
             TimelineView(.everyMinute) { context in
@@ -269,6 +272,23 @@ struct SongSelectView: View {
         .buttonStyle(.borderedProminent)
         .foregroundStyle(.black)
         .accessibilityIdentifier("start")
+    }
+}
+
+private struct LevelRow: View {
+    let level: PlayerLevel
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(level.text)
+                .font(.subheadline.bold())
+                .foregroundStyle(Color.accentColor)
+                .fixedSize()
+            ProgressView(value: level.progress)
+        }
+        .accessibilityElement()
+        .accessibilityLabel(level.spokenText)
+        .accessibilityIdentifier("level")
     }
 }
 

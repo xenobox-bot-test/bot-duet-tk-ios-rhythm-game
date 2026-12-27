@@ -61,6 +61,7 @@ struct GameResult: Equatable, Sendable {
     var unlockedSkins: [PlayerSkin] = []
     var newAchievements: [Achievement] = []
     var finishedMissions: [DailyMission] = []
+    var newLevel: PlayerLevel?
 
     var outcomeText: String {
         guard !isSection else {
@@ -94,6 +95,7 @@ struct GameResult: Equatable, Sendable {
     var deservesCelebration: Bool {
         !newAchievements.isEmpty
             || !finishedMissions.isEmpty
+            || newLevel != nil
             || !isUnranked && (isNewRecord || isFullCombo || isFarthest || !unlockedSkins.isEmpty)
     }
 
