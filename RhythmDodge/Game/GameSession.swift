@@ -35,6 +35,7 @@ final class GameSession {
     @ObservationIgnored private var clock = GameClock()
     @ObservationIgnored private var autoPlayer: AutoPlayer?
     @ObservationIgnored private var lastFrame: TimeInterval = 0
+    @ObservationIgnored private var beats: BeatCounter
     @ObservationIgnored private let feedback: GameFeedback?
 
     init(
@@ -74,6 +75,7 @@ final class GameSession {
             rules: rules
         )
         autoPlayer = autoPlays ? AutoPlayer(chart: chart) : nil
+        beats = BeatCounter(beatDuration: chart.beatDuration, startTime: startTime)
         feedback?.onInterruption = { [weak self] in
             self?.interrupt()
         }
@@ -130,6 +132,9 @@ final class GameSession {
         }
         events += engine.advance(to: time)
         publish(events)
+        if beats.reachesNewBeat(at: engine.time), engine.phase == .playing {
+            feedback?.beat()
+        }
         updateProgress()
         updateFever()
         pace.record(score: engine.board.score, progress: reachedProgress)

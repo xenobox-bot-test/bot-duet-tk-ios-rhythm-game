@@ -7,6 +7,7 @@ private final class FeedbackSpy: GameFeedback {
     private(set) var calls: [String] = []
     private(set) var events: [GameEvent] = []
     private(set) var applied: [GameSettings] = []
+    private(set) var beats = 0
 
     func prepare(at time: TimeInterval) { calls.append("prepare \(time)") }
     func start() { calls.append("start") }
@@ -14,6 +15,7 @@ private final class FeedbackSpy: GameFeedback {
     func resume(at time: TimeInterval) { calls.append("resume \(time)") }
     func stop() { calls.append("stop") }
     func play(_ event: GameEvent) { events.append(event) }
+    func beat() { beats += 1 }
     func apply(_ settings: GameSettings) { applied.append(settings) }
 }
 
@@ -65,6 +67,19 @@ final class GameSessionTests: XCTestCase {
         _ = session.frame(at: 1003)
         XCTAssertEqual(session.time, 1.5)
         XCTAssertEqual(session.board, ScoreBoard())
+    }
+
+    func testEveryBeatIsAnnouncedOnceAndNotWhilePaused() {
+        let spy = FeedbackSpy()
+        let session = makeSession(spy)
+        for frame in 0...16 {
+            _ = session.frame(at: Double(frame) / 8)
+        }
+        XCTAssertEqual(spy.beats, 4)
+        session.pause()
+        _ = session.frame(at: 10)
+        _ = session.frame(at: 11)
+        XCTAssertEqual(spy.beats, 4)
     }
 
     func testFeedbackFollowsTheGame() {

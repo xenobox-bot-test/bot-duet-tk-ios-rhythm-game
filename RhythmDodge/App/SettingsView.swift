@@ -21,6 +21,15 @@ struct SettingsView: View {
         Binding(get: { Double(settings.effectsPercent) }, set: { settings.setEffects(percent: Int($0)) })
     }
 
+    private func sample(_ title: String, icon: String, tone: NoteColors.Tone) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: icon)
+                .foregroundStyle(tone.color)
+        }
+    }
+
     private func volumeRow(_ title: String, percent: Int, value: Binding<Double>, isOn: Bool) -> some View {
         HStack(spacing: 14) {
             Text(title)
@@ -114,6 +123,13 @@ struct SettingsView: View {
                     Text("음악이 치는 소리를 가리면 음악을 조금 줄여 보세요.")
                 }
                 Section {
+                    Toggle("박자마다 진동", isOn: $settings.vibratesOnBeats)
+                        .disabled(!settings.usesHaptics)
+                        .accessibilityIdentifier("beat-haptics")
+                } footer: {
+                    Text("소리를 끄고 할 때 손으로 박자를 느낄 수 있어요. 진동이 켜져 있어야 해요.")
+                }
+                Section {
                     Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
                         .accessibilityIdentifier("timing-bar")
                     Picker("배경", selection: $settings.backdrop) {
@@ -122,6 +138,19 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("backdrop")
+                    Picker("노트 색", selection: $settings.noteColors) {
+                        ForEach(NoteColors.allCases) { colors in
+                            Text(colors.title).tag(colors)
+                        }
+                    }
+                    .accessibilityIdentifier("note-colors")
+                    HStack(spacing: 16) {
+                        sample("노트", icon: "circle.fill", tone: settings.noteColors.beat)
+                        sample("장애물", icon: "xmark.square.fill", tone: settings.noteColors.obstacle)
+                        sample("보호막", icon: "shield.fill", tone: settings.noteColors.shield)
+                    }
+                    .font(.caption)
+                    .accessibilityHidden(true)
                     Picker("노트 크기", selection: $settings.noteSize) {
                         ForEach(NoteSize.allCases) { size in
                             Text(size.title).tag(size)
@@ -137,7 +166,7 @@ struct SettingsView: View {
                 } header: {
                     Text("플레이 화면")
                 } footer: {
-                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 손가락이 노트를 가리면 판정선을 높여 보세요. 노트 크기와 판정선 높이를 바꿔도 판정은 그대로예요.")
+                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 손가락이 노트를 가리면 판정선을 높여 보세요. 빨강과 초록이 비슷해 보이면 파랑·주황을 골라 보세요. 여기서 무엇을 바꿔도 판정은 그대로예요.")
                 }
                 Section {
                     LabeledContent("보정") {

@@ -34,6 +34,19 @@ final class PlayCalendarTests: XCTestCase {
         XCTAssertEqual(page.summary, "최근 5주 가운데 2일 플레이")
     }
 
+    func testThisWeekIsComparedWithTheSameDaysOfLastWeek() throws {
+        let today = try date(2027, 1, 5)
+        func text(_ plays: [Int: Int]) -> String {
+            PlayCalendar(plays: plays, endingOn: today, calendar: calendar).weekText
+        }
+        XCTAssertEqual(
+            text([20_261_227: 1, 20_261_229: 1, 20_261_230: 9, 20_270_103: 2, 20_270_105: 3]),
+            "이번 주 5판 · 지난주 이맘때보다 3판 많아요"
+        )
+        XCTAssertEqual(text([20_261_228: 4, 20_270_104: 1]), "이번 주 1판 · 지난주 이맘때는 4판이었어요")
+        XCTAssertEqual(text([20_261_228: 2, 20_270_104: 2]), "이번 주 2판 · 지난주 이맘때와 같아요")
+    }
+
     func testMorePlaysMakeADayBrighter() {
         XCTAssertEqual([0, 1, 2, 3, 5, 6, 40].map { PlayCalendar.Day(number: 20_270_101, plays: $0).level }, [0, 1, 1, 2, 2, 3, 3])
         XCTAssertEqual(PlayCalendar.Day(number: 20_270_109, plays: 0).dayOfMonth, 9)

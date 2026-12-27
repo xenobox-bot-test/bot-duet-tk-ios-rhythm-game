@@ -68,6 +68,9 @@ struct StatsView: View {
                 Section(calendar.summary) {
                     PlayCalendarView(calendar: calendar)
                         .padding(.vertical, 6)
+                    Label(calendar.weekText, systemImage: "calendar")
+                        .font(.subheadline)
+                        .accessibilityIdentifier("week-text")
                 }
             }
             if stats.accuracyTrend.count > 1 {

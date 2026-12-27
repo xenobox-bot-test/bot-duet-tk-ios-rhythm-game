@@ -10,6 +10,7 @@ protocol GameFeedback: AnyObject {
     func resume(at time: TimeInterval)
     func stop()
     func play(_ event: GameEvent)
+    func beat()
     func apply(_ settings: GameSettings)
 }
 
@@ -37,6 +38,7 @@ final class LiveFeedback: GameFeedback {
     private let effectBuffers: [Effect: AVAudioPCMBuffer]
     private let lightImpact = UIImpactFeedbackGenerator(style: .light)
     private let heavyImpact = UIImpactFeedbackGenerator(style: .heavy)
+    private let softImpact = UIImpactFeedbackGenerator(style: .soft)
 
     init(song: Song, settings: GameSettings) {
         self.settings = settings
@@ -69,6 +71,7 @@ final class LiveFeedback: GameFeedback {
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
         lightImpact.prepare()
         heavyImpact.prepare()
+        softImpact.prepare()
         watcher.start(for: engine) { [weak self] interruption in
             self?.handle(interruption)
         }
@@ -142,6 +145,12 @@ final class LiveFeedback: GameFeedback {
             vibrate(lightImpact)
         case .obstacleDodged, .finished:
             break
+        }
+    }
+
+    func beat() {
+        if settings.vibratesOnBeats {
+            vibrate(softImpact, intensity: 0.7)
         }
     }
 

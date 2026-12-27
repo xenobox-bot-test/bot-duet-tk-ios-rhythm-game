@@ -5,6 +5,7 @@ struct SelectionStore {
     private static let difficultyKey = "selection.difficulty"
     private static let pinnedKey = "selection.pinned"
     private static let orderKey = "selection.order"
+    private static let courseKey = "selection.course"
     private static let wordsKey = "selection.words"
 
     private let defaults: UserDefaults
@@ -30,8 +31,16 @@ struct SelectionStore {
         defaults.string(forKey: Self.orderKey).flatMap(SongOrder.init(rawValue:))
     }
 
+    var customSongIDs: [String] {
+        defaults.stringArray(forKey: Self.courseKey) ?? []
+    }
+
     var recentWords: [String] {
         defaults.stringArray(forKey: Self.wordsKey) ?? []
+    }
+
+    func save(customSongIDs: [String]) {
+        defaults.set(customSongIDs, forKey: Self.courseKey)
     }
 
     func save(recentWords: [String]) {
