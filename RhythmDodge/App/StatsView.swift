@@ -58,6 +58,7 @@ struct StatsView: View {
                 row("풀콤보", "\(stats.fullCombos.formatted())번", icon: "crown.fill")
                 row("피버", "\(stats.fevers.formatted())번", icon: "bolt.fill")
                 row("코스 완주", "\(stats.courseClears.formatted())번", icon: "flag.checkered")
+                row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
             }
             Section("업적 \(Achievement.earned(with: stats, progress).count)/\(Achievement.allCases.count)") {
