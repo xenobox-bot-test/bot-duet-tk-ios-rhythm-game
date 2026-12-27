@@ -16,6 +16,7 @@ final class GameSession {
     private(set) var state = PlayState()
     private(set) var countdown: Int?
     private(set) var progress = 0.0
+    private(set) var isFever = false
     private(set) var isInterrupted = false
     private(set) var intro: Intro?
 
@@ -66,6 +67,10 @@ final class GameSession {
         chart.duration > 0 ? min(engine.time / chart.duration, 1) : 0
     }
 
+    var statusText: String {
+        "곡의 \(Int(reachedProgress * 100))% · \(board.score.formatted())점"
+    }
+
     var lead: Int? {
         rival?.score(at: progress).map { board.score - $0 }
     }
@@ -96,6 +101,7 @@ final class GameSession {
         events += engine.advance(to: time)
         publish(events)
         updateProgress()
+        updateFever()
         pace.record(score: engine.board.score, progress: reachedProgress)
         if intro != nil, engine.time >= startTime + Intro.duration {
             intro = nil
@@ -179,6 +185,13 @@ final class GameSession {
         let current = (reachedProgress * steps).rounded(.down) / steps
         if current != progress {
             progress = current
+        }
+    }
+
+    private func updateFever() {
+        let isActive = engine.board.isFever(at: engine.time)
+        if isActive != isFever {
+            isFever = isActive
         }
     }
 

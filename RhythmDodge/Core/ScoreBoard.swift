@@ -14,6 +14,9 @@ struct ScoreBoard: Equatable, Sendable {
     static let closeDodgePoints = 500
     static let holdPoints = 1000
     static let milestoneInterval = 50
+    static let feverTarget = 40
+    static let feverDuration: TimeInterval = 8
+    static let feverBonus = 2
 
     private(set) var score = 0
     private(set) var combo = 0
@@ -30,6 +33,9 @@ struct ScoreBoard: Equatable, Sendable {
     private var offsetTotal: TimeInterval = 0
     private(set) var hitCount = 0
     private(set) var timeline: [TimingPoint] = []
+    private(set) var feverCharge = 0
+    private(set) var feverEnd: TimeInterval?
+    private(set) var fevers = 0
 
     func chaseText(best: Int, lead: Int? = nil) -> String? {
         guard best > 0 else {
@@ -39,6 +45,14 @@ struct ScoreBoard: Equatable, Sendable {
             return "최고 기록보다 \(lead < 0 ? "-" : "+")\(abs(lead).formatted())"
         }
         return score > best ? "신기록 달성 중!" : "최고까지 \((best - score).formatted())"
+    }
+
+    var feverProgress: Double {
+        Double(feverCharge) / Double(Self.feverTarget)
+    }
+
+    func isFever(at time: TimeInterval) -> Bool {
+        feverEnd.map { time < $0 } ?? false
     }
 
     var isInDanger: Bool {
@@ -99,12 +113,15 @@ struct ScoreBoard: Equatable, Sendable {
         }
         switch judgement {
         case .perfect:
-            extendCombo(points: 1000, healing: 2)
+            extendCombo(points: 1000, healing: 2, at: time)
+            chargeFever(by: 2, at: time)
         case .good:
-            extendCombo(points: 600, healing: 1)
+            extendCombo(points: 600, healing: 1, at: time)
+            chargeFever(by: 1, at: time)
         case .miss:
             combo = 0
             health = max(health - 8, 0)
+            loseFeverCharge()
         }
     }
 
@@ -112,29 +129,50 @@ struct ScoreBoard: Equatable, Sendable {
         blockedObstacles += 1
     }
 
-    mutating func recordHold(completed: Bool) {
+    mutating func recordHold(completed: Bool, at time: TimeInterval = .infinity) {
         if completed {
             completedHolds += 1
-            score += Self.holdPoints * multiplier
+            addScore(Self.holdPoints * multiplier, at: time)
         } else {
             brokenHolds += 1
             combo = 0
         }
     }
 
-    mutating func recordCloseDodge() {
+    mutating func recordCloseDodge(at time: TimeInterval = .infinity) {
         closeDodges += 1
-        score += Self.closeDodgePoints
+        addScore(Self.closeDodgePoints, at: time)
     }
 
     mutating func recordObstacleHit() {
         obstacleHits += 1
         combo = 0
         health = max(health - Self.obstacleDamage, 0)
+        loseFeverCharge()
     }
 
-    private mutating func extendCombo(points: Int, healing: Int) {
-        score += points * multiplier
+    private mutating func addScore(_ points: Int, at time: TimeInterval) {
+        score += points * (isFever(at: time) ? Self.feverBonus : 1)
+    }
+
+    private mutating func chargeFever(by amount: Int, at time: TimeInterval) {
+        guard !isFever(at: time) else {
+            return
+        }
+        feverCharge += amount
+        if feverCharge >= Self.feverTarget {
+            feverCharge = 0
+            fevers += 1
+            feverEnd = time + Self.feverDuration
+        }
+    }
+
+    private mutating func loseFeverCharge() {
+        feverCharge = max(feverCharge - Self.feverTarget / 4, 0)
+    }
+
+    private mutating func extendCombo(points: Int, healing: Int, at time: TimeInterval) {
+        addScore(points * multiplier, at: time)
         combo += 1
         maxCombo = max(maxCombo, combo)
         health = min(health + healing, Self.maximumHealth)

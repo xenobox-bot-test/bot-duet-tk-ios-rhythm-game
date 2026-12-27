@@ -7,6 +7,7 @@ enum GameEvent: Equatable, Sendable {
     case obstacleDodged(Note, isClose: Bool = false)
     case holdCompleted(Note)
     case holdBroken(Note)
+    case feverStarted
     case finished(cleared: Bool)
 }
 
@@ -83,9 +84,13 @@ struct GameEngine: Sendable {
             return events
         }
         if let hit = track.hit(lane: newLane, at: inputTime - inputOffset) {
+            let fevers = board.fevers
             board.record(hit.judgement, offset: hit.offset, at: hit.note.time, in: hit.note.lane)
             hasShield = hasShield || hit.note.kind == .shield
             events.append(.judged(hit.note, hit.judgement, hit.side))
+            if board.fevers > fevers {
+                events.append(.feverStarted)
+            }
             if hit.note.isHold {
                 holding = hit.note
             }
@@ -168,11 +173,11 @@ private extension GameEngine {
                 board.recordObstacleHit()
                 events.append(.obstacleHit(note))
             }
-        case .passObstacle(let index, _):
+        case .passObstacle(let index, let end):
             let note = obstacles.remove(at: index)
             let isClose = isCloseDodge(note)
             if isClose {
-                board.recordCloseDodge()
+                board.recordCloseDodge(at: end)
             }
             events.append(.obstacleDodged(note, isClose: isClose))
         case .completeHold(let note, let end):
@@ -186,7 +191,7 @@ private extension GameEngine {
     mutating func endHold(_ note: Note, at releaseTime: TimeInterval, events: inout [GameEvent]) {
         holding = nil
         let completed = releaseTime >= note.endTime - Self.holdReleaseWindow
-        board.recordHold(completed: completed)
+        board.recordHold(completed: completed, at: releaseTime)
         events.append(completed ? .holdCompleted(note) : .holdBroken(note))
     }
 

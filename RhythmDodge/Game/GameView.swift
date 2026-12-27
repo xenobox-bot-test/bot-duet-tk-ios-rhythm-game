@@ -30,11 +30,13 @@ struct GameView: View {
         ZStack {
             SpriteView(scene: scene, preferredFramesPerSecond: 120)
                 .ignoresSafeArea()
-            DangerOverlay(isVisible: session.board.isInDanger)
+            EdgeGlow(isVisible: session.isFever && !session.board.isInDanger, color: .orange)
+            EdgeGlow(isVisible: session.board.isInDanger, color: .red)
             HUDView(
                 board: session.board,
                 best: session.best,
                 lead: session.lead,
+                isFever: session.isFever,
                 progress: session.progress,
                 onPause: { session.pause() }
             )
@@ -45,6 +47,7 @@ struct GameView: View {
             if session.state.phase == .paused {
                 PauseMenu(
                     isInterrupted: session.isInterrupted,
+                    status: session.statusText,
                     settings: $settings,
                     onResume: { session.resume() },
                     onRestart: onRestart,
@@ -88,6 +91,7 @@ private struct IntroBanner: View {
 
 private struct PauseMenu: View {
     let isInterrupted: Bool
+    let status: String
     @Binding var settings: GameSettings
     let onResume: () -> Void
     let onRestart: () -> Void
@@ -99,6 +103,11 @@ private struct PauseMenu: View {
             VStack(spacing: 12) {
                 Text("일시정지")
                     .font(.title.bold())
+                Text(status)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("pause-status")
                 if isInterrupted {
                     Label("소리 연결이 바뀌어서 멈췄어요", systemImage: "headphones")
                         .font(.subheadline)

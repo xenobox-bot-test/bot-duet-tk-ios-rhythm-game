@@ -299,18 +299,18 @@ private extension GameScene {
         }
         shownMultiplier = multiplier
         if let milestone = ScoreBoard.milestone(from: shownCombo, to: session.board.combo) {
-            showMilestone(milestone)
+            showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
         }
         shownCombo = session.board.combo
     }
 
-    func showMilestone(_ combo: Int) {
-        let label = SKLabelNode(text: "\(combo) 콤보!")
-        label.name = "milestone"
+    func showBanner(_ text: String, name: String, color: SKColor, height: CGFloat) {
+        let label = SKLabelNode(text: text)
+        label.name = name
         label.fontName = "AppleSDGothicNeo-Bold"
         label.fontSize = 40
-        label.fontColor = Palette.good
-        label.position = CGPoint(x: size.width / 2, y: size.height * 0.38)
+        label.fontColor = color
+        label.position = CGPoint(x: size.width / 2, y: size.height * height)
         label.zPosition = 4
         field.addChild(label)
         label.run(.sequence([.wait(forDuration: 0.5), .fadeOut(withDuration: 0.5), .removeFromParent()]))
@@ -320,7 +320,7 @@ private extension GameScene {
         for lane in Lane.allCases {
             let ring = SKShapeNode(circleOfRadius: 30)
             ring.position = CGPoint(x: layout.x(of: lane), y: layout.hitLineY)
-            ring.strokeColor = Palette.good
+            ring.strokeColor = color
             ring.lineWidth = 5
             ring.zPosition = 1
             field.addChild(ring)
@@ -444,6 +444,8 @@ private extension GameScene {
                 if isClose {
                     showCloseDodge()
                 }
+            case .feverStarted:
+                showBanner("피버! 점수 두 배", name: "fever", color: Palette.late, height: 0.32)
             case .finished(let cleared):
                 onFinish?(cleared)
             }

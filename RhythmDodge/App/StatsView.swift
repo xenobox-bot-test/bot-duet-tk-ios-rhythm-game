@@ -46,6 +46,12 @@ struct StatsView: View {
             } footer: {
                 Text("도중에 그만둔 판은 세지 않아요. 실패 없이 하기로 한 판은 클리어에 넣지 않아요.")
             }
+            if stats.accuracyTrend.count > 1 {
+                Section("최근 \(stats.accuracyTrend.count)판 정확도") {
+                    AccuracyChart(accuracies: stats.accuracyTrend)
+                        .padding(.vertical, 6)
+                }
+            }
             Section {
                 row("최대 콤보", stats.bestCombo.formatted(), icon: "flame.fill")
                 row("Perfect", "\(stats.perfects.formatted())개", icon: "star.fill")

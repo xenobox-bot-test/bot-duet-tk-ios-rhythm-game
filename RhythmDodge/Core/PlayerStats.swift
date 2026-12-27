@@ -1,6 +1,8 @@
 import Foundation
 
 struct PlayerStats: Codable, Equatable, Sendable {
+    static let trendLimit = 20
+
     private(set) var plays = 0
     private(set) var clears = 0
     private(set) var fullCombos = 0
@@ -8,6 +10,11 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private(set) var bestCombo = 0
     private(set) var closeDodges = 0
     private(set) var seconds = 0.0
+    private var recentAccuracies: [Double]?
+
+    var accuracyTrend: [Double] {
+        recentAccuracies ?? []
+    }
 
     var clearRate: Double {
         plays > 0 ? Double(clears) / Double(plays) : 0
@@ -24,6 +31,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
         bestCombo = max(bestCombo, result.board.maxCombo)
         closeDodges += result.board.closeDodges
         self.seconds += max(seconds, 0)
+        recentAccuracies = Array((accuracyTrend + [result.board.accuracy]).suffix(Self.trendLimit))
         guard !result.isUnranked else {
             return
         }

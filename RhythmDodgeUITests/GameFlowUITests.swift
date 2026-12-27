@@ -43,10 +43,10 @@ final class GameFlowUITests: XCTestCase {
         app.buttons["쉬움"].tap()
         capture("1-select", of: app)
         app.swipeUp()
-        let last = app.buttons["song-star-storm"]
+        let last = app.buttons["song-last-train"]
         last.tap()
         XCTAssertTrue(last.isSelected)
-        assertSeparate([app.buttons["song-dawn-walk"], last, app.buttons["stats"], app.buttons["쉬움"], start], in: app)
+        assertSeparate([app.buttons["song-summer-rain"], last, app.buttons["stats"], app.buttons["쉬움"], start], in: app)
         capture("10-new-songs", of: app)
         app.buttons["stats"].tap()
         let done = app.buttons["stats-done"]
@@ -64,7 +64,7 @@ final class GameFlowUITests: XCTestCase {
         let sounds = ["pause-music", "pause-effects", "pause-haptics"].map {
             app.descendants(matching: .any).matching(identifier: $0).firstMatch
         }
-        assertSeparate([resume, app.buttons["restart"], app.buttons["quit"]] + sounds, in: app)
+        assertSeparate([app.staticTexts["pause-status"], resume, app.buttons["restart"], app.buttons["quit"]] + sounds, in: app)
         capture("2-paused", of: app)
         resume.tap()
         XCTAssertTrue(resume.waitForNonExistence(timeout: 10))
@@ -156,7 +156,8 @@ final class GameFlowUITests: XCTestCase {
         wait(for: [scored], timeout: 20)
         capture("3-play", of: app)
         assertSeparate(
-            [app.otherElements["health"], app.buttons["pause"], app.otherElements["progress"], score],
+            [app.otherElements["health"], app.buttons["pause"], app.otherElements["progress"], score,
+             app.otherElements["fever"]],
             in: app
         )
 
