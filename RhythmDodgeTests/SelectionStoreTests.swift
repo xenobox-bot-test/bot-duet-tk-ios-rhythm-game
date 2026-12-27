@@ -17,6 +17,7 @@ final class SelectionStoreTests: XCTestCase {
             settingsStore: SettingsStore(defaults: defaults),
             progressStore: PlayerProgressStore(defaults: defaults),
             statsStore: PlayerStatsStore(defaults: defaults),
+            missionStore: DailyMissionStore(defaults: defaults),
             selectionStore: SelectionStore(defaults: defaults)
         )
     }

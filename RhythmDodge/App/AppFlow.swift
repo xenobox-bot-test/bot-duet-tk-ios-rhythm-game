@@ -81,6 +81,7 @@ final class AppFlow {
     @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private let progressStore: PlayerProgressStore
     @ObservationIgnored private let statsStore: PlayerStatsStore
+    @ObservationIgnored private let missionStore: DailyMissionStore
     @ObservationIgnored private let selectionStore: SelectionStore?
     @ObservationIgnored private let reminders: ReminderCenter?
     @ObservationIgnored private let preview: SongPreview?
@@ -92,6 +93,7 @@ final class AppFlow {
         settingsStore: SettingsStore = SettingsStore(),
         progressStore: PlayerProgressStore = PlayerProgressStore(),
         statsStore: PlayerStatsStore = PlayerStatsStore(),
+        missionStore: DailyMissionStore = DailyMissionStore(),
         selectionStore: SelectionStore? = nil,
         reminders: ReminderCenter? = nil,
         preview: SongPreview? = nil,
@@ -102,6 +104,7 @@ final class AppFlow {
         self.settingsStore = settingsStore
         self.progressStore = progressStore
         self.statsStore = statsStore
+        self.missionStore = missionStore
         self.selectionStore = selectionStore
         song = selectionStore?.song ?? Song.library[0]
         difficulty = selectionStore?.difficulty ?? .normal
@@ -261,7 +264,7 @@ final class AppFlow {
         start()
     }
 
-    func finish(cleared: Bool) {
+    func finish(cleared: Bool, on date: Date = .now) {
         guard case .playing(let session) = screen, let current else {
             return
         }
@@ -287,7 +290,7 @@ final class AppFlow {
         let earned = achievements
         guard !session.neverFails else {
             result.isUnranked = true
-            recordStats(result, seconds: session.time)
+            result.finishedMissions = recordStats(result, seconds: session.time, on: date)
             result.newAchievements = achievements.filter { !earned.contains($0) }
             show(result)
             return
@@ -300,7 +303,7 @@ final class AppFlow {
             streaks.recordClear(on: date)
             refreshReminders()
         }
-        recordStats(result, seconds: session.time)
+        result.finishedMissions = recordStats(result, seconds: session.time, on: date)
         result.unlockedSkins = recordProgress(result, dailyDate: current.dailyDate)
         result.newAchievements = achievements.filter { !earned.contains($0) }
         show(result)
@@ -384,6 +387,10 @@ final class AppFlow {
         )
     }
 
+    func missions(on date: Date) -> [MissionStatus] {
+        missionStore.statuses(on: date, with: stats)
+    }
+
     private func updateReminders() {
         guard let reminders else {
             return
@@ -403,9 +410,12 @@ final class AppFlow {
         }
     }
 
-    private func recordStats(_ result: GameResult, seconds: TimeInterval) {
+    private func recordStats(_ result: GameResult, seconds: TimeInterval, on date: Date) -> [DailyMission] {
+        missionStore.begin(on: date, with: stats)
+        let finished = Set(missions(on: date).filter(\.isDone).map(\.mission))
         stats.add(result, seconds: seconds)
         statsStore.save(stats)
+        return missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
     }
 
     private func recordProgress(_ result: GameResult, dailyDate: Date?) -> [PlayerSkin] {

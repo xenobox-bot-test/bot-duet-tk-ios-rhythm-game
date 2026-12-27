@@ -46,6 +46,7 @@ struct GameResult: Equatable, Sendable {
     var sectionRate = 1.0
     var unlockedSkins: [PlayerSkin] = []
     var newAchievements: [Achievement] = []
+    var finishedMissions: [DailyMission] = []
 
     var outcomeText: String {
         guard !isSection else {
@@ -71,11 +72,12 @@ struct GameResult: Equatable, Sendable {
 
     var deservesCelebration: Bool {
         !newAchievements.isEmpty
+            || !finishedMissions.isEmpty
             || !isUnranked && (isNewRecord || isFullCombo || isFarthest || !unlockedSkins.isEmpty)
     }
 
     var rewardText: String? {
-        Achievement.rewardText(for: newAchievements, unlockedSkins)
+        Achievement.rewardText(for: newAchievements, unlockedSkins, missions: finishedMissions)
     }
 
     var reachedPercent: Int? {
