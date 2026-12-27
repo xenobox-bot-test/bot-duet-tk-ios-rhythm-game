@@ -81,6 +81,12 @@ struct ResultView: View {
                 }
             }
             .font(.headline)
+            if let target = result.target {
+                Label(target.resultText(for: result.board.score), systemImage: "person.2.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(result.board.score > target.score ? Color.yellow : .secondary)
+                    .accessibilityIdentifier("friend-result")
+            }
 
             if let difficulty = result.suggestedDifficulty {
                 Button {

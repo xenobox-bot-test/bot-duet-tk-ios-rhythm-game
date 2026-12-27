@@ -4,6 +4,7 @@ struct HUDView: View {
     let board: ScoreBoard
     let best: Int
     let lead: Int?
+    let target: FriendTarget?
     let isFever: Bool
     let progress: Double
     let survival: String?
@@ -28,7 +29,7 @@ struct HUDView: View {
             Group {
                 SongProgressBar(progress: progress)
                 scoreRow
-                if let chase = board.chaseText(best: best, lead: lead) {
+                if let chase = target?.chaseText(for: board.score) ?? board.chaseText(best: best, lead: lead) {
                     Text(chase)
                         .font(.caption.bold())
                         .monospacedDigit()
@@ -55,6 +56,9 @@ struct HUDView: View {
     }
 
     private var chaseColor: Color {
+        if let target {
+            return board.score > target.score ? .yellow : .white.opacity(0.6)
+        }
         if board.score > best {
             return .yellow
         }
