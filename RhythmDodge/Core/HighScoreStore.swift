@@ -2,6 +2,7 @@ import Foundation
 
 struct HighScoreStore {
     private static let endlessKey = "endless-best-seconds"
+    private static let endlessRunsKey = "endless-top-runs"
 
     private let defaults: UserDefaults
 
@@ -85,6 +86,22 @@ struct HighScoreStore {
 
     var bestEndlessSeconds: Int {
         max(defaults.integer(forKey: Self.endlessKey), 0)
+    }
+
+    var topEndlessRuns: [RankedRun] {
+        if let data = defaults.data(forKey: Self.endlessRunsKey),
+           let runs = try? JSONDecoder().decode([RankedRun].self, from: data) {
+            return runs
+        }
+        let seconds = bestEndlessSeconds
+        return seconds > 0 ? [RankedRun(score: seconds, rank: Endless.rank(for: seconds).rawValue, date: nil)] : []
+    }
+
+    func addEndlessRun(seconds: Int, on date: Date) -> Int? {
+        let run = RankedRun(score: seconds, rank: Endless.rank(for: seconds).rawValue, date: date)
+        let (runs, place) = RankedRun.insert(run, into: topEndlessRuns)
+        defaults.set(try? JSONEncoder().encode(runs), forKey: Self.endlessRunsKey)
+        return place
     }
 
     func recordEndless(seconds: Int) -> Bool {

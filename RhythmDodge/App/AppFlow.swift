@@ -363,6 +363,8 @@ final class AppFlow {
             return
         }
         if let seconds = result.survivedSeconds {
+            result.place = store.addEndlessRun(seconds: seconds, on: date)
+            result.topRuns = store.topEndlessRuns
             result.isNewRecord = store.recordEndless(seconds: seconds)
             result.bestSeconds = store.bestEndlessSeconds
             recordStats(&result, seconds: session.time, on: date)

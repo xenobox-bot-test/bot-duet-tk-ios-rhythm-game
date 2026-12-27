@@ -56,6 +56,8 @@ final class EndlessTests: XCTestCase {
         try withFlow { flow, store in
             XCTAssertNil(flow.bestEndlessText)
             var records: [Bool] = []
+            var places: [Int?] = []
+            var top: [Int] = []
             for seconds in [83.0, 20, 125] {
                 flow.startEndless(seed: 9, autoPlays: true)
                 guard case .playing(let session) = flow.screen else {
@@ -71,10 +73,14 @@ final class EndlessTests: XCTestCase {
                 XCTAssertNil(result.reachedPercent)
                 XCTAssertNil(result.sectionStart)
                 XCTAssertNil(result.suggestedDifficulty)
-                XCTAssertEqual(result.topRuns, [])
+                places.append(result.place)
+                top = result.topRuns.map(\.score)
                 records.append(result.isNewRecord)
             }
             XCTAssertEqual(records, [true, false, true])
+            XCTAssertEqual(places, [1, 2, 1])
+            XCTAssertEqual(top, [125, 83, 20])
+            XCTAssertEqual(store.topEndlessRuns.map(\.rank), ["B", "B", "C"])
             XCTAssertEqual(store.bestEndlessSeconds, 125)
             XCTAssertEqual(flow.bestEndlessText, "2:05")
             XCTAssertEqual(flow.stats.plays, 3)
@@ -82,6 +88,21 @@ final class EndlessTests: XCTestCase {
             XCTAssertEqual(flow.stats.longestEndless, 125)
             XCTAssertTrue(flow.achievements.contains(.endless))
             XCTAssertFalse(flow.achievements.contains(.endurance))
+        }
+    }
+
+    func testAnOlderBestTimeStaysOnTheList() throws {
+        try withFlow { _, store in
+            XCTAssertEqual(store.topEndlessRuns, [])
+            XCTAssertTrue(store.recordEndless(seconds: 90))
+            XCTAssertEqual(store.topEndlessRuns, [RankedRun(score: 90, rank: "B", date: nil)])
+            XCTAssertEqual(store.addEndlessRun(seconds: 60, on: .now), 2)
+            XCTAssertEqual(store.topEndlessRuns.map(\.score), [90, 60])
+            for seconds in [61, 62, 63] {
+                _ = store.addEndlessRun(seconds: seconds, on: .now)
+            }
+            XCTAssertNil(store.addEndlessRun(seconds: 5, on: .now))
+            XCTAssertEqual(store.topEndlessRuns.map(\.score), [90, 63, 62, 61, 60])
         }
     }
 

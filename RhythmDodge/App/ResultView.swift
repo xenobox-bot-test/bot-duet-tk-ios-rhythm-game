@@ -182,7 +182,7 @@ struct ResultView: View {
             }
             offsetSuggestion
             if result.topRuns.count > 1 {
-                TopRunsView(runs: result.topRuns, place: result.place)
+                TopRunsView(runs: result.topRuns, place: result.place, showsTime: result.survivedSeconds != nil)
             }
         }
         .frame(maxWidth: .infinity)
