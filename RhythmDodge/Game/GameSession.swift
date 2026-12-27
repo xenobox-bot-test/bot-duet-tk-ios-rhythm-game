@@ -25,6 +25,7 @@ final class GameSession {
     @ObservationIgnored let best: Int
     @ObservationIgnored let startTime: TimeInterval
     @ObservationIgnored let rules: GameRules
+    @ObservationIgnored let isEndless: Bool
     @ObservationIgnored private(set) var pace = ScorePace()
     @ObservationIgnored private let rival: ScorePace?
     @ObservationIgnored private var engine: GameEngine
@@ -45,9 +46,11 @@ final class GameSession {
         rival: ScorePace? = nil,
         intro: Intro? = nil,
         startTime: TimeInterval = 0,
-        rules: GameRules = GameRules()
+        rules: GameRules = GameRules(),
+        isEndless: Bool = false
     ) {
         self.startTime = startTime
+        self.isEndless = isEndless
         self.rules = rules
         board = ScoreBoard(rules: rules)
         self.intro = intro
@@ -79,7 +82,8 @@ final class GameSession {
     }
 
     var statusText: String {
-        "곡의 \(Int(reachedProgress * 100))% · \(board.score.formatted())점"
+        let position = isEndless ? Endless.timeText(Int(time)) : "곡의 \(Int(reachedProgress * 100))%"
+        return "\(position) · \(board.score.formatted())점"
     }
 
     var lead: Int? {

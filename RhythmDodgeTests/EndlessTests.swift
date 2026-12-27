@@ -1,0 +1,111 @@
+import XCTest
+@testable import RhythmDodge
+
+@MainActor
+final class EndlessTests: XCTestCase {
+    private func withFlow(_ body: (AppFlow, HighScoreStore) throws -> Void) throws {
+        let name = "endless-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = HighScoreStore(defaults: defaults)
+        try body(
+            AppFlow(
+                store: store,
+                streaks: DailyStreakStore(defaults: defaults),
+                settingsStore: SettingsStore(defaults: defaults),
+                progressStore: PlayerProgressStore(defaults: defaults),
+                statsStore: PlayerStatsStore(defaults: defaults),
+                missionStore: DailyMissionStore(defaults: defaults)
+            ),
+            store
+        )
+    }
+
+    func testTheChartGetsBusierAndNeverOverlaps() {
+        for seed: UInt64 in [1, 2, 3] {
+            let song = Endless.song(seed: seed)
+            let chart = Endless.chart(for: song)
+            XCTAssertEqual(chart, Endless.chart(for: song))
+            XCTAssertEqual(chart.notes.map(\.id), Array(chart.notes.indices))
+            XCTAssertGreaterThanOrEqual(chart.notes[0].time, chart.approachTime)
+            XCTAssertGreaterThan(chart.duration, 420)
+            let early = chart.notes.filter { $0.time < 24 }.count
+            let late = chart.notes.filter { (200..<224).contains($0.time) }.count
+            XCTAssertGreaterThan(late, early * 2)
+            for hold in chart.notes.filter(\.isHold) {
+                let next = chart.notes.first { $0.time > hold.time }
+                XCTAssertGreaterThan(next?.time ?? chart.duration, hold.endTime)
+            }
+        }
+        XCTAssertNotEqual(Endless.chart(for: Endless.song(seed: 1)), Endless.chart(for: Endless.song(seed: 2)))
+    }
+
+    func testAutoPlayReachesTheEnd() {
+        let chart = Endless.chart(for: Endless.song(seed: 5))
+        var engine = GameEngine(chart: chart)
+        for move in AutoPlayer(chart: chart).moves {
+            _ = engine.tap(move.lane, at: move.time)
+        }
+        _ = engine.advance(to: chart.duration)
+        XCTAssertEqual(engine.phase, .cleared)
+        XCTAssertEqual(engine.board.obstacleHits, 0)
+        XCTAssertEqual(engine.board.count(of: .miss), 0)
+    }
+
+    func testOnlyALongerRunIsANewRecord() throws {
+        try withFlow { flow, store in
+            XCTAssertNil(flow.bestEndlessText)
+            var records: [Bool] = []
+            for seconds in [83.0, 20, 125] {
+                flow.startEndless(seed: 9, autoPlays: true)
+                guard case .playing(let session) = flow.screen else {
+                    return XCTFail("playing")
+                }
+                _ = session.frame(at: 0)
+                _ = session.frame(at: seconds)
+                flow.finish(cleared: false)
+                guard case .result(let result) = flow.screen else {
+                    return XCTFail("result")
+                }
+                XCTAssertEqual(result.survivedSeconds, Int(seconds))
+                XCTAssertNil(result.reachedPercent)
+                XCTAssertNil(result.sectionStart)
+                XCTAssertNil(result.suggestedDifficulty)
+                XCTAssertEqual(result.topRuns, [])
+                records.append(result.isNewRecord)
+            }
+            XCTAssertEqual(records, [true, false, true])
+            XCTAssertEqual(store.bestEndlessSeconds, 125)
+            XCTAssertEqual(flow.bestEndlessText, "2:05")
+            XCTAssertEqual(flow.stats.plays, 3)
+            XCTAssertEqual(flow.stats.clears, 0)
+        }
+    }
+
+    func testTheResultTellsTheTime() {
+        var result = GameResult(
+            song: Endless.song(seed: 1),
+            difficulty: .master,
+            cleared: false,
+            board: ScoreBoard()
+        )
+        result.survivedSeconds = 83
+        result.bestSeconds = 125
+        XCTAssertEqual(result.outcomeText, "1:23 버텼어요")
+        XCTAssertEqual(result.subtitle, "끝없는 도전")
+        XCTAssertEqual(result.recordText, "최고 기록 2:05")
+        XCTAssertEqual(result.rank, .b)
+        XCTAssertTrue(result.shareText.contains("끝없는 도전 1:23 버텼어요"))
+        XCTAssertTrue(result.cardDetail.hasPrefix("1:23 버텼어요"))
+        result.isNewRecord = true
+        XCTAssertEqual(result.recordText, "신기록!")
+    }
+
+    func testPausingShowsTheTime() {
+        let song = Endless.song(seed: 1)
+        let session = GameSession(chart: Endless.chart(for: song), autoPlays: true, isEndless: true)
+        _ = session.frame(at: 0)
+        _ = session.frame(at: 65)
+        XCTAssertTrue(session.statusText.hasPrefix("1:05 · "))
+    }
+}

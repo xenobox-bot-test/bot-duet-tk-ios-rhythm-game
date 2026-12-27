@@ -21,6 +21,10 @@ final class AppFlow {
         var rate = 1.0
         var course: CourseRun?
 
+        var isEndless: Bool {
+            song.id == Endless.id
+        }
+
         var rule: DailyRule {
             dailyDate.map { DailyChallenge(date: $0).rule } ?? .plain
         }
@@ -34,6 +38,9 @@ final class AppFlow {
         var introDetail: String {
             if let course {
                 return course.stepText
+            }
+            if isEndless {
+                return "갈수록 어려워져요. 얼마나 버틸 수 있나요?"
             }
             if sectionStart != nil {
                 return "구간 연습 · \(rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
@@ -164,9 +171,15 @@ final class AppFlow {
         play(Selection(song: song, difficulty: difficulty, course: run), autoPlays: autoPlays)
     }
 
+    func startEndless(seed: UInt64 = .random(in: .min ... .max), autoPlays: Bool = false) {
+        play(Selection(song: Endless.song(seed: seed), difficulty: .master), autoPlays: autoPlays)
+    }
+
     func restart() {
         if let course = current?.course {
             start(course.course)
+        } else if current?.isEndless == true {
+            startEndless()
         } else if let current {
             play(current, autoPlays: false)
         } else {
@@ -297,12 +310,22 @@ final class AppFlow {
             show(result)
             return
         }
-        if !cleared {
+        if current.isEndless {
+            result.survivedSeconds = Int(session.time)
+        } else if !cleared {
             result.sectionStart = session.chart.sectionStart(before: session.time)
         }
         let earned = achievements
         guard !session.neverFails else {
             result.isUnranked = true
+            result.finishedMissions = recordStats(result, seconds: session.time, on: date)
+            result.newAchievements = achievements.filter { !earned.contains($0) }
+            show(result)
+            return
+        }
+        if let seconds = result.survivedSeconds {
+            result.isNewRecord = store.recordEndless(seconds: seconds)
+            result.bestSeconds = store.bestEndlessSeconds
             result.finishedMissions = recordStats(result, seconds: session.time, on: date)
             result.newAchievements = achievements.filter { !earned.contains($0) }
             show(result)
@@ -348,6 +371,11 @@ final class AppFlow {
     func showSelection() {
         stopCurrentGame()
         screen = .select
+    }
+
+    var bestEndlessText: String? {
+        let seconds = store.bestEndlessSeconds
+        return seconds > 0 ? Endless.timeText(seconds) : nil
     }
 
     func best(for course: Course) -> Int {
@@ -451,7 +479,10 @@ final class AppFlow {
         stopCurrentGame()
         current = selection
         isAutoPlaying = autoPlays
-        let whole = Chart(song: selection.song, difficulty: selection.difficulty).paced(by: settings.noteSpeed)
+        let original = selection.isEndless
+            ? Endless.chart(for: selection.song)
+            : Chart(song: selection.song, difficulty: selection.difficulty)
+        let whole = original.paced(by: settings.noteSpeed)
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
@@ -468,7 +499,8 @@ final class AppFlow {
                 ),
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
-                rules: selection.rules
+                rules: selection.rules,
+                isEndless: selection.isEndless
             )
         )
     }
@@ -484,7 +516,8 @@ final class AppFlow {
         startTime: TimeInterval = 0,
         window: JudgementWindow = .standard,
         inputOffset: TimeInterval? = nil,
-        rules: GameRules = GameRules()
+        rules: GameRules = GameRules(),
+        isEndless: Bool = false
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -498,7 +531,8 @@ final class AppFlow {
             rival: rival,
             intro: intro,
             startTime: startTime,
-            rules: rules
+            rules: rules,
+            isEndless: isEndless
         )
     }
 

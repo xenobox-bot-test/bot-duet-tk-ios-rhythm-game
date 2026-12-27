@@ -136,6 +136,30 @@ struct SongSelectView: View {
                 }
             }
 
+            Button {
+                flow.startEndless()
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "infinity")
+                        .font(.title2)
+                        .foregroundStyle(Color.accentColor)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(Endless.title)
+                            .font(.headline)
+                        Text(flow.bestEndlessText.map { "최고 기록 \($0)" } ?? "갈수록 어려워지는 곡에서 오래 버티기")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Image(systemName: "play.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .padding(16)
+                .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("endless")
+
             TimelineView(.everyMinute) { context in
                 MissionCard(missions: flow.missions(on: context.date))
             }

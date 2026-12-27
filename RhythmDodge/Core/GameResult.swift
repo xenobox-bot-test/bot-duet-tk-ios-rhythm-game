@@ -46,6 +46,8 @@ struct GameResult: Equatable, Sendable {
     var isSection = false
     var sectionStart: TimeInterval?
     var sectionRate = 1.0
+    var survivedSeconds: Int?
+    var bestSeconds = 0
     var unlockedSkins: [PlayerSkin] = []
     var newAchievements: [Achievement] = []
     var finishedMissions: [DailyMission] = []
@@ -54,7 +56,14 @@ struct GameResult: Equatable, Sendable {
         guard !isSection else {
             return "연습 끝"
         }
+        if let survivedSeconds {
+            return "\(Endless.timeText(survivedSeconds)) 버텼어요"
+        }
         return cleared ? "클리어" : "실패"
+    }
+
+    var subtitle: String {
+        survivedSeconds == nil ? "\(song.title) · \(difficulty.title)" : song.title
     }
 
     var isFullCombo: Bool {
@@ -83,7 +92,7 @@ struct GameResult: Equatable, Sendable {
     }
 
     var reachedPercent: Int? {
-        cleared ? nil : min(max(Int(progress * 100), 0), 99)
+        cleared || survivedSeconds != nil ? nil : min(max(Int(progress * 100), 0), 99)
     }
 
     var suggestedDifficulty: Difficulty? {
@@ -102,6 +111,9 @@ struct GameResult: Equatable, Sendable {
         }
         if isUnranked {
             return "실패 없이 하기 · 기록 안 됨"
+        }
+        if survivedSeconds != nil {
+            return isNewRecord ? "신기록!" : "최고 기록 \(Endless.timeText(bestSeconds))"
         }
         if !cleared, best == 0 {
             return isFarthest ? "지금까지 가장 멀리 갔어요!" : "가장 멀리 간 기록 \(previousPercent ?? 0)%"
@@ -135,7 +147,7 @@ struct GameResult: Equatable, Sendable {
 
     var cardDetail: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
-        let text = "\(difficulty.title) · 정확도 \(accuracy) · 최대 \(board.maxCombo)콤보"
+        let text = "\(survivedSeconds == nil ? difficulty.title : outcomeText) · 정확도 \(accuracy) · 최대 \(board.maxCombo)콤보"
         if isUnranked {
             return "\(text)\n\(isSection ? "구간 연습" : "실패 없이 하기")"
         }
@@ -144,7 +156,8 @@ struct GameResult: Equatable, Sendable {
 
     var shareText: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
-        let text = "Rhythm Dodge \(song.title)(\(difficulty.title)) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
+        let detail = survivedSeconds == nil ? "(\(difficulty.title))" : " \(outcomeText)"
+        let text = "Rhythm Dodge \(song.title)\(detail) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
         if isUnranked {
             return "\(text) · \(isSection ? "구간 연습" : "실패 없이 하기")"
         }
@@ -155,6 +168,9 @@ struct GameResult: Equatable, Sendable {
     }
 
     var rank: Rank {
+        if let survivedSeconds {
+            return Endless.rank(for: survivedSeconds)
+        }
         guard cleared else {
             return .failed
         }
