@@ -107,6 +107,10 @@ final class GameSession {
         rival?.score(at: progress).map { board.score - $0 }
     }
 
+    var practiceStart: TimeInterval? {
+        isDemo || isEndless || startTime > 0 ? nil : chart.sectionStart(before: engine.time)
+    }
+
     var neverFails: Bool {
         engine.neverFails
     }

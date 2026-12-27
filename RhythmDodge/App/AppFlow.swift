@@ -256,6 +256,15 @@ final class AppFlow {
         play(section, autoPlays: false)
     }
 
+    func practiceFromHere() {
+        guard case .playing(let session) = screen, let start = session.practiceStart, var section = current else {
+            return
+        }
+        section.sectionStart = start
+        section.course = nil
+        play(section, autoPlays: false)
+    }
+
     func startWholeSong() {
         current?.sectionStart = nil
         current?.rate = 1
