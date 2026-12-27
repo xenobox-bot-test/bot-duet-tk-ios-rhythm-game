@@ -25,6 +25,16 @@ final class WeakLaneTests: XCTestCase {
         XCTAssertNil(board(left: 3, center: 2, right: 2).weakLane)
     }
 
+    func testEachLaneHasItsOwnAccuracy() {
+        XCTAssertNil(ScoreBoard().accuracy(in: .left))
+        var played = board(left: 1, right: 3)
+        XCTAssertEqual(played.accuracy(in: .left), 0.5)
+        XCTAssertEqual(played.accuracy(in: .center), 1)
+        XCTAssertEqual(played.accuracy(in: .right), 0.25)
+        played.record(.good, offset: 0.1, in: .center)
+        XCTAssertEqual(played.accuracy(in: .center) ?? 0, 0.8, accuracy: 0.0001)
+    }
+
     func testTheGameRemembersWhereNotesWereMissed() {
         let notes = (0..<4).map { Note(id: $0, kind: .beat, lane: .left, time: 1 + Double($0)) }
         var engine = GameEngine(chart: Chart(notes: notes, approachTime: 1, duration: 6))

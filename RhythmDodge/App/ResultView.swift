@@ -160,6 +160,7 @@ struct ResultView: View {
                 )
             }
             .font(.subheadline)
+            LaneAccuracyView(board: result.board)
             if let change = result.accuracyChangeText {
                 Text(change)
                     .font(.subheadline)
