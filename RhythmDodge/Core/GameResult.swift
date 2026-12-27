@@ -170,9 +170,13 @@ struct GameResult: Equatable, Sendable {
         }
     }
 
-    var cardDetail: String {
+    var summaryText: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
-        let text = "\(survivedSeconds == nil ? difficulty.title : outcomeText) · 정확도 \(accuracy) · 최대 \(board.maxCombo)콤보"
+        return "정확도 \(accuracy) · 최대 \(board.maxCombo)콤보"
+    }
+
+    var cardDetail: String {
+        let text = "\(survivedSeconds == nil ? difficulty.title : outcomeText) · \(summaryText)"
         if isUnranked {
             return "\(text)\n\(isSection ? "구간 연습" : "실패 없이 하기")"
         }
