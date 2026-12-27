@@ -83,7 +83,10 @@ final class AppFlow {
             }
             if settings.hitSound != oldValue.hitSound {
                 stopPreview()
+                preview?.volume = settings.effectsVolume
                 preview?.play(settings.hitSound)
+            } else if previewedSong != nil {
+                preview?.volume = settings.musicVolume
             }
         }
     }
@@ -147,6 +150,7 @@ final class AppFlow {
             return
         }
         previewedSong = song
+        preview?.volume = settings.musicVolume
         preview?.play(song)
     }
 

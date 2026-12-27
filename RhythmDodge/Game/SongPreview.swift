@@ -3,6 +3,7 @@ import AVFoundation
 @MainActor
 protocol SongPreview: AnyObject {
     var onInterruption: (() -> Void)? { get set }
+    var volume: Float { get set }
     func play(_ song: Song)
     func play(_ sound: HitSound)
     func stop()
@@ -10,7 +11,14 @@ protocol SongPreview: AnyObject {
 
 @MainActor
 final class LiveSongPreview: SongPreview {
+    private static let loudest: Float = 0.7
+
     var onInterruption: (() -> Void)?
+    var volume: Float = 1 {
+        didSet {
+            player.volume = Self.loudest * volume
+        }
+    }
 
     private let watcher = AudioInterruptionWatcher()
     private let player = AVAudioPlayerNode()
@@ -75,7 +83,7 @@ final class LiveSongPreview: SongPreview {
         let engine = AVAudioEngine()
         engine.attach(player)
         engine.connect(player, to: engine.mainMixerNode, format: format)
-        player.volume = 0.7
+        player.volume = Self.loudest * volume
         return engine
     }
 }

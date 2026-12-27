@@ -13,6 +13,34 @@ struct SettingsView: View {
         )
     }
 
+    private var music: Binding<Double> {
+        Binding(get: { Double(settings.musicPercent) }, set: { settings.setMusic(percent: Int($0)) })
+    }
+
+    private var effects: Binding<Double> {
+        Binding(get: { Double(settings.effectsPercent) }, set: { settings.setEffects(percent: Int($0)) })
+    }
+
+    private func volumeRow(_ title: String, percent: Int, value: Binding<Double>, isOn: Bool) -> some View {
+        HStack(spacing: 14) {
+            Text(title)
+                .frame(width: 56, alignment: .leading)
+            Slider(
+                value: value,
+                in: Double(GameSettings.volumeRange.lowerBound)...Double(GameSettings.volumeRange.upperBound),
+                step: Double(GameSettings.volumeStep)
+            )
+            .accessibilityLabel("\(title) 크기")
+            Text("\(percent)%")
+                .font(.subheadline)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .frame(width: 48, alignment: .trailing)
+                .accessibilityHidden(true)
+        }
+        .disabled(!isOn)
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -76,6 +104,14 @@ struct SettingsView: View {
                             ? "알림이 꺼져 있어요. 아이폰 설정에서 Rhythm Dodge의 알림을 켜 주세요."
                             : "그날의 도전을 아직 깨지 않았을 때만 알려 줘요."
                     )
+                }
+                Section {
+                    volumeRow("음악", percent: settings.musicPercent, value: music, isOn: settings.playsMusic)
+                    volumeRow("효과음", percent: settings.effectsPercent, value: effects, isOn: settings.playsEffects)
+                } header: {
+                    Text("소리 크기")
+                } footer: {
+                    Text("음악이 치는 소리를 가리면 음악을 조금 줄여 보세요.")
                 }
                 Section {
                     Toggle("타이밍 막대", isOn: $settings.showsTimingBar)

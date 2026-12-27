@@ -62,7 +62,7 @@ final class LiveFeedback: GameFeedback {
         engine.attach(effects)
         engine.connect(music, to: engine.mainMixerNode, format: format)
         engine.connect(effects, to: engine.mainMixerNode, format: format)
-        music.volume = settings.playsMusic ? 1 : 0
+        setVolumes()
     }
 
     func prepare(at time: TimeInterval) {
@@ -147,7 +147,12 @@ final class LiveFeedback: GameFeedback {
 
     func apply(_ settings: GameSettings) {
         self.settings = settings
-        music.volume = settings.playsMusic ? 1 : 0
+        setVolumes()
+    }
+
+    private func setVolumes() {
+        music.volume = settings.musicVolume
+        effects.volume = settings.effectsVolume
     }
 
     private func handle(_ interruption: AudioInterruption) {
