@@ -51,7 +51,9 @@ struct Song: Identifiable, Hashable, Sendable {
         Song(id: "dawn-walk", title: "새벽 산책", beatsPerMinute: 96, beatCount: 64, seed: 71, mood: .bright, hue: 0.09),
         Song(id: "star-storm", title: "별빛 폭풍", beatsPerMinute: 148, beatCount: 128, seed: 89, mood: .bright, hue: 0.8),
         Song(id: "summer-rain", title: "여름 소나기", beatsPerMinute: 120, beatCount: 80, seed: 101, mood: .bright, hue: 0.32),
-        Song(id: "last-train", title: "마지막 열차", beatsPerMinute: 134, beatCount: 104, seed: 131, hue: 0.2)
+        Song(id: "last-train", title: "마지막 열차", beatsPerMinute: 134, beatCount: 104, seed: 131, hue: 0.2),
+        Song(id: "seaside", title: "바닷가 오후", beatsPerMinute: 104, beatCount: 72, seed: 157, mood: .bright, hue: 0.42),
+        Song(id: "thunder", title: "천둥 소리", beatsPerMinute: 146, beatCount: 132, seed: 170, hue: 0.6)
     ]
 }
 

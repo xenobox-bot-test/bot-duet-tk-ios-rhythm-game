@@ -3,6 +3,7 @@ import Foundation
 struct SelectionStore {
     private static let songKey = "selection.song"
     private static let difficultyKey = "selection.difficulty"
+    private static let pinnedKey = "selection.pinned"
 
     private let defaults: UserDefaults
 
@@ -17,6 +18,14 @@ struct SelectionStore {
 
     var difficulty: Difficulty? {
         defaults.string(forKey: Self.difficultyKey).flatMap(Difficulty.init(rawValue:))
+    }
+
+    var pinnedSongIDs: Set<String> {
+        Set(defaults.stringArray(forKey: Self.pinnedKey) ?? [])
+    }
+
+    func save(pinnedSongIDs: Set<String>) {
+        defaults.set(pinnedSongIDs.sorted(), forKey: Self.pinnedKey)
     }
 
     func save(_ song: Song) {

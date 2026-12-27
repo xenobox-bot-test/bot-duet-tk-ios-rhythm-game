@@ -13,9 +13,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var recentAccuracies: [Double]?
     private var feverCount: Int?
     private var courseCount: Int?
+    private var endlessSeconds: Int?
 
     var fevers: Int {
         feverCount ?? 0
+    }
+
+    var longestEndless: Int {
+        endlessSeconds ?? 0
     }
 
     var courseClears: Int {
@@ -45,6 +50,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
         recentAccuracies = Array((accuracyTrend + [result.board.accuracy]).suffix(Self.trendLimit))
         guard !result.isUnranked else {
             return
+        }
+        if let survived = result.survivedSeconds {
+            endlessSeconds = max(longestEndless, survived)
         }
         clears += result.cleared ? 1 : 0
         fullCombos += result.isFullCombo ? 1 : 0

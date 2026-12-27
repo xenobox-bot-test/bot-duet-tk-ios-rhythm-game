@@ -113,6 +113,18 @@ struct SongSelectView: View {
                 HStack {
                     Text("곡")
                         .font(.headline)
+                    Button {
+                        withAnimation {
+                            flow.togglePin()
+                        }
+                    } label: {
+                        Label(
+                            flow.isPinned(flow.song) ? "고정 풀기" : "고른 곡 위로",
+                            systemImage: flow.isPinned(flow.song) ? "pin.slash" : "pin"
+                        )
+                        .font(.subheadline)
+                    }
+                    .accessibilityIdentifier("pin")
                     Spacer()
                     Text(flow.clearProgressText)
                         .font(.subheadline)
@@ -120,7 +132,7 @@ struct SongSelectView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("clear-progress")
                 }
-                ForEach(Song.library) { song in
+                ForEach(flow.songs) { song in
                     SongRow(
                         song: song,
                         best: flow.best(for: song),
@@ -128,6 +140,7 @@ struct SongSelectView: View {
                         overview: flow.rankOverview(for: song),
                         badge: flow.comboBadge(for: song),
                         farthestPercent: flow.farthestPercent(for: song),
+                        isPinned: flow.isPinned(song),
                         isSelected: song == flow.song,
                         isPreviewing: song == flow.previewedSong
                     ) {
@@ -250,6 +263,7 @@ private struct SongRow: View {
     let overview: RankOverview
     let badge: ComboBadge?
     let farthestPercent: Int?
+    let isPinned: Bool
     let isSelected: Bool
     let isPreviewing: Bool
     let onSelect: () -> Void
@@ -269,6 +283,11 @@ private struct SongRow: View {
                         ranks
                     }
                     HStack(spacing: 6) {
+                        if isPinned {
+                            Image(systemName: "pin.fill")
+                                .foregroundStyle(Color.accentColor)
+                                .accessibilityLabel("고정됨")
+                        }
                         Text("\(Int(song.beatsPerMinute)) BPM")
                         if let badge {
                             Text(badge.rawValue)

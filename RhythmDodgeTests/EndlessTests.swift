@@ -79,6 +79,9 @@ final class EndlessTests: XCTestCase {
             XCTAssertEqual(flow.bestEndlessText, "2:05")
             XCTAssertEqual(flow.stats.plays, 3)
             XCTAssertEqual(flow.stats.clears, 0)
+            XCTAssertEqual(flow.stats.longestEndless, 125)
+            XCTAssertTrue(flow.achievements.contains(.endless))
+            XCTAssertFalse(flow.achievements.contains(.endurance))
         }
     }
 
