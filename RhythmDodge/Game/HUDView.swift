@@ -92,6 +92,13 @@ struct HUDView: View {
                 .font(.system(size: 28, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .accessibilityIdentifier("score")
+            if survival == nil, let rank = board.liveRank {
+                Text(rank.rawValue)
+                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .foregroundStyle(board.mistakes == 0 ? Color.yellow : .white.opacity(0.7))
+                    .accessibilityLabel("지금 \(rank.rawValue)등급\(board.mistakes == 0 ? ", 실수 없음" : "")")
+                    .accessibilityIdentifier("live-rank")
+            }
             Spacer()
             if board.multiplier > 1 {
                 Text("×\(board.multiplier)")

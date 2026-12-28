@@ -86,6 +86,17 @@ struct ScoreBoard: Equatable, Sendable {
         hitCount > 0 ? offsetTotal / Double(hitCount) : nil
     }
 
+    static let liveRankMinimum = 10
+
+    var rank: GameResult.Rank {
+        let reached = GameResult.Rank.allCases.first { accuracy >= $0.requiredAccuracy } ?? .c
+        return reached == .s && obstacleHits > 0 ? .a : reached
+    }
+
+    var liveRank: GameResult.Rank? {
+        timeline.count >= Self.liveRankMinimum ? rank : nil
+    }
+
     func accuracy(in lane: Lane) -> Double? {
         let judgements = timeline.filter { $0.lane == lane }.map(\.judgement)
         guard !judgements.isEmpty else {

@@ -30,6 +30,29 @@ final class NextRankTests: XCTestCase {
         XCTAssertEqual(result(perfects: 9, misses: 1, hits: 1).nextRankText, "S등급까지 정확도 5.0%p, 부딪히지 않기")
     }
 
+    func testANearFullComboIsEncouraged() {
+        XCTAssertEqual(result(perfects: 97, misses: 3).nextRankText, "실수 3번만 줄이면 풀콤보예요")
+        XCTAssertNil(result(perfects: 96, misses: 4).nextRankText)
+        XCTAssertNil(result(perfects: 97, misses: 3, cleared: false).nextRankText)
+        func goods(_ count: Int) -> GameResult {
+            var board = ScoreBoard()
+            (0..<100).forEach { board.record($0 < count ? .good : .perfect, offset: 0) }
+            return GameResult(song: Song.library[0], difficulty: .normal, cleared: true, board: board)
+        }
+        XCTAssertEqual(goods(2).nextRankText, "Good 2개만 Perfect로 바꾸면 올 퍼펙트예요")
+        XCTAssertNil(goods(6).nextRankText)
+    }
+
+    func testTheLiveRankWaitsForTenNotesAndMatchesTheResult() {
+        XCTAssertNil(result(perfects: 9, misses: 0).board.liveRank)
+        XCTAssertEqual(result(perfects: 10, misses: 0).board.liveRank, .s)
+        XCTAssertEqual(result(perfects: 10, misses: 0, hits: 1).board.liveRank, .a)
+        for misses in [5, 6, 16, 31, 80] {
+            let finished = result(perfects: 100 - misses, misses: misses)
+            XCTAssertEqual(finished.board.liveRank, finished.rank)
+        }
+    }
+
     func testTheBestRankFailuresAndEndlessGamesHaveNoGap() {
         XCTAssertNil(result(perfects: 100, misses: 0).nextRankText)
         XCTAssertNil(result(perfects: 100, misses: 0, cleared: false).nextRankText)
