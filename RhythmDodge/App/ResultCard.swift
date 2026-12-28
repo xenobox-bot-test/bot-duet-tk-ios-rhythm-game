@@ -1,6 +1,31 @@
 import SwiftUI
 import UIKit
 
+enum CardImage {
+    @MainActor
+    static func draw(_ content: some View, scale: CGFloat) -> UIImage? {
+        let renderer = ImageRenderer(content: content)
+        var image: UIImage?
+        renderer.render(rasterizationScale: scale) { size, draw in
+            guard let context = CGContext(
+                data: nil,
+                width: Int((size.width * scale).rounded()),
+                height: Int((size.height * scale).rounded()),
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            ) else {
+                return
+            }
+            context.scaleBy(x: scale, y: scale)
+            draw(context)
+            image = context.makeImage().map { UIImage(cgImage: $0, scale: scale, orientation: .up) }
+        }
+        return image
+    }
+}
+
 struct ResultCard: View {
     static let size = CGSize(width: 360, height: 450)
 
@@ -59,24 +84,6 @@ struct ResultCard: View {
 
     @MainActor
     static func image(for result: GameResult, skin: PlayerSkin, scale: CGFloat = 3) -> UIImage? {
-        let renderer = ImageRenderer(content: ResultCard(result: result, skin: skin))
-        var image: UIImage?
-        renderer.render(rasterizationScale: scale) { size, draw in
-            guard let context = CGContext(
-                data: nil,
-                width: Int((size.width * scale).rounded()),
-                height: Int((size.height * scale).rounded()),
-                bitsPerComponent: 8,
-                bytesPerRow: 0,
-                space: CGColorSpaceCreateDeviceRGB(),
-                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-            ) else {
-                return
-            }
-            context.scaleBy(x: scale, y: scale)
-            draw(context)
-            image = context.makeImage().map { UIImage(cgImage: $0, scale: scale, orientation: .up) }
-        }
-        return image
+        CardImage.draw(ResultCard(result: result, skin: skin), scale: scale)
     }
 }

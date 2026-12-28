@@ -62,6 +62,8 @@ struct SongSelectView: View {
                 stats: flow.stats,
                 progress: flow.progress,
                 records: flow.songRecords,
+                skin: flow.skin,
+                tint: flow.tint,
                 weeklyGoal: $flow.settings.weeklyGoal
             )
         }

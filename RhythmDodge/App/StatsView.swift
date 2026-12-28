@@ -4,7 +4,10 @@ struct StatsView: View {
     let stats: PlayerStats
     let progress: PlayerProgress
     let records: [SongRecord]
+    let skin: PlayerSkin
+    let tint: PlayerTint
     @Binding var weeklyGoal: WeeklyGoal
+    @State private var card: Image?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -50,6 +53,7 @@ struct StatsView: View {
                 .padding(.vertical, 4)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("stats-level")
+                shareLink
             } footer: {
                 Text("Perfect 1, 클리어 30, 풀콤보 50, 피버 20, 미션 \(PlayerLevel.missionReward), 아슬아슬하게 피하기 2씩 경험치가 쌓여요.")
             }
@@ -125,6 +129,36 @@ struct StatsView: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var shareLink: some View {
+        let summary = PlayerSummary(stats: stats, progress: progress)
+        Group {
+            if let card {
+                ShareLink(
+                    item: card,
+                    message: Text(summary.shareText),
+                    preview: SharePreview(summary.level.text, image: card)
+                ) {
+                    shareLabel
+                }
+            } else {
+                ShareLink(item: summary.shareText) {
+                    shareLabel
+                }
+            }
+        }
+        .accessibilityIdentifier("share-player")
+        .task {
+            if card == nil {
+                card = PlayerCard.image(for: summary, skin: skin, tint: tint).map { Image(uiImage: $0) }
+            }
+        }
+    }
+
+    private var shareLabel: some View {
+        Label("내 카드 공유하기", systemImage: "square.and.arrow.up")
     }
 
     private func row(for achievement: Achievement) -> some View {

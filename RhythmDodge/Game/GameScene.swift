@@ -200,6 +200,10 @@ final class GameScene: SKScene {
         (field.childNode(withName: "close-dodge") as? SKLabelNode)?.text
     }
 
+    var shownHeart: String? {
+        (field.childNode(withName: "heart") as? SKLabelNode)?.text
+    }
+
     var shownMoment: String? {
         (field.childNode(withName: "moment") as? SKLabelNode)?.text
     }
@@ -564,9 +568,9 @@ private extension GameScene {
     func addNode(for note: Note) {
         let node: SKShapeNode
         switch note.kind {
-        case .beat, .shield:
+        case .beat, .shield, .heart:
             let radius = min(layout.laneWidth * 0.24, 30) * noteScale
-            let color = note.kind == .shield ? noteColors.shield.skColor : noteColors.beat.skColor
+            let color = noteColors.tone(for: note.kind).skColor
             node = SKShapeNode(circleOfRadius: radius)
             node.fillColor = color.withAlphaComponent(0.35)
             node.strokeColor = color
@@ -579,6 +583,9 @@ private extension GameScene {
                 ring.lineWidth = 2
                 node.addChild(ring)
                 node.addChild(mark(NoteMark.shield(radius: radius * 0.55), fill: color))
+            }
+            if note.kind == .heart {
+                node.addChild(mark(NoteMark.heart(radius: radius * 0.55), fill: color))
             }
         case .obstacle:
             let height = layout.height(
@@ -708,6 +715,9 @@ private extension GameScene {
                 removeNode(for: note)
             }
             addHit(judgement, at: position, color: style.color)
+            if note.kind == .heart {
+                showHeart()
+            }
             let hit = session.board.timeline.last { $0.time == note.time && $0.lane == note.lane }
             if let offset = hit?.offset {
                 timingBar?.add(offset: offset, color: style.color)
@@ -751,6 +761,19 @@ private extension GameScene {
             .group([.moveBy(x: 0, y: 30, duration: 0.4), .fadeOut(withDuration: 0.4)]),
             .removeFromParent()
         ]))
+    }
+
+    func showHeart() {
+        let label = SKLabelNode(text: "체력 +\(ScoreBoard.heartHealing)")
+        label.name = "heart"
+        label.fontName = "AppleSDGothicNeo-Bold"
+        label.fontSize = 18
+        label.fontColor = noteColors.heart.skColor
+        label.position = CGPoint(x: layout.midX, y: layout.hitLineY - 88)
+        label.zPosition = 4
+        field.childNode(withName: "heart")?.removeFromParent()
+        field.addChild(label)
+        label.run(.sequence([.wait(forDuration: 0.4), .fadeOut(withDuration: 0.4), .removeFromParent()]))
     }
 
     func showCloseDodge() {

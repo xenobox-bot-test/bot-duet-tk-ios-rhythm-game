@@ -10,6 +10,7 @@ struct TimingPoint: Equatable, Sendable {
 struct ScoreBoard: Equatable, Sendable {
     static let maximumHealth = 100
     static let dangerHealth = 30
+    static let heartHealing = 15
     static let closeDodgePoints = 500
     static let holdPoints = 1000
     static let milestoneInterval = 50
@@ -157,6 +158,10 @@ struct ScoreBoard: Equatable, Sendable {
             health = max(health - 8, 0)
             loseFeverCharge()
         }
+    }
+
+    mutating func recordHeart() {
+        health = min(health + Self.heartHealing, Self.maximumHealth)
     }
 
     mutating func recordBlockedObstacle() {

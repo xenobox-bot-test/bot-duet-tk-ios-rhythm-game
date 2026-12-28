@@ -96,6 +96,9 @@ struct GameEngine: Sendable {
             let fevers = board.fevers
             board.record(hit.judgement, offset: hit.offset, at: hit.note.time, in: hit.note.lane)
             hasShield = hasShield || hit.note.kind == .shield
+            if hit.note.kind == .heart {
+                board.recordHeart()
+            }
             events.append(.judged(hit.note, hit.judgement, hit.side))
             if board.fevers > fevers {
                 events.append(.feverStarted)

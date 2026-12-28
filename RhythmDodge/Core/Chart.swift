@@ -11,6 +11,8 @@ struct Chart: Equatable, Sendable {
     static let waltzRestRate = 0.4
     static let minimumObstacleGap: TimeInterval = 0.4
     static let shieldInterval = 16
+    static let heartInterval = 32
+    static let heartOffset = 24
     static let holdInterval = 8
     static let holdOffset = 5
     static let holdBeats = 1.25
@@ -48,7 +50,7 @@ struct Chart: Equatable, Sendable {
         for (index, position) in beatPositions.enumerated() {
             let time = (leadIn + position) * song.beatDuration
             lane = Lane.allCases.filter { $0 != lane || difficulty == .easy }.randomElement(using: &generator) ?? lane
-            let kind: Note.Kind = (index + 1).isMultiple(of: Self.shieldInterval) ? .shield : .beat
+            let kind = Self.kind(at: index)
             let isHold = Self.isHold(index)
             notes.append(
                 Note(
@@ -224,6 +226,13 @@ struct Chart: Equatable, Sendable {
                 .randomElement(using: &generator)
             return sliding
         }
+    }
+
+    private static func kind(at index: Int) -> Note.Kind {
+        if (index + 1).isMultiple(of: shieldInterval) {
+            return .shield
+        }
+        return (index + 1) % heartInterval == heartOffset ? .heart : .beat
     }
 
     private static func isHold(_ index: Int) -> Bool {
