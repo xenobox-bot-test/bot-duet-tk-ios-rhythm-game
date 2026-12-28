@@ -80,9 +80,12 @@ final class TurboTests: XCTestCase {
             flow.select(song)
             flow.difficulty = .easy
             XCTAssertNil(flow.turboSong)
+            XCTAssertNil(flow.turboRank(for: song))
             flow.start(autoPlays: true)
             let first = try finish(flow)
             XCTAssertEqual(first.suggestedTurbo, song.turbo)
+            XCTAssertFalse(first.newAchievements.contains(.turbo))
+            XCTAssertEqual(flow.stats.turboClears, 0)
             XCTAssertEqual(flow.turboSong, song.turbo)
             let turbo = try XCTUnwrap(song.turbo)
             XCTAssertEqual(store.best(for: turbo, difficulty: .easy), 0)
@@ -92,6 +95,10 @@ final class TurboTests: XCTestCase {
             let second = try finish(flow)
             XCTAssertEqual(second.song, turbo)
             XCTAssertTrue(second.isNewRecord)
+            XCTAssertTrue(second.newAchievements.contains(.turbo))
+            XCTAssertEqual(flow.stats.turboClears, 1)
+            XCTAssertEqual(flow.turboRank(for: song), .s)
+            XCTAssertNil(flow.turboRank(for: Song.library[2]))
             XCTAssertNil(second.suggestedTurbo)
             XCTAssertNil(second.suggestedDifficulty)
             XCTAssertEqual(store.best(for: turbo, difficulty: .easy), second.board.score)
@@ -119,5 +126,21 @@ final class TurboTests: XCTestCase {
         result = GameResult(song: Song.library[0], difficulty: .normal, cleared: true, board: board)
         XCTAssertNil(result.suggestedTurbo)
         XCTAssertNil(GameResult(song: Song.library[0], difficulty: .normal, cleared: false, board: ScoreBoard()).suggestedTurbo)
+    }
+
+    func testUnrankedAndFailedTurboRunsDoNotCount() throws {
+        let turbo = try XCTUnwrap(Song.library[0].turbo)
+        var stats = PlayerStats()
+        stats.add(GameResult(song: turbo, difficulty: .easy, cleared: false, board: ScoreBoard()), seconds: 1)
+        var unranked = GameResult(song: turbo, difficulty: .easy, cleared: true, board: ScoreBoard())
+        unranked.isUnranked = true
+        stats.add(unranked, seconds: 1)
+        XCTAssertEqual(stats.turboClears, 0)
+        (0..<20).forEach { _ in
+            stats.add(GameResult(song: turbo, difficulty: .easy, cleared: true, board: ScoreBoard()), seconds: 1)
+        }
+        XCTAssertEqual(stats.turboClears, 20)
+        XCTAssertEqual(Achievement.turbos.count(in: stats, PlayerProgress()), 15)
+        XCTAssertEqual(try JSONDecoder().decode(PlayerStats.self, from: JSONEncoder().encode(stats)), stats)
     }
 }
