@@ -25,7 +25,7 @@ struct RootView: View {
                     onQuit: { flow.leaveGame() },
                     backdrop: flow.backdrop,
                     onTakeOver: { session.isDemo ? flow.start() : flow.leaveGame() },
-                    onPracticeHere: { flow.practiceFromHere() },
+                    onPracticeHere: flow.isDueling ? nil : { flow.practiceFromHere() },
                     onNextMistake: { flow.skipToNextMistake() }
                 )
                     .id(ObjectIdentifier(session))
@@ -68,6 +68,12 @@ struct RootView: View {
                     run: run,
                     onRetry: { flow.restart() },
                     onPractice: { flow.startAlone($0) },
+                    onSelectSong: { flow.showSelection() }
+                )
+            case .duel(let duel):
+                DuelView(
+                    duel: duel,
+                    onContinue: { flow.continueDuel() },
                     onSelectSong: { flow.showSelection() }
                 )
             }

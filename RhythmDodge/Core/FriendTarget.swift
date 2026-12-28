@@ -4,9 +4,11 @@ struct FriendTarget: Equatable, Sendable {
     static let longestScore = 8
 
     let score: Int
+    let player: Int?
 
-    init(score: Int) {
+    init(score: Int, player: Int? = nil) {
         self.score = score
+        self.player = player
     }
 
     init?(text: String) {
@@ -18,11 +20,14 @@ struct FriendTarget: Equatable, Sendable {
         guard score > 0 else {
             return nil
         }
-        self.score = score
+        self.init(score: score)
     }
 
     func chaseText(for current: Int) -> String {
-        current > score ? "친구를 앞섰어요!" : "친구까지 \((score - current).formatted())"
+        if let player {
+            return current > score ? "\(player)번을 앞섰어요!" : "\(player)번까지 \((score - current).formatted())"
+        }
+        return current > score ? "친구를 앞섰어요!" : "친구까지 \((score - current).formatted())"
     }
 
     func resultText(for points: Int) -> String {
