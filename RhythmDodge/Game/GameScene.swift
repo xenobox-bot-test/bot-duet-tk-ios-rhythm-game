@@ -160,6 +160,10 @@ final class GameScene: SKScene {
         activeNotes[id]?.node.alpha
     }
 
+    func position(ofNote id: Int) -> CGPoint? {
+        activeNotes[id]?.node.position
+    }
+
     func strokeColor(ofNote id: Int) -> SKColor? {
         activeNotes[id]?.node.strokeColor
     }
@@ -633,7 +637,10 @@ private extension GameScene {
                 continue
             }
             let progress = spawner.progress(of: entry.note, at: session.time)
-            entry.node.position = CGPoint(x: layout.x(of: entry.note.lane), y: layout.y(progress: progress))
+            let x = reducesMotion
+                ? layout.x(of: entry.note.lane)
+                : layout.x(atLanePosition: entry.note.lanePosition(at: progress))
+            entry.node.position = CGPoint(x: x, y: layout.y(progress: progress))
             if entry.note.kind.isHittable {
                 entry.node.alpha = CGFloat(session.rules.noteOpacity(at: progress))
             }

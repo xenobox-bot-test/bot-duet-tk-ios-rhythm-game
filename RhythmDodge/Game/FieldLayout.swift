@@ -33,6 +33,10 @@ struct FieldLayout: Equatable {
         leadingX(of: lane) + laneWidth / 2
     }
 
+    func x(atLanePosition position: Double) -> CGFloat {
+        minX + laneWidth * CGFloat(position + 0.5)
+    }
+
     func leadingX(of lane: Lane) -> CGFloat {
         minX + laneWidth * CGFloat(lane.rawValue)
     }

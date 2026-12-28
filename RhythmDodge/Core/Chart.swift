@@ -71,6 +71,7 @@ struct Chart: Equatable, Sendable {
 
         let lastTime = notes.last?.time ?? 0
         notes += Self.secondWalls(for: notes, rate: difficulty.doubleWallRate, seed: song.seed)
+        notes = Self.sliding(notes, rate: difficulty.slideRate, seed: song.seed)
         self.init(
             notes: notes,
             approachTime: difficulty.approachTime,
@@ -129,7 +130,14 @@ struct Chart: Equatable, Sendable {
     func mirrored() -> Chart {
         Chart(
             notes: notes.map { note in
-                Note(id: note.id, kind: note.kind, lane: note.lane.mirrored, time: note.time, hold: note.hold)
+                Note(
+                    id: note.id,
+                    kind: note.kind,
+                    lane: note.lane.mirrored,
+                    time: note.time,
+                    hold: note.hold,
+                    origin: note.origin?.mirrored
+                )
             },
             approachTime: approachTime,
             duration: duration,
@@ -141,7 +149,14 @@ struct Chart: Equatable, Sendable {
     func played(at rate: Double) -> Chart {
         Chart(
             notes: notes.map { note in
-                Note(id: note.id, kind: note.kind, lane: note.lane, time: note.time / rate, hold: note.hold / rate)
+                Note(
+                    id: note.id,
+                    kind: note.kind,
+                    lane: note.lane,
+                    time: note.time / rate,
+                    hold: note.hold / rate,
+                    origin: note.origin
+                )
             },
             approachTime: approachTime / rate,
             duration: duration / rate,
@@ -192,6 +207,25 @@ struct Chart: Equatable, Sendable {
         return walls
     }
 
+    private static func sliding(_ notes: [Note], rate: Double, seed: UInt64) -> [Note] {
+        guard rate > 0 else {
+            return notes
+        }
+        var generator = SeededGenerator(seed: seed ^ 0x51D3)
+        let walls = Dictionary(grouping: notes.filter { $0.kind == .obstacle }, by: \.time)
+        return notes.map { note in
+            guard walls[note.time]?.count == 1, note.kind == .obstacle,
+                  Double.random(in: 0..<1, using: &generator) < rate else {
+                return note
+            }
+            var sliding = note
+            sliding.origin = Lane.allCases
+                .filter { abs($0.rawValue - note.lane.rawValue) == 1 }
+                .randomElement(using: &generator)
+            return sliding
+        }
+    }
+
     private static func isHold(_ index: Int) -> Bool {
         (index + 1) % holdInterval == holdOffset
     }
@@ -216,6 +250,14 @@ private extension Difficulty {
         case .normal: 0.45
         case .hard: 0.7
         case .master: 0.9
+        }
+    }
+
+    var slideRate: Double {
+        switch self {
+        case .easy, .normal: 0
+        case .hard: 0.25
+        case .master: 0.4
         }
     }
 
