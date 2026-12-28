@@ -23,6 +23,7 @@ struct RootView: View {
                     onFinish: { flow.finish(cleared: $0) },
                     onRestart: { flow.restart() },
                     onQuit: { flow.leaveGame() },
+                    backdrop: flow.backdrop,
                     onTakeOver: { session.isDemo ? flow.start() : flow.leaveGame() },
                     onPracticeHere: { flow.practiceFromHere() },
                     onNextMistake: { flow.skipToNextMistake() }

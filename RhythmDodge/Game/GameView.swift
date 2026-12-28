@@ -20,6 +20,7 @@ struct GameView: View {
         onFinish: @escaping (Bool) -> Void,
         onRestart: @escaping () -> Void,
         onQuit: @escaping () -> Void,
+        backdrop: Backdrop? = nil,
         onTakeOver: @escaping () -> Void = {},
         onPracticeHere: (() -> Void)? = nil,
         onNextMistake: @escaping () -> Void = {}
@@ -36,7 +37,7 @@ struct GameView: View {
             size: CGSize(width: 390, height: 844),
             skin: skin,
             tint: tint,
-            backdrop: settings.wrappedValue.backdrop,
+            backdrop: backdrop ?? settings.wrappedValue.backdrop,
             noteSize: settings.wrappedValue.noteSize,
             hitLine: settings.wrappedValue.hitLine,
             noteColors: settings.wrappedValue.noteColors,

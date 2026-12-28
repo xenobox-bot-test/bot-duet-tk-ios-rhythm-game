@@ -58,7 +58,7 @@ final class GameScene: SKScene {
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
         timingBar = showsTimingBar ? TimingBar() : nil
-        let stars = StarField(count: backdrop.count, seed: 7, speed: backdrop.speed)
+        let stars = StarField(count: backdrop.count, seed: 7, speed: backdrop.speed, sway: backdrop.sway)
         starField = stars
         starNodes = stars.stars.map { star in
             let size = backdrop.size(depth: star.depth)

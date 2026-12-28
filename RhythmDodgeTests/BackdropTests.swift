@@ -33,13 +33,45 @@ final class BackdropTests: XCTestCase {
         XCTAssertEqual(rain.starTravel, stars.starTravel * Backdrop.rain.speed, accuracy: 0.0001)
     }
 
+    func testSnowSwaysAndRainFallsStraight() {
+        for (backdrop, sways) in [(Backdrop.snow, true), (.rain, false)] {
+            var field = StarField(count: 5, seed: 7, speed: backdrop.speed, sway: backdrop.sway)
+            let size = CGSize(width: 300, height: 600)
+            let before = field.stars.map { field.position(of: $0, in: size).x }
+            field.advance(to: 0, isFever: false)
+            field.advance(to: 1, isFever: false)
+            let after = field.stars.map { field.position(of: $0, in: size).x }
+            XCTAssertEqual(before != after, sways)
+        }
+    }
+
+    func testAutomaticFollowsTheSong() throws {
+        let rainy = try XCTUnwrap(Song.library.first { $0.id == "summer-rain" })
+        XCTAssertEqual(Backdrop.automatic.resolved(for: rainy), .rain)
+        XCTAssertEqual(Backdrop.automatic.resolved(for: Song.library[0]), .stars)
+        XCTAssertEqual(Backdrop.automatic.resolved(for: nil), .stars)
+        XCTAssertEqual(Backdrop.plain.resolved(for: rainy), .plain)
+        XCTAssertEqual(Set(Song.library.map(\.backdrop)), [.stars, .rain, .snow])
+        let name = "backdrop-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let flow = AppFlow(settingsStore: SettingsStore(defaults: defaults))
+        flow.settings.backdrop = .automatic
+        flow.select(rainy)
+        flow.start()
+        XCTAssertEqual(flow.backdrop, .rain)
+        flow.settings.backdrop = .snow
+        XCTAssertEqual(flow.backdrop, .snow)
+        flow.showSelection()
+    }
+
     func testTheChoiceIsSavedAndUnknownOnesFallBack() throws {
         var settings = GameSettings()
         settings.backdrop = .rain
         let copy = try JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(settings))
         XCTAssertEqual(copy, settings)
-        let unknown = try JSONDecoder().decode(GameSettings.self, from: Data(#"{"backdrop":"snow","playsMusic":false}"#.utf8))
-        XCTAssertEqual(unknown.backdrop, .stars)
+        let unknown = try JSONDecoder().decode(GameSettings.self, from: Data(#"{"backdrop":"meteors","playsMusic":false}"#.utf8))
+        XCTAssertEqual(unknown.backdrop, .automatic)
         XCTAssertFalse(unknown.playsMusic)
     }
 }
