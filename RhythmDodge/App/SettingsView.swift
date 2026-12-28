@@ -73,7 +73,7 @@ struct SettingsView: View {
                 } header: {
                     Text("치는 소리")
                 } footer: {
-                    Text("고르면 한 번 들려줘요. 다음 판부터 바뀌어요.")
+                    Text("고르면 한 번 들려줘요. 멜로디는 레인마다 곡에 맞는 다른 음이 나요. 다음 판부터 바뀌어요.")
                 }
                 Section {
                     Picker("노트 속도", selection: $settings.noteSpeed) {

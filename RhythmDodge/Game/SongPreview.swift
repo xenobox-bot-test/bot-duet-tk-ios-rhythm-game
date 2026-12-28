@@ -45,7 +45,7 @@ final class LiveSongPreview: SongPreview {
             player.stop()
         }
         let synthesizer = SongSynthesizer(song: Song.library[0], sampleRate: 22_050)
-        let samples = sound.samples(for: .perfect, using: synthesizer)
+        let samples = sound.previewSamples(using: synthesizer)
         guard let buffer = AVAudioPCMBuffer.mono(samples, format: format), startEngine() else {
             return
         }

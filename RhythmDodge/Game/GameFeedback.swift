@@ -16,9 +16,12 @@ protocol GameFeedback: AnyObject {
 
 @MainActor
 final class LiveFeedback: GameFeedback {
+    private struct Hit: Hashable {
+        let judgement: Judgement
+        let lane: Lane
+    }
+
     private enum Effect: CaseIterable {
-        case perfect
-        case good
         case miss
         case obstacle
         case shield
@@ -36,6 +39,7 @@ final class LiveFeedback: GameFeedback {
     private let format: AVAudioFormat?
     private let samples: [Float]
     private let effectBuffers: [Effect: AVAudioPCMBuffer]
+    private let hitBuffers: [Hit: AVAudioPCMBuffer]
     private let lightImpact = UIImpactFeedbackGenerator(style: .light)
     private let heavyImpact = UIImpactFeedbackGenerator(style: .heavy)
     private let softImpact = UIImpactFeedbackGenerator(style: .soft)
@@ -50,8 +54,6 @@ final class LiveFeedback: GameFeedback {
         var buffers: [Effect: AVAudioPCMBuffer] = [:]
         for effect in Effect.allCases {
             let samples = switch effect {
-            case .perfect: settings.hitSound.samples(for: .perfect, using: synthesizer)
-            case .good: settings.hitSound.samples(for: .good, using: synthesizer)
             case .miss: synthesizer.tone(frequency: 160, duration: 0.15, volume: 0.3)
             case .shield: synthesizer.tone(frequency: 1760, duration: 0.3, volume: 0.35)
             case .block: synthesizer.tone(frequency: 520, duration: 0.25, volume: 0.45)
@@ -60,6 +62,14 @@ final class LiveFeedback: GameFeedback {
             buffers[effect] = AVAudioPCMBuffer.mono(samples, format: format)
         }
         effectBuffers = buffers
+        var hits: [Hit: AVAudioPCMBuffer] = [:]
+        for lane in Lane.allCases {
+            for judgement in [Judgement.perfect, .good] {
+                let samples = settings.hitSound.samples(for: judgement, in: lane, using: synthesizer)
+                hits[Hit(judgement: judgement, lane: lane)] = AVAudioPCMBuffer.mono(samples, format: format)
+            }
+        }
+        hitBuffers = hits
         engine.attach(music)
         engine.attach(effects)
         engine.connect(music, to: engine.mainMixerNode, format: format)
@@ -119,11 +129,11 @@ final class LiveFeedback: GameFeedback {
              .judged(let note, .good, _) where note.kind == .shield:
             play(.shield)
             vibrate(lightImpact)
-        case .judged(_, .perfect, _):
-            play(.perfect)
+        case .judged(let note, .perfect, _):
+            play(hitBuffers[Hit(judgement: .perfect, lane: note.lane)])
             vibrate(lightImpact)
-        case .judged(_, .good, _):
-            play(.good)
+        case .judged(let note, .good, _):
+            play(hitBuffers[Hit(judgement: .good, lane: note.lane)])
             vibrate(lightImpact, intensity: 0.6)
         case .judged(_, .miss, _):
             play(.miss)
@@ -189,7 +199,11 @@ final class LiveFeedback: GameFeedback {
     }
 
     private func play(_ effect: Effect) {
-        guard settings.playsEffects, engine.isRunning, let buffer = effectBuffers[effect] else {
+        play(effectBuffers[effect])
+    }
+
+    private func play(_ buffer: AVAudioPCMBuffer?) {
+        guard settings.playsEffects, engine.isRunning, let buffer else {
             return
         }
         effects.scheduleBuffer(buffer, at: nil, options: .interrupts)
