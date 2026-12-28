@@ -29,6 +29,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var showsBeatLines = true
     var backdrop = Backdrop.automatic
     var noteSize = NoteSize.normal
+    var hitEffect = HitEffect.ring
     var hitLine = HitLineHeight.normal
     var playSide = PlaySide.full
     var noteColors = NoteColors.standard
@@ -96,6 +97,7 @@ extension GameSettings {
         showsBeatLines = try values.decodeIfPresent(Bool.self, forKey: .showsBeatLines) ?? showsBeatLines
         backdrop = (try? values.decodeIfPresent(Backdrop.self, forKey: .backdrop)) ?? backdrop
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
+        hitEffect = (try? values.decodeIfPresent(HitEffect.self, forKey: .hitEffect)) ?? hitEffect
         hitLine = (try? values.decodeIfPresent(HitLineHeight.self, forKey: .hitLine)) ?? hitLine
         playSide = (try? values.decodeIfPresent(PlaySide.self, forKey: .playSide)) ?? playSide
         noteColors = (try? values.decodeIfPresent(NoteColors.self, forKey: .noteColors)) ?? noteColors
