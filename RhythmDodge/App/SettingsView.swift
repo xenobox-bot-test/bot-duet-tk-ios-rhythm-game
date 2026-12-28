@@ -137,6 +137,13 @@ struct SettingsView: View {
                     Text("소리를 끄고 할 때 손으로 박자를 느낄 수 있어요. 진동이 켜져 있어야 해요.")
                 }
                 Section {
+                    Toggle("장애물을 소리로 알리기", isOn: $settings.warnsBySound)
+                        .disabled(!settings.playsEffects)
+                        .accessibilityIdentifier("sound-warning")
+                } footer: {
+                    Text("지금 있는 레인으로 장애물이 오면 부딪히기 조금 전에 짧은 소리가 나요. 효과음이 켜져 있어야 해요.")
+                }
+                Section {
                     Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
                         .accessibilityIdentifier("timing-bar")
                     Toggle("박자 선", isOn: $settings.showsBeatLines)
