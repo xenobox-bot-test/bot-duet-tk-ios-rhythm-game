@@ -4,6 +4,7 @@ enum HitSound: String, CaseIterable, Codable, Identifiable, Sendable {
     case bell
     case wood
     case drum
+    case melody
 
     var id: Self { self }
 
@@ -12,10 +13,20 @@ enum HitSound: String, CaseIterable, Codable, Identifiable, Sendable {
         case .bell: "종"
         case .wood: "나무"
         case .drum: "북"
+        case .melody: "멜로디"
         }
     }
 
-    func samples(for judgement: Judgement, using synthesizer: SongSynthesizer) -> [Float] {
+    func previewSamples(using synthesizer: SongSynthesizer) -> [Float] {
+        let lanes = self == .melody ? Lane.allCases : [.center]
+        return lanes.flatMap { samples(for: .perfect, in: $0, using: synthesizer) }
+    }
+
+    func samples(
+        for judgement: Judgement,
+        in lane: Lane = .center,
+        using synthesizer: SongSynthesizer
+    ) -> [Float] {
         let isPerfect = judgement == .perfect
         return switch self {
         case .bell:
@@ -24,6 +35,16 @@ enum HitSound: String, CaseIterable, Codable, Identifiable, Sendable {
             synthesizer.tone(frequency: isPerfect ? 720 : 540, duration: 0.05, volume: isPerfect ? 0.6 : 0.5)
         case .drum:
             synthesizer.tone(frequency: isPerfect ? 210 : 165, duration: 0.14, volume: isPerfect ? 0.7 : 0.6)
+        case .melody:
+            synthesizer.tone(
+                frequency: Self.pitch(of: lane, in: synthesizer.song) * (isPerfect ? 1 : 0.5),
+                duration: 0.25,
+                volume: isPerfect ? 0.4 : 0.35
+            )
         }
+    }
+
+    static func pitch(of lane: Lane, in song: Song) -> Double {
+        880 * pow(2, song.mood.scale[lane.rawValue * 2] / 12)
     }
 }
