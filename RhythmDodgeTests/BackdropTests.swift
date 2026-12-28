@@ -45,13 +45,38 @@ final class BackdropTests: XCTestCase {
         }
     }
 
+    func testFirefliesRiseAndPetalsFall() {
+        let size = CGSize(width: 300, height: 600)
+        for (backdrop, direction) in [(Backdrop.fireflies, CGFloat(1)), (.petals, -1)] {
+            var field = StarField(count: 20, seed: 7, speed: backdrop.speed, sway: backdrop.sway, rises: backdrop.rises)
+            let before = field.stars.map { field.position(of: $0, in: size).y }
+            field.advance(to: 0, isFever: false)
+            field.advance(to: 0.2, isFever: false)
+            for (star, old) in zip(field.stars, before) {
+                let moved = field.position(of: star, in: size).y - old
+                XCTAssertTrue(moved * direction > 0 || abs(moved) > size.height / 2)
+            }
+        }
+    }
+
+    func testOnlyPetalsTurnAndOnlyFirefliesTwinkle() {
+        for backdrop in Backdrop.allCases {
+            XCTAssertEqual(backdrop.turn(at: 0.3) != 0, backdrop == .petals)
+            let levels = stride(from: 0.0, to: 1, by: 0.01).map(backdrop.brightness)
+            XCTAssertEqual(Set(levels).count > 1, backdrop == .fireflies)
+            XCTAssertTrue(levels.allSatisfy { (0.19...1.01).contains($0) })
+        }
+        XCTAssertEqual(scene(.petals).backdropSizes.count, Backdrop.petals.count)
+        XCTAssertEqual(scene(.fireflies).backdropSizes.count, Backdrop.fireflies.count)
+    }
+
     func testAutomaticFollowsTheSong() throws {
         let rainy = try XCTUnwrap(Song.library.first { $0.id == "summer-rain" })
         XCTAssertEqual(Backdrop.automatic.resolved(for: rainy), .rain)
         XCTAssertEqual(Backdrop.automatic.resolved(for: Song.library[0]), .stars)
         XCTAssertEqual(Backdrop.automatic.resolved(for: nil), .stars)
         XCTAssertEqual(Backdrop.plain.resolved(for: rainy), .plain)
-        XCTAssertEqual(Set(Song.library.map(\.backdrop)), [.stars, .rain, .snow])
+        XCTAssertEqual(Set(Song.library.map(\.backdrop)), [.stars, .rain, .snow, .petals, .fireflies])
         let name = "backdrop-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }

@@ -10,6 +10,8 @@ struct SongRecordView: View {
                 Label("지금까지 \(plays.formatted())번 했어요", systemImage: "play.fill")
                     .accessibilityIdentifier("song-plays")
             }
+            Label("멜로디는 \(record.song.instrument.title) 소리예요", systemImage: "music.note")
+                .accessibilityIdentifier("song-instrument")
             ForEach(record.levels) { level in
                 section(level.title, for: level)
             }

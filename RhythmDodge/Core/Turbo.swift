@@ -7,16 +7,10 @@ extension Song {
         guard Song.library.contains(self) else {
             return nil
         }
-        return Song(
-            id: id + Self.turboSuffix,
-            title: "\(title) 터보",
-            beatsPerMinute: min(beatsPerMinute * Self.turboRate, Self.fastestTurbo),
-            beatCount: beatCount,
-            seed: seed,
-            mood: mood,
-            hue: hue,
-            beatsPerBar: beatsPerBar
-        )
+        var song = renamed("\(title) 터보")
+        song.id += Self.turboSuffix
+        song.beatsPerMinute = min(beatsPerMinute * Self.turboRate, Self.fastestTurbo)
+        return song
     }
 
     var original: Song? {

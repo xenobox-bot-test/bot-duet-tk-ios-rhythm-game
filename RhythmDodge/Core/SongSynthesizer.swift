@@ -93,9 +93,9 @@ struct SongSynthesizer: Sendable {
 
     private func lead(semitone: Double) -> [Float] {
         let frequency = 440 * pow(2, semitone / 12)
-        return render(duration: song.beatDuration * 0.9) { time in
-            let wave = sin(2 * .pi * frequency * time) + 0.25 * sin(6 * .pi * frequency * time)
-            return wave * min(time * 200, 1) * exp(-time * 7) * 0.13
+        let duration = song.beatDuration * 0.9
+        return render(duration: duration) { time in
+            song.instrument.sample(frequency: frequency, at: time, duration: duration)
         }
     }
 
