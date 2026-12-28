@@ -27,7 +27,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var noteSpeed = NoteSpeed.normal
     var showsTimingBar = true
     var showsBeatLines = true
-    var backdrop = Backdrop.stars
+    var backdrop = Backdrop.automatic
     var noteSize = NoteSize.normal
     var hitLine = HitLineHeight.normal
     var noteColors = NoteColors.standard

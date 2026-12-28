@@ -170,6 +170,10 @@ final class AppFlow {
         preview?.play(song)
     }
 
+    var backdrop: Backdrop {
+        settings.backdrop.resolved(for: current?.song)
+    }
+
     func selectRandom() {
         guard let song = Song.library.filter({ $0 != song }).randomElement() else {
             return
