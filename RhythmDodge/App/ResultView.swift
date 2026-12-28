@@ -13,6 +13,7 @@ struct ResultView: View {
     let onNextSong: () -> Void
     let onSelectSong: () -> Void
     let onPracticeSection: (Double) -> Void
+    let onPracticeLane: () -> Void
     let onPlayWholeSong: () -> Void
     @State private var appliedOffset: Int?
     @State private var isRevealed = false
@@ -170,6 +171,11 @@ struct ResultView: View {
                     .padding(14)
                     .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
                     .accessibilityIdentifier("tip")
+            }
+            if let lane = result.practiceLane {
+                sectionButton("\(lane.title) 레인 집중 연습", icon: "scope", action: onPracticeLane)
+                    .accessibilityHint("이 레인에 노트가 많이 나와요. 기록되지 않아요")
+                    .accessibilityIdentifier("practice-lane")
             }
             offsetSuggestion
             if result.topRuns.count > 1 {

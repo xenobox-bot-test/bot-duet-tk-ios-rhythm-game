@@ -146,6 +146,10 @@ struct GameResult: Equatable, Sendable {
         return rank == .s ? difficulty.harder : nil
     }
 
+    var practiceLane: Lane? {
+        isSection || survivedSeconds != nil ? nil : board.weakLane?.lane
+    }
+
     var suggestedTurbo: Song? {
         !isUnranked && cleared && rank >= .a ? song.turbo : nil
     }
