@@ -40,6 +40,7 @@ struct GameView: View {
             backdrop: backdrop ?? settings.wrappedValue.backdrop,
             noteSize: settings.wrappedValue.noteSize,
             hitLine: settings.wrappedValue.hitLine,
+            side: settings.wrappedValue.playSide,
             noteColors: settings.wrappedValue.noteColors,
             showsTimingBar: settings.wrappedValue.showsTimingBar,
             showsBeatLines: settings.wrappedValue.showsBeatLines

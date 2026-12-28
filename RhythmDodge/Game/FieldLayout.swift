@@ -1,11 +1,24 @@
 import CoreGraphics
 
 struct FieldLayout: Equatable {
-    let size: CGSize
+    var size: CGSize
     var hitLine = HitLineHeight.normal
+    var side = PlaySide.full
+
+    var width: CGFloat {
+        size.width * CGFloat(side.widthRatio)
+    }
+
+    var minX: CGFloat {
+        side == .right ? size.width - width : 0
+    }
+
+    var midX: CGFloat {
+        minX + width / 2
+    }
 
     var laneWidth: CGFloat {
-        size.width / CGFloat(Lane.allCases.count)
+        width / CGFloat(Lane.allCases.count)
     }
 
     var hitLineY: CGFloat {
@@ -17,7 +30,11 @@ struct FieldLayout: Equatable {
     }
 
     func x(of lane: Lane) -> CGFloat {
-        laneWidth * (CGFloat(lane.rawValue) + 0.5)
+        leadingX(of: lane) + laneWidth / 2
+    }
+
+    func leadingX(of lane: Lane) -> CGFloat {
+        minX + laneWidth * CGFloat(lane.rawValue)
     }
 
     func y(progress: Double) -> CGFloat {
@@ -28,7 +45,7 @@ struct FieldLayout: Equatable {
         guard laneWidth > 0 else {
             return .center
         }
-        let index = Int((x / laneWidth).rounded(.down))
+        let index = Int(((x - minX) / laneWidth).rounded(.down))
         return Lane(rawValue: min(max(index, 0), Lane.allCases.count - 1)) ?? .center
     }
 
