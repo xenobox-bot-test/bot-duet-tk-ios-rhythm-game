@@ -124,6 +124,7 @@ final class AppFlow {
 
     @ObservationIgnored private var current: Selection?
     @ObservationIgnored private var isAutoPlaying = false
+    @ObservationIgnored private var levels: [String: Int] = [:]
     @ObservationIgnored private var finishedSession: GameSession?
     @ObservationIgnored private var replayedResult: GameResult?
     @ObservationIgnored private let store: HighScoreStore
@@ -201,7 +202,7 @@ final class AppFlow {
     }
 
     var songs: [Song] {
-        let sorted = songOrder.sorted(Song.library) { isCleared($0) }
+        let sorted = songOrder.sorted(Song.library, isCleared: { isCleared($0) }, level: { level(of: $0) })
         return sorted.filter { isPinned($0) } + sorted.filter { !isPinned($0) }
     }
 
@@ -224,6 +225,16 @@ final class AppFlow {
 
     func start(autoPlays: Bool = false) {
         play(Selection(song: song, difficulty: difficulty), autoPlays: autoPlays)
+    }
+
+    func level(of song: Song) -> Int {
+        let key = "\(song.id).\(difficulty.rawValue)"
+        if let level = levels[key] {
+            return level
+        }
+        let level = Chart(playing: song, difficulty: difficulty).level
+        levels[key] = level
+        return level
     }
 
     var turboSong: Song? {

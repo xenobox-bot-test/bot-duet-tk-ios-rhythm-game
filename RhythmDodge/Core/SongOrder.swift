@@ -1,6 +1,8 @@
 enum SongOrder: String, CaseIterable, Identifiable, Sendable {
     case standard
     case unfinished
+    case easiest
+    case hardest
     case slowest
     case fastest
 
@@ -10,17 +12,27 @@ enum SongOrder: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .standard: "기본 순서"
         case .unfinished: "못 깬 곡부터"
+        case .easiest: "쉬운 곡부터"
+        case .hardest: "어려운 곡부터"
         case .slowest: "느린 곡부터"
         case .fastest: "빠른 곡부터"
         }
     }
 
-    func sorted(_ songs: [Song], isCleared: (Song) -> Bool) -> [Song] {
+    func sorted(
+        _ songs: [Song],
+        isCleared: (Song) -> Bool,
+        level: (Song) -> Int = { _ in 0 }
+    ) -> [Song] {
         switch self {
         case .standard:
             songs
         case .unfinished:
             songs.filter { !isCleared($0) } + songs.filter(isCleared)
+        case .easiest:
+            songs.sorted { (level($0), $0.beatsPerMinute) < (level($1), $1.beatsPerMinute) }
+        case .hardest:
+            songs.sorted { (level($0), $0.beatsPerMinute) > (level($1), $1.beatsPerMinute) }
         case .slowest:
             songs.sorted { $0.beatsPerMinute < $1.beatsPerMinute }
         case .fastest:
