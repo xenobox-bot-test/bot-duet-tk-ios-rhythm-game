@@ -40,7 +40,14 @@ enum Endless {
             )
             for note in Chart(song: part, difficulty: stage.difficulty).notes {
                 notes.append(
-                    Note(id: notes.count, kind: note.kind, lane: note.lane, time: start + note.time, hold: note.hold)
+                    Note(
+                        id: notes.count,
+                        kind: note.kind,
+                        lane: note.lane,
+                        time: start + note.time,
+                        hold: note.hold,
+                        origin: note.origin
+                    )
                 )
             }
             start += Double(stage.beats + Chart.leadInBeats) * song.beatDuration

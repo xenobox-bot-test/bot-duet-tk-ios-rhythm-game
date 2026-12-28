@@ -91,7 +91,9 @@ struct Song: Identifiable, Hashable, Sendable {
         Song(id: "seaside", title: "바닷가 오후", beatsPerMinute: 104, beatCount: 72, seed: 157, mood: .bright, hue: 0.42),
         Song(id: "thunder", title: "천둥 소리", beatsPerMinute: 146, beatCount: 132, seed: 170, hue: 0.6),
         Song(id: "moon-waltz", title: "달빛 왈츠", beatsPerMinute: 116, beatCount: 90, seed: 227, hue: 0.74, beatsPerBar: 3),
-        Song(id: "carousel", title: "회전목마", beatsPerMinute: 138, beatCount: 120, seed: 211, mood: .bright, hue: 0.02, beatsPerBar: 3)
+        Song(id: "carousel", title: "회전목마", beatsPerMinute: 138, beatCount: 120, seed: 211, mood: .bright, hue: 0.02, beatsPerBar: 3),
+        Song(id: "firefly", title: "반딧불 숲", beatsPerMinute: 88, beatCount: 64, seed: 283, mood: .bright, hue: 0.26),
+        Song(id: "fireworks", title: "불꽃놀이", beatsPerMinute: 140, beatCount: 124, seed: 293, hue: 0.86)
     ]
 }
 
