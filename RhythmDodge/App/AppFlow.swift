@@ -20,6 +20,7 @@ final class AppFlow {
         var dailyDate: Date?
         var isPastDaily = false
         var sectionStart: TimeInterval?
+        var focusLane: Lane?
         var rate = 1.0
         var course: CourseRun?
         var duel: Duel?
@@ -58,7 +59,8 @@ final class AppFlow {
                 return "갈수록 어려워져요. 얼마나 버틸 수 있나요?"
             }
             if sectionStart != nil {
-                return "구간 연습 · \(rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
+                let name = focusLane.map { "\($0.title) 레인 연습" } ?? "구간 연습"
+                return "\(name) · \(rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
             }
             return rule.detail ?? "\(difficulty.title) · \(song.tempoText)"
         }
@@ -337,6 +339,15 @@ final class AppFlow {
         play(section, autoPlays: false)
     }
 
+    func practiceWeakLane() {
+        guard case .result(let result) = screen, let lane = result.practiceLane, var practice = current else {
+            return
+        }
+        practice.sectionStart = 0
+        practice.focusLane = lane
+        play(practice, autoPlays: false)
+    }
+
     func practiceFromHere() {
         guard case .playing(let session) = screen, let start = session.practiceStart, var section = current else {
             return
@@ -348,6 +359,7 @@ final class AppFlow {
 
     func startWholeSong() {
         current?.sectionStart = nil
+        current?.focusLane = nil
         current?.rate = 1
         restart()
     }
@@ -745,7 +757,8 @@ final class AppFlow {
         let original = selection.isEndless
             ? Endless.chart(for: selection.song)
             : Chart(playing: selection.song, difficulty: selection.difficulty)
-        let whole = (settings.mirrorsLanes ? original.mirrored() : original).paced(by: settings.noteSpeed)
+        let placed = settings.mirrorsLanes ? original.mirrored() : original
+        let whole = (selection.focusLane.map(placed.focused) ?? placed).paced(by: settings.noteSpeed)
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil || selection.isDemo
             || selection.duel != nil

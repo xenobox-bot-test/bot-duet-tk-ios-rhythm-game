@@ -61,6 +61,7 @@ struct RootView: View {
                     onNextSong: { flow.startNextSong() },
                     onSelectSong: { flow.showSelection() },
                     onPracticeSection: { flow.startSection(at: $0) },
+                    onPracticeLane: { flow.practiceWeakLane() },
                     onPlayWholeSong: { flow.startWholeSong() }
                 )
             case .course(let run):
