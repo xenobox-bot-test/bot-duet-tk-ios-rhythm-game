@@ -38,6 +38,18 @@ final class ChartTests: XCTestCase {
         XCTAssertEqual(Set(Song.library.map(\.seed)).count, Song.library.count)
     }
 
+    func testTheNightSongsAreTheSlowestAndAFastOne() throws {
+        let slow = try XCTUnwrap(Song.library.first { $0.id == "firefly" })
+        let fast = try XCTUnwrap(Song.library.first { $0.id == "fireworks" })
+        XCTAssertEqual(Song.library.map(\.beatsPerMinute).min(), slow.beatsPerMinute)
+        XCTAssertLessThan(
+            Chart(song: slow, difficulty: .normal).level,
+            Chart(song: fast, difficulty: .normal).level
+        )
+        let night = try XCTUnwrap(Course.library.first { $0.id == "night" })
+        XCTAssertEqual(night.songs.map(\.title), ["반딧불 숲", "심야 질주", "불꽃놀이"])
+    }
+
     func testNotesAreSortedWithUniqueIdentifiers() {
         for (name, chart) in allCharts {
             XCTAssertEqual(Set(chart.notes.map(\.id)).count, chart.notes.count, name)
