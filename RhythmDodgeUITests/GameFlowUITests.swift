@@ -72,6 +72,7 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["course-stroll"].exists)
         capture("14-courses", of: app)
         app.swipeUp()
+        app.swipeUp()
         let make = app.buttons["make-course"]
         XCTAssertTrue(make.waitForExistence(timeout: 10))
         make.tap()
