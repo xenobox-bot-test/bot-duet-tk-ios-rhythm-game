@@ -29,6 +29,27 @@ final class GameSceneTests: XCTestCase {
         XCTAssertTrue(scene.visibleNoteIDs.isEmpty)
     }
 
+    func testRingsSpreadOnlyWhileANoteIsHeld() {
+        for reducesMotion in [false, true] {
+            let chart = Chart(notes: [Note(id: 3, kind: .beat, lane: .right, time: 1, hold: 1)], approachTime: 1, duration: 5)
+            let scene = GameScene(session: GameSession(chart: chart), size: size, reducesMotion: reducesMotion)
+            scene.update(100)
+            scene.update(100.9)
+            XCTAssertEqual(scene.holdRings, 0)
+            scene.tap(.right, at: 101)
+            for step in 1...50 {
+                scene.update(101 + Double(step) / 60)
+            }
+            let rings = scene.holdRings
+            XCTAssertEqual(rings > 3, !reducesMotion)
+            scene.release(.right, at: 101.95)
+            for step in 60...120 {
+                scene.update(101 + Double(step) / 60)
+            }
+            XCTAssertEqual(scene.holdRings, rings)
+        }
+    }
+
     func testTapsBeforeTheFirstFrameAreIgnored() {
         let session = GameSession(chart: Chart(notes: [], approachTime: 1, duration: 5))
         XCTAssertEqual(session.tap(.left, at: 1), [])
