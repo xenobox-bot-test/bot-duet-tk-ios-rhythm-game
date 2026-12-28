@@ -146,6 +146,10 @@ struct GameResult: Equatable, Sendable {
         return rank == .s ? difficulty.harder : nil
     }
 
+    var suggestedTurbo: Song? {
+        !isUnranked && cleared && rank >= .a ? song.turbo : nil
+    }
+
     var recordText: String {
         if isSection {
             return "구간 연습 · 기록 안 됨"

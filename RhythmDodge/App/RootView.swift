@@ -57,6 +57,7 @@ struct RootView: View {
                     onReplay: { flow.watchReplay() },
                     onRetry: { flow.restart() },
                     onChangeDifficulty: { flow.startCurrentSong(on: $0) },
+                    onTurbo: { flow.startTurbo($0) },
                     onNextSong: { flow.startNextSong() },
                     onSelectSong: { flow.showSelection() },
                     onPracticeSection: { flow.startSection(at: $0) },

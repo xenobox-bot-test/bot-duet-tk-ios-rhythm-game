@@ -55,7 +55,7 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
 
 extension Song {
     var backdrop: Backdrop {
-        switch id {
+        switch original?.id ?? id {
         case "summer-rain", "thunder": .rain
         case "carousel", "last-train": .snow
         default: .stars

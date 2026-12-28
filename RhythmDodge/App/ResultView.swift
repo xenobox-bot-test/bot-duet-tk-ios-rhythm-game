@@ -9,6 +9,7 @@ struct ResultView: View {
     let onReplay: () -> Void
     let onRetry: () -> Void
     let onChangeDifficulty: (Difficulty) -> Void
+    let onTurbo: (Song) -> Void
     let onNextSong: () -> Void
     let onSelectSong: () -> Void
     let onPracticeSection: (Double) -> Void
@@ -91,18 +92,27 @@ struct ResultView: View {
                     .accessibilityIdentifier("friend-result")
             }
 
-            if let difficulty = result.suggestedDifficulty {
-                Button {
-                    onChangeDifficulty(difficulty)
-                } label: {
-                    Label(
-                        result.cleared ? "\(difficulty.title)에 도전하기" : "\(difficulty.title)으로 해 보기",
-                        systemImage: result.cleared ? "arrow.up.circle.fill" : "arrow.down.circle.fill"
-                    )
-                    .font(.subheadline.bold())
+            if result.suggestedDifficulty != nil || result.suggestedTurbo != nil {
+                HStack(spacing: 10) {
+                    if let difficulty = result.suggestedDifficulty {
+                        sectionButton(
+                            result.cleared ? "\(difficulty.title)에 도전하기" : "\(difficulty.title)으로 해 보기",
+                            icon: result.cleared ? "arrow.up.circle.fill" : "arrow.down.circle.fill"
+                        ) {
+                            onChangeDifficulty(difficulty)
+                        }
+                        .accessibilityIdentifier("change-difficulty")
+                    }
+                    if let turbo = result.suggestedTurbo {
+                        sectionButton("더 빠르게", icon: "hare.fill") {
+                            onTurbo(result.song)
+                        }
+                        .accessibilityLabel("\(turbo.title), \(turbo.tempoText)")
+                        .accessibilityIdentifier("turbo")
+                    }
                 }
-                .buttonStyle(.bordered)
-                .accessibilityIdentifier("change-difficulty")
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
 
             if result.isSection {

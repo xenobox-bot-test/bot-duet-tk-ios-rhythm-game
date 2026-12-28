@@ -207,6 +207,17 @@ final class AppFlow {
         play(Selection(song: song, difficulty: difficulty), autoPlays: autoPlays)
     }
 
+    var turboSong: Song? {
+        isCleared(song) ? song.turbo : nil
+    }
+
+    func startTurbo(_ song: Song, autoPlays: Bool = false) {
+        guard let turbo = song.turbo else {
+            return
+        }
+        play(Selection(song: turbo, difficulty: difficulty), autoPlays: autoPlays)
+    }
+
     func watchDemo() {
         play(Selection(song: song, difficulty: difficulty, isDemo: true), autoPlays: true)
     }
@@ -302,11 +313,15 @@ final class AppFlow {
     }
 
     var nextSong: Song {
-        guard let current, let index = songs.firstIndex(of: current.song) else {
+        guard let current else {
+            return song
+        }
+        let played = current.song.original ?? current.song
+        guard let index = songs.firstIndex(of: played) else {
             return song
         }
         if songOrder == .unfinished,
-           let next = SongOrder.nextUnfinished(after: current.song, in: Song.library, isCleared: { isCleared($0) }) {
+           let next = SongOrder.nextUnfinished(after: played, in: Song.library, isCleared: { isCleared($0) }) {
             return next
         }
         return songs[(index + 1) % songs.count]
@@ -671,7 +686,7 @@ final class AppFlow {
         isAutoPlaying = autoPlays
         let original = selection.isEndless
             ? Endless.chart(for: selection.song)
-            : Chart(song: selection.song, difficulty: selection.difficulty)
+            : Chart(playing: selection.song, difficulty: selection.difficulty)
         let whole = (settings.mirrorsLanes ? original.mirrored() : original).paced(by: settings.noteSpeed)
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil || selection.isDemo
