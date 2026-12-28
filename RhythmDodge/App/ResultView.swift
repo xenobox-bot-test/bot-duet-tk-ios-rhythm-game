@@ -57,6 +57,12 @@ struct ResultView: View {
                     .accessibilityIdentifier("outcome")
                 Text(result.subtitle)
                     .foregroundStyle(.secondary)
+                if let challenges = PlayChallenge.text(for: result.challenges) {
+                    Text(challenges)
+                        .font(.caption.bold())
+                        .foregroundStyle(.orange)
+                        .accessibilityIdentifier("challenges")
+                }
             }
             Text(result.rank.rawValue)
                 .font(.system(size: 80, weight: .black, design: .rounded))
