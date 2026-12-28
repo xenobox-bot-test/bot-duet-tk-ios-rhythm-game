@@ -27,6 +27,20 @@ enum NoteMark {
         return path
     }
 
+    static func bolt(radius: CGFloat) -> CGPath {
+        let path = CGMutablePath()
+        path.addLines(between: [
+            CGPoint(x: radius * 0.25, y: radius),
+            CGPoint(x: -radius * 0.65, y: -radius * 0.15),
+            CGPoint(x: -radius * 0.05, y: -radius * 0.15),
+            CGPoint(x: -radius * 0.25, y: -radius),
+            CGPoint(x: radius * 0.65, y: radius * 0.15),
+            CGPoint(x: radius * 0.05, y: radius * 0.15)
+        ])
+        path.closeSubpath()
+        return path
+    }
+
     static func shield(radius: CGFloat) -> CGPath {
         let path = CGMutablePath()
         path.move(to: CGPoint(x: 0, y: radius))

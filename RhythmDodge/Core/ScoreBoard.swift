@@ -17,6 +17,8 @@ struct ScoreBoard: Equatable, Sendable {
     static let feverTarget = 40
     static let feverDuration: TimeInterval = 8
     static let feverBonus = 2
+    static let boltCharge = 20
+    static let boltExtension: TimeInterval = 2
 
     let rules: GameRules
     private(set) var score = 0
@@ -162,6 +164,14 @@ struct ScoreBoard: Equatable, Sendable {
 
     mutating func recordHeart() {
         health = min(health + Self.heartHealing, Self.maximumHealth)
+    }
+
+    mutating func recordBolt(at time: TimeInterval) {
+        if let feverEnd, isFever(at: time) {
+            self.feverEnd = feverEnd + Self.boltExtension
+        } else {
+            chargeFever(by: Self.boltCharge, at: time)
+        }
     }
 
     mutating func recordBlockedObstacle() {

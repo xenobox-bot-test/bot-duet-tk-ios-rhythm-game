@@ -99,6 +99,9 @@ struct GameEngine: Sendable {
             if hit.note.kind == .heart {
                 board.recordHeart()
             }
+            if hit.note.kind == .bolt {
+                board.recordBolt(at: hit.note.time)
+            }
             events.append(.judged(hit.note, hit.judgement, hit.side))
             if board.fevers > fevers {
                 events.append(.feverStarted)

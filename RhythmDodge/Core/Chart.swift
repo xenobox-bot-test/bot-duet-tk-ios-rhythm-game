@@ -13,6 +13,8 @@ struct Chart: Equatable, Sendable {
     static let shieldInterval = 16
     static let heartInterval = 32
     static let heartOffset = 24
+    static let boltInterval = 32
+    static let boltOffset = 10
     static let holdInterval = 8
     static let holdOffset = 5
     static let holdBeats = 1.25
@@ -231,6 +233,9 @@ struct Chart: Equatable, Sendable {
     private static func kind(at index: Int) -> Note.Kind {
         if (index + 1).isMultiple(of: shieldInterval) {
             return .shield
+        }
+        if (index + 1) % boltInterval == boltOffset {
+            return .bolt
         }
         return (index + 1) % heartInterval == heartOffset ? .heart : .beat
     }

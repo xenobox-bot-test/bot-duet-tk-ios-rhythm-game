@@ -35,10 +35,11 @@ final class FirstHintTests: XCTestCase {
     func testEachHintIsShownThreeTimesAndThenTheNextOne() throws {
         try withFlow { flow in
             flow.difficulty = .easy
-            let hints = try (0..<7).map { _ in try hint(in: flow) }
+            let hints = try (0..<10).map { _ in try hint(in: flow) }
             let heart = FirstHint.heart.text
             let shield = FirstHint.shield.text
-            XCTAssertEqual(hints, [heart, heart, heart, shield, shield, shield, nil])
+            let bolt = FirstHint.bolt.text
+            XCTAssertEqual(hints, [heart, heart, heart, shield, shield, shield, bolt, bolt, bolt, nil])
             flow.difficulty = .master
             XCTAssertEqual(try hint(in: flow), FirstHint.slide.text)
         }
