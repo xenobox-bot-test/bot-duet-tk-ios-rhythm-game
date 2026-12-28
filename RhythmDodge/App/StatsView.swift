@@ -60,6 +60,9 @@ struct StatsView: View {
             Section {
                 row("플레이한 판", "\(stats.plays.formatted())판", icon: "play.fill")
                 row("플레이한 시간", stats.timeText, icon: "clock.fill")
+                if let favorite = stats.favorite {
+                    row("가장 많이 한 곡", "\(favorite.song.title) \(favorite.plays.formatted())번", icon: "heart.fill")
+                }
                 row("클리어", "\(stats.clears.formatted())번", icon: "checkmark.seal.fill")
                 row(
                     "클리어 비율",
@@ -112,7 +115,7 @@ struct StatsView: View {
             Section("곡별 기록") {
                 ForEach(records) { record in
                     NavigationLink {
-                        SongRecordView(record: record)
+                        SongRecordView(record: record, plays: stats.plays(of: record.song))
                     } label: {
                         HStack {
                             Text(record.song.title)
