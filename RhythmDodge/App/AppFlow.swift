@@ -781,9 +781,17 @@ final class AppFlow {
                 rules: rules,
                 endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
                 target: isUnranked && selection.duel == nil ? nil : selection.target,
-                watching: selection.isDemo ? .demo : nil
+                watching: selection.isDemo ? .demo : nil,
+                reachedBefore: isUnranked || selection.isEndless ? nil : reachedBefore(in: selection)
             )
         )
+    }
+
+    private func reachedBefore(in selection: Selection) -> Double? {
+        guard store.bestRank(for: selection.song, difficulty: selection.difficulty) == nil else {
+            return nil
+        }
+        return store.farthestPercent(for: selection.song, difficulty: selection.difficulty).map { Double($0) / 100 }
     }
 
     private func makeSession(
@@ -800,7 +808,8 @@ final class AppFlow {
         rules: GameRules = GameRules(),
         endlessBest: Int? = nil,
         target: FriendTarget? = nil,
-        watching: Watching? = nil
+        watching: Watching? = nil,
+        reachedBefore: Double? = nil
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -817,7 +826,8 @@ final class AppFlow {
             rules: rules,
             endlessBest: endlessBest,
             target: target,
-            watching: watching
+            watching: watching,
+            reachedBefore: reachedBefore
         )
     }
 

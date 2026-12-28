@@ -31,6 +31,7 @@ final class GameSession {
     @ObservationIgnored let endlessBest: Int?
     @ObservationIgnored let target: FriendTarget?
     @ObservationIgnored let watching: Watching?
+    @ObservationIgnored let reachedBefore: Double?
     @ObservationIgnored private(set) var inputs: [PlayedInput] = []
     @ObservationIgnored private var replayedInputs: [PlayedInput]
     @ObservationIgnored private(set) var mistakes: [TimeInterval] = []
@@ -62,10 +63,12 @@ final class GameSession {
         endlessBest: Int? = nil,
         target: FriendTarget? = nil,
         watching: Watching? = nil,
+        reachedBefore: Double? = nil,
         replayedInputs: [PlayedInput] = [],
         mistakesAhead: [TimeInterval] = []
     ) {
         self.watching = watching
+        self.reachedBefore = reachedBefore
         self.replayedInputs = replayedInputs
         self.mistakesAhead = mistakesAhead
         self.window = window
@@ -123,6 +126,13 @@ final class GameSession {
 
     var practiceStart: TimeInterval? {
         watching != nil || isEndless || startTime > 0 ? nil : chart.sectionStart(before: engine.time)
+    }
+
+    var mistakeMarks: [Double] {
+        guard chart.duration > 0 else {
+            return []
+        }
+        return (watching == .replay ? mistakesAhead : mistakes).map { min(max($0 / chart.duration, 0), 1) }
     }
 
     var isDemo: Bool {
@@ -319,11 +329,11 @@ final class GameSession {
         guard !events.isEmpty else {
             return
         }
-        board = engine.board
-        phase = engine.phase
         if events.contains(where: \.isMistake) {
             mistakes.append(engine.time)
         }
+        board = engine.board
+        phase = engine.phase
         events.forEach { feedback?.play($0) }
         if engine.phase != .playing, state.finish() {
             feedback?.stop()

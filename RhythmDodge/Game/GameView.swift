@@ -63,6 +63,8 @@ struct GameView: View {
                 target: session.target,
                 isFever: session.isFever,
                 progress: session.progress,
+                mistakes: session.mistakeMarks,
+                reachedBefore: session.reachedBefore,
                 survival: session.survivalText,
                 watching: session.watching,
                 onTakeOver: onTakeOver,
