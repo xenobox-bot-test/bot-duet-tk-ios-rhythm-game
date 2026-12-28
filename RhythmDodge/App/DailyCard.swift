@@ -6,6 +6,15 @@ struct DailyStatus: Equatable {
     let isCleared: Bool
     let streak: Int
     let week: [Bool]
+    var keepers = 0
+    var isKept = false
+
+    var keeperText: String? {
+        if isKept {
+            return "지킴이가 연속 \(streak)일을 지켰어요. 오늘 깨면 이어져요"
+        }
+        return keepers > 0 ? "하루 빠져도 지킴이가 지켜 줘요 (\(keepers)개)" : nil
+    }
 }
 
 struct DailyCard: View {
@@ -55,6 +64,12 @@ struct DailyCard: View {
                     }
                     .accessibilityElement()
                     .accessibilityLabel("최근 7일 가운데 \(status.week.filter { $0 }.count)일 성공")
+                    if let keeper = status.keeperText {
+                        Label(keeper, systemImage: "shield.fill")
+                            .font(.caption)
+                            .foregroundStyle(status.isKept ? Color.orange : .secondary)
+                            .accessibilityIdentifier("streak-keeper")
+                    }
                 }
                 Spacer()
                 if status.streak > 0 {
