@@ -37,6 +37,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var shufflesNotes = false
     var neverFails = false
     var endsOnMistake = false
+    var hidesNotes = false
     var remindsDaily = false
     var reminderHour = 20
     var weeklyGoal = WeeklyGoal.off
@@ -106,6 +107,7 @@ extension GameSettings {
         shufflesNotes = try values.decodeIfPresent(Bool.self, forKey: .shufflesNotes) ?? shufflesNotes
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         endsOnMistake = try values.decodeIfPresent(Bool.self, forKey: .endsOnMistake) ?? endsOnMistake
+        hidesNotes = try values.decodeIfPresent(Bool.self, forKey: .hidesNotes) ?? hidesNotes
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily
         reminderHour = try values.decodeIfPresent(Int.self, forKey: .reminderHour) ?? reminderHour
         weeklyGoal = (try? values.decodeIfPresent(WeeklyGoal.self, forKey: .weeklyGoal)) ?? weeklyGoal

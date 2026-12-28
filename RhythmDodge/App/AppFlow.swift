@@ -28,6 +28,10 @@ final class AppFlow {
         var isDemo = false
         var noteSeed: UInt64?
 
+        var followsPlayerRules: Bool {
+            dailyDate == nil && duel == nil && !isDemo
+        }
+
         var canShuffle: Bool {
             dailyDate == nil && course == nil && duel == nil && target == nil
                 && (song.original != nil || Song.library.contains(song))
@@ -787,6 +791,7 @@ final class AppFlow {
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
         var rules = selection.rules
         rules.endsOnMistake = settings.endsOnMistake && !isUnranked
+        rules.hidesNotes = rules.hidesNotes || settings.hidesNotes && selection.followsPlayerRules
         screen = .playing(
             makeSession(
                 chart: chart,
