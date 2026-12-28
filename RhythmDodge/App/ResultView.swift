@@ -33,6 +33,11 @@ struct ResultView: View {
                 .padding(.vertical, 12)
                 .background(.black)
         }
+        .overlay {
+            if result.confettiCount > 0, !reduceMotion {
+                ConfettiView(confetti: Confetti(count: result.confettiCount, seed: UInt64(result.board.score)))
+            }
+        }
         .sensoryFeedback(trigger: isRevealed) { _, _ in
             settings.usesHaptics && result.deservesCelebration ? .success : nil
         }
