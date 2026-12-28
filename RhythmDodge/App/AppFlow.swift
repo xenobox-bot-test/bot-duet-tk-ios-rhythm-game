@@ -26,6 +26,12 @@ final class AppFlow {
         var duel: Duel?
         var target: FriendTarget?
         var isDemo = false
+        var noteSeed: UInt64?
+
+        var canShuffle: Bool {
+            dailyDate == nil && course == nil && duel == nil && target == nil
+                && (song.original != nil || Song.library.contains(song))
+        }
 
         var isEndless: Bool {
             song.id == Endless.id
@@ -62,7 +68,8 @@ final class AppFlow {
                 let name = focusLane.map { "\($0.title) 레인 연습" } ?? "구간 연습"
                 return "\(name) · \(rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
             }
-            return rule.detail ?? "\(difficulty.title) · \(song.tempoText)"
+            let detail = rule.detail ?? "\(difficulty.title) · \(song.tempoText)"
+            return noteSeed == nil ? detail : "\(detail) · 노트 섞음"
         }
     }
 
@@ -748,15 +755,19 @@ final class AppFlow {
         return PlayerSkin.allCases.filter { !$0.isUnlocked(by: before) && $0.isUnlocked(by: progress) }
     }
 
-    private func play(_ selection: Selection, autoPlays: Bool) {
+    private func play(_ chosen: Selection, autoPlays: Bool) {
         stopCurrentGame()
+        var selection = chosen
+        if selection.sectionStart == nil {
+            selection.noteSeed = settings.shufflesNotes && selection.canShuffle ? UInt64.random(in: .min ... .max) : nil
+        }
         replayedResult = nil
         finishedSession = nil
         current = selection
         isAutoPlaying = autoPlays
         let original = selection.isEndless
             ? Endless.chart(for: selection.song)
-            : Chart(playing: selection.song, difficulty: selection.difficulty)
+            : Chart(playing: selection.song, difficulty: selection.difficulty, noteSeed: selection.noteSeed)
         let placed = settings.mirrorsLanes ? original.mirrored() : original
         let whole = (selection.focusLane.map(placed.focused) ?? placed).paced(by: settings.noteSpeed)
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)

@@ -54,6 +54,19 @@ struct Song: Identifiable, Hashable, Sendable {
         )
     }
 
+    func reseeded(_ seed: UInt64) -> Song {
+        Song(
+            id: id,
+            title: title,
+            beatsPerMinute: beatsPerMinute,
+            beatCount: beatCount,
+            seed: seed,
+            mood: mood,
+            hue: hue,
+            beatsPerBar: beatsPerBar
+        )
+    }
+
     func renamed(_ title: String) -> Song {
         Song(
             id: id,
