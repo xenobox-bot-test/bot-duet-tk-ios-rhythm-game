@@ -557,6 +557,7 @@ final class AppFlow {
         result.target = session.target
         result.previousPercent = store.farthestPercent(for: current.song, difficulty: current.difficulty)
         result.previousBest = store.best(for: current.song, difficulty: current.difficulty)
+        result.previousPace = store.pace(for: current.song, difficulty: current.difficulty)
         result.place = store.addRun(result, on: date)
         result.topRuns = store.topRuns(for: current.song, difficulty: current.difficulty)
         result.isNewRecord = store.record(result)

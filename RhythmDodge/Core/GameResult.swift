@@ -57,6 +57,7 @@ struct GameResult: Equatable, Sendable {
     let board: ScoreBoard
     var progress = 1.0
     var pace = ScorePace()
+    var previousPace: ScorePace?
     var previousPercent: Int?
     var previousBest = 0
     var best = 0
@@ -141,6 +142,10 @@ struct GameResult: Equatable, Sendable {
             return reward
         }
         return ["이번 주 목표 달성", reward].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    var paceComparison: PaceComparison? {
+        PaceComparison(current: pace, best: previousPace)
     }
 
     var reachedPercent: Int? {
