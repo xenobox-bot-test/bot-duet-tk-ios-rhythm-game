@@ -12,8 +12,29 @@ struct DailyCard: View {
     let status: DailyStatus
     let date: Date
     let onStart: () -> Void
+    let onShowPast: () -> Void
 
     var body: some View {
+        HStack(spacing: 4) {
+            startButton
+            Button(action: onShowPast) {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.title3)
+                    .frame(width: 44)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .padding(.trailing, 8)
+            .accessibilityLabel("지난 도전")
+            .accessibilityIdentifier("past-dailies")
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Color.accentColor.opacity(0.16), in: .rect(cornerRadius: 14))
+    }
+
+    private var startButton: some View {
         Button(action: onStart) {
             HStack(spacing: 14) {
                 Image(systemName: status.isCleared ? "checkmark.seal.fill" : "calendar")
@@ -45,8 +66,9 @@ struct DailyCard: View {
                 Image(systemName: "play.fill")
                     .foregroundStyle(.secondary)
             }
-            .padding(16)
-            .background(Color.accentColor.opacity(0.16), in: .rect(cornerRadius: 14))
+            .padding([.vertical, .leading], 16)
+            .padding(.trailing, 8)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("daily")

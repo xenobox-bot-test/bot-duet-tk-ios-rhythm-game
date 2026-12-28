@@ -18,6 +18,7 @@ final class AppFlow {
         let song: Song
         let difficulty: Difficulty
         var dailyDate: Date?
+        var isPastDaily = false
         var sectionStart: TimeInterval?
         var rate = 1.0
         var course: CourseRun?
@@ -31,6 +32,10 @@ final class AppFlow {
 
         var rule: DailyRule {
             dailyDate.map { DailyChallenge(date: $0).rule } ?? .plain
+        }
+
+        var streakDate: Date? {
+            isPastDaily ? nil : dailyDate
         }
 
         var rules: GameRules {
@@ -236,6 +241,22 @@ final class AppFlow {
         store.forgetDailies(except: daily.song)
         play(
             Selection(song: daily.song, difficulty: daily.difficulty, dailyDate: date),
+            autoPlays: autoPlays
+        )
+    }
+
+    func pastDailies(on date: Date) -> [PastDaily] {
+        PastDaily.recent(before: date, marks: streaks.recentDays(endingOn: date))
+    }
+
+    func start(_ past: PastDaily, autoPlays: Bool = false) {
+        play(
+            Selection(
+                song: past.song,
+                difficulty: past.challenge.difficulty,
+                dailyDate: past.date,
+                isPastDaily: true
+            ),
             autoPlays: autoPlays
         )
     }
@@ -503,12 +524,12 @@ final class AppFlow {
         result.topRuns = store.topRuns(for: current.song, difficulty: current.difficulty)
         result.isNewRecord = store.record(result)
         result.best = store.best(for: current.song, difficulty: current.difficulty)
-        if cleared, let date = current.dailyDate {
+        if cleared, let date = current.streakDate {
             streaks.recordClear(on: date)
             refreshReminders()
         }
         recordStats(&result, seconds: session.time, on: date)
-        result.unlockedSkins = recordProgress(result, dailyDate: current.dailyDate)
+        result.unlockedSkins = recordProgress(result, dailyDate: current.streakDate)
         result.newAchievements = achievements.filter { !earned.contains($0) }
         show(result)
     }

@@ -54,6 +54,19 @@ struct Song: Identifiable, Hashable, Sendable {
         )
     }
 
+    func renamed(_ title: String) -> Song {
+        Song(
+            id: id,
+            title: title,
+            beatsPerMinute: beatsPerMinute,
+            beatCount: beatCount,
+            seed: seed,
+            mood: mood,
+            hue: hue,
+            beatsPerBar: beatsPerBar
+        )
+    }
+
     static let library: [Song] = [
         Song(id: "neon-run", title: "네온 런", beatsPerMinute: 110, beatCount: 72, seed: 11),
         Song(id: "midnight-drive", title: "심야 질주", beatsPerMinute: 126, beatCount: 96, seed: 23, hue: 0.68),

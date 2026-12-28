@@ -9,6 +9,8 @@ struct SongSelectView: View {
     @State private var showsCourses = false
     @State private var chosenCourse: Course?
     @State private var showsWordSong = false
+    @State private var showsPastDailies = false
+    @State private var chosenDaily: PastDaily?
     @State private var chosenWordSong: Song?
     @State private var friendTarget: FriendTarget?
     @Environment(\.scenePhase) private var scenePhase
@@ -50,6 +52,11 @@ struct SongSelectView: View {
                 friendTarget = $1
             }
         }
+        .sheet(isPresented: $showsPastDailies, onDismiss: startChosenDaily) {
+            PastDailyView(days: flow.pastDailies(on: .now)) {
+                chosenDaily = $0
+            }
+        }
         .sheet(isPresented: $showsStats) {
             StatsView(
                 stats: flow.stats,
@@ -71,6 +78,14 @@ struct SongSelectView: View {
         }
         chosenCourse = nil
         flow.start(course)
+    }
+
+    private func startChosenDaily() {
+        guard let daily = chosenDaily else {
+            return
+        }
+        chosenDaily = nil
+        flow.start(daily)
     }
 
     private func startChosenWordSong() {
@@ -137,6 +152,8 @@ struct SongSelectView: View {
             TimelineView(.everyMinute) { context in
                 DailyCard(status: flow.dailyStatus(on: context.date), date: context.date) {
                     flow.startDaily(on: context.date)
+                } onShowPast: {
+                    showsPastDailies = true
                 }
             }
 
