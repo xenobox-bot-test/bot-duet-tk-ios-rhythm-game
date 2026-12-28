@@ -33,6 +33,7 @@ final class GameScene: SKScene {
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
     private let shield = SKShapeNode(circleOfRadius: 32)
+    private let aura = SKSpriteNode(texture: GameScene.auraTexture)
     private let timingBar: TimingBar?
     let noteColors: NoteColors
 
@@ -84,6 +85,11 @@ final class GameScene: SKScene {
         shield.lineWidth = 3
         shield.isHidden = true
         player.addChild(shield)
+        aura.blendMode = .add
+        aura.colorBlendFactor = 1
+        aura.zPosition = -1.5
+        aura.isHidden = true
+        player.addChild(aura)
         noteLayer.zPosition = 2
         glow.anchorPoint = .zero
         glow.blendMode = .add
@@ -160,6 +166,14 @@ final class GameScene: SKScene {
 
     func radius(ofNote id: Int) -> CGFloat? {
         activeNotes[id]?.node.path.map { $0.boundingBox.width / 2 }
+    }
+
+    var auraRadius: CGFloat? {
+        aura.isHidden ? nil : aura.size.width / 2
+    }
+
+    var auraColor: UIColor {
+        aura.color
     }
 
     var playerColor: UIColor {
@@ -309,6 +323,7 @@ private extension GameScene {
             SKColor(red: 1.00, green: 0.80, blue: 0.25, alpha: 1),
             SKColor(red: 1.00, green: 0.35, blue: 0.90, alpha: 1)
         ]
+        static let fever = SKColor(red: 1.00, green: 0.55, blue: 0.15, alpha: 1)
         static let line = SKColor(white: 1, alpha: 0.14)
     }
 
@@ -381,6 +396,26 @@ private extension GameScene {
 
     static let holdRingInterval: TimeInterval = 0.15
 
+    static var auraTexture: SKTexture {
+        let side: CGFloat = 128
+        let center = CGPoint(x: side / 2, y: side / 2)
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+            let colors = [UIColor.white.cgColor, UIColor.white.withAlphaComponent(0).cgColor] as CFArray
+            guard let gradient = CGGradient(colorsSpace: nil, colors: colors, locations: [0, 1]) else {
+                return
+            }
+            context.cgContext.drawRadialGradient(
+                gradient,
+                startCenter: center,
+                startRadius: 0,
+                endCenter: center,
+                endRadius: side / 2,
+                options: []
+            )
+        }
+        return SKTexture(image: image)
+    }
+
     static var glowTexture: SKTexture {
         let size = CGSize(width: 4, height: 256)
         let image = UIGraphicsImageRenderer(size: size).image { context in
@@ -415,6 +450,7 @@ private extension GameScene {
         glow.alpha = (0.05 + 0.05 * CGFloat(multiplier)) * CGFloat(0.4 + 0.6 * strength)
         hitLine.strokeColor = color
         hitLine.alpha = 0.5 + 0.5 * CGFloat(strength)
+        updateAura(color: session.isFever ? Palette.fever : color, beat: strength)
         if multiplier > shownMultiplier {
             showTier(multiplier, color: color)
         }
@@ -426,6 +462,15 @@ private extension GameScene {
             showLostCombo(lost)
         }
         shownCombo = session.board.combo
+    }
+
+    func updateAura(color: SKColor, beat: Double) {
+        let level = PlayerAura(multiplier: session.board.multiplier, isFever: session.isFever)
+        aura.isHidden = level == .hidden
+        aura.color = color
+        aura.alpha = CGFloat(level.opacity)
+        let side = 2 * CGFloat(level.scaled(by: beat))
+        aura.size = CGSize(width: side, height: side)
     }
 
     func showLostCombo(_ combo: Int) {
