@@ -48,6 +48,8 @@ struct GameResult: Equatable, Sendable {
     }
 
     static let easierSuggestionLimit = 60
+    static let nearMistakes = 3
+    static let nearGoods = 5
 
     let song: Song
     let difficulty: Difficulty
@@ -190,8 +192,11 @@ struct GameResult: Equatable, Sendable {
     }
 
     var nextRankText: String? {
-        guard cleared, survivedSeconds == nil, let next = rank.next else {
+        guard cleared, survivedSeconds == nil else {
             return nil
+        }
+        guard let next = rank.next else {
+            return nextBadgeText
         }
         let missing = next.requiredAccuracy - board.accuracy
         guard missing > 0 else {
@@ -200,6 +205,17 @@ struct GameResult: Equatable, Sendable {
         let points = max((missing * 1000).rounded(.up) / 10, 0.1)
         let dodging = next == .s && board.obstacleHits > 0 ? ", 부딪히지 않기" : ""
         return "\(next.rawValue)등급까지 정확도 \(points.formatted(.number.precision(.fractionLength(1))))%p\(dodging)"
+    }
+
+    private var nextBadgeText: String? {
+        if (1...Self.nearMistakes).contains(board.mistakes) {
+            return "실수 \(board.mistakes)번만 줄이면 풀콤보예요"
+        }
+        let goods = board.count(of: .good)
+        guard isFullCombo, (1...Self.nearGoods).contains(goods) else {
+            return nil
+        }
+        return "Good \(goods)개만 Perfect로 바꾸면 올 퍼펙트예요"
     }
 
     var cardDetail: String {
@@ -243,7 +259,6 @@ struct GameResult: Equatable, Sendable {
         guard cleared else {
             return .failed
         }
-        let reached = Rank.allCases.first { board.accuracy >= $0.requiredAccuracy } ?? .c
-        return reached == .s && board.obstacleHits > 0 ? .a : reached
+        return board.rank
     }
 }

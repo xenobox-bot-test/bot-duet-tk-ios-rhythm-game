@@ -6,6 +6,8 @@ final class GameScene: SKScene {
     private var layout: FieldLayout
     private var activeNotes: [Int: (note: Note, node: SKShapeNode)] = [:]
     private var heldNoteID: Int?
+    private var nextHoldRing: TimeInterval = 0
+    private(set) var holdRings = 0
     private var touchLanes: [ObjectIdentifier: Lane] = [:]
     private var shownLane = Lane.center
     private var shownMultiplier = 1
@@ -224,6 +226,7 @@ final class GameScene: SKScene {
         }
         render(events)
         placeNotes()
+        updateHoldRings()
         updateStars()
         updateBackground()
         updateStage()
@@ -349,6 +352,8 @@ private extension GameScene {
     func fadeLight(of lane: Lane) {
         laneLights[lane.rawValue].run(.fadeOut(withDuration: 0.25))
     }
+
+    static let holdRingInterval: TimeInterval = 0.15
 
     static var glowTexture: SKTexture {
         let size = CGSize(width: 4, height: 256)
@@ -604,6 +609,7 @@ private extension GameScene {
         if judgement != .miss {
             if note.isHold {
                 heldNoteID = note.id
+                nextHoldRing = session.time + Self.holdRingInterval
             } else {
                 removeNode(for: note)
             }
@@ -667,8 +673,17 @@ private extension GameScene {
         label.run(.sequence([.wait(forDuration: 0.3), .fadeOut(withDuration: 0.4), .removeFromParent()]))
     }
 
-    func addBurst(at position: CGPoint, color: SKColor) {
-        let ring = SKShapeNode(circleOfRadius: 26)
+    func updateHoldRings() {
+        guard heldNoteID != nil, !reducesMotion, session.time >= nextHoldRing else {
+            return
+        }
+        nextHoldRing = session.time + Self.holdRingInterval
+        holdRings += 1
+        addBurst(at: CGPoint(x: layout.x(of: session.lane), y: layout.hitLineY), color: noteColors.beat.skColor, radius: 16)
+    }
+
+    func addBurst(at position: CGPoint, color: SKColor, radius: CGFloat = 26) {
+        let ring = SKShapeNode(circleOfRadius: radius)
         ring.position = position
         ring.strokeColor = color
         ring.lineWidth = 4
