@@ -1,5 +1,10 @@
 import Foundation
 
+struct BeatLine: Equatable, Sendable {
+    let progress: Double
+    let isBarStart: Bool
+}
+
 struct Chart: Equatable, Sendable {
     static let leadInBeats = 5
     static let waltzLeadInBeats = 6
@@ -17,12 +22,20 @@ struct Chart: Equatable, Sendable {
     let approachTime: TimeInterval
     let duration: TimeInterval
     let beatDuration: TimeInterval
+    let beatsPerBar: Int?
 
-    init(notes: [Note], approachTime: TimeInterval, duration: TimeInterval, beatDuration: TimeInterval = 0.5) {
+    init(
+        notes: [Note],
+        approachTime: TimeInterval,
+        duration: TimeInterval,
+        beatDuration: TimeInterval = 0.5,
+        beatsPerBar: Int? = nil
+    ) {
         self.notes = notes.sorted { ($0.time, $0.id) < ($1.time, $1.id) }
         self.approachTime = approachTime
         self.duration = duration
         self.beatDuration = beatDuration
+        self.beatsPerBar = beatsPerBar
     }
 
     init(song: Song, difficulty: Difficulty) {
@@ -62,8 +75,26 @@ struct Chart: Equatable, Sendable {
             notes: notes,
             approachTime: difficulty.approachTime,
             duration: lastTime + 2 * song.beatDuration,
-            beatDuration: song.beatDuration
+            beatDuration: song.beatDuration,
+            beatsPerBar: song.beatsPerBar
         )
+    }
+
+    func beatLines(at time: TimeInterval) -> [BeatLine] {
+        guard let beatsPerBar, beatDuration > 0 else {
+            return []
+        }
+        let first = max(Int((time / beatDuration).rounded(.up)), 0)
+        let last = Int((min(time + approachTime, duration) / beatDuration).rounded(.down))
+        guard first <= last else {
+            return []
+        }
+        return (first...last).map { beat in
+            BeatLine(
+                progress: 1 - (Double(beat) * beatDuration - time) / approachTime,
+                isBarStart: beat.isMultiple(of: beatsPerBar)
+            )
+        }
     }
 
     func paced(by speed: NoteSpeed) -> Chart {
@@ -72,7 +103,8 @@ struct Chart: Equatable, Sendable {
             notes: notes,
             approachTime: min(approachTime / speed.rawValue, max(firstTime, approachTime)),
             duration: duration,
-            beatDuration: beatDuration
+            beatDuration: beatDuration,
+            beatsPerBar: beatsPerBar
         )
     }
 
@@ -89,7 +121,8 @@ struct Chart: Equatable, Sendable {
             notes: notes.filter { $0.time >= start },
             approachTime: approachTime,
             duration: duration,
-            beatDuration: beatDuration
+            beatDuration: beatDuration,
+            beatsPerBar: beatsPerBar
         )
     }
 
@@ -100,7 +133,8 @@ struct Chart: Equatable, Sendable {
             },
             approachTime: approachTime,
             duration: duration,
-            beatDuration: beatDuration
+            beatDuration: beatDuration,
+            beatsPerBar: beatsPerBar
         )
     }
 
@@ -111,7 +145,8 @@ struct Chart: Equatable, Sendable {
             },
             approachTime: approachTime / rate,
             duration: duration / rate,
-            beatDuration: beatDuration / rate
+            beatDuration: beatDuration / rate,
+            beatsPerBar: beatsPerBar
         )
     }
 

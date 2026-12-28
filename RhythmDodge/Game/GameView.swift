@@ -40,7 +40,8 @@ struct GameView: View {
             noteSize: settings.wrappedValue.noteSize,
             hitLine: settings.wrappedValue.hitLine,
             noteColors: settings.wrappedValue.noteColors,
-            showsTimingBar: settings.wrappedValue.showsTimingBar
+            showsTimingBar: settings.wrappedValue.showsTimingBar,
+            showsBeatLines: settings.wrappedValue.showsBeatLines
         )
         scene.onFinish = onFinish
         _scene = State(initialValue: scene)

@@ -135,6 +135,8 @@ struct SettingsView: View {
                 Section {
                     Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
                         .accessibilityIdentifier("timing-bar")
+                    Toggle("박자 선", isOn: $settings.showsBeatLines)
+                        .accessibilityIdentifier("beat-lines")
                     Picker("배경", selection: $settings.backdrop) {
                         ForEach(Backdrop.allCases) { backdrop in
                             Text(backdrop.title).tag(backdrop)
@@ -169,7 +171,7 @@ struct SettingsView: View {
                 } header: {
                     Text("플레이 화면")
                 } footer: {
-                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 손가락이 노트를 가리면 판정선을 높여 보세요. 빨강과 초록이 비슷해 보이면 파랑·주황을 골라 보세요. 여기서 무엇을 바꿔도 판정은 그대로예요.")
+                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 박자 선은 음악의 박자에 맞춰 내려오고, 마디가 시작하는 선은 더 밝아요. 손가락이 노트를 가리면 판정선을 높여 보세요. 빨강과 초록이 비슷해 보이면 파랑·주황을 골라 보세요. 여기서 무엇을 바꿔도 판정은 그대로예요.")
                 }
                 Section {
                     LabeledContent("보정") {

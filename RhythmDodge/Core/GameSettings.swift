@@ -26,6 +26,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var hitSound = HitSound.bell
     var noteSpeed = NoteSpeed.normal
     var showsTimingBar = true
+    var showsBeatLines = true
     var backdrop = Backdrop.stars
     var noteSize = NoteSize.normal
     var hitLine = HitLineHeight.normal
@@ -91,6 +92,7 @@ extension GameSettings {
         hitSound = (try? values.decodeIfPresent(HitSound.self, forKey: .hitSound)) ?? hitSound
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
         showsTimingBar = try values.decodeIfPresent(Bool.self, forKey: .showsTimingBar) ?? showsTimingBar
+        showsBeatLines = try values.decodeIfPresent(Bool.self, forKey: .showsBeatLines) ?? showsBeatLines
         backdrop = (try? values.decodeIfPresent(Backdrop.self, forKey: .backdrop)) ?? backdrop
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
         hitLine = (try? values.decodeIfPresent(HitLineHeight.self, forKey: .hitLine)) ?? hitLine
