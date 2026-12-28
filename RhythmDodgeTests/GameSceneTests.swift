@@ -112,6 +112,21 @@ final class GameSceneTests: XCTestCase {
         XCTAssertEqual(scene.shownMilestone, "50 콤보!")
     }
 
+    func testALongComboThatBreaksIsNamed() {
+        for (hits, expected) in [(19, nil), (24, "24 콤보에서 끊겼어요")] as [(Int, String?)] {
+            let notes = (0...hits).map { Note(id: $0, kind: .beat, lane: .center, time: 1 + Double($0) * 0.25) }
+            let scene = makeScene(notes, duration: 20)
+            scene.update(100)
+            for index in 0..<hits {
+                scene.tap(.center, at: 101 + Double(index) * 0.25)
+                scene.update(101.01 + Double(index) * 0.25)
+            }
+            XCTAssertNil(scene.lostComboText)
+            scene.update(102 + Double(hits) * 0.25)
+            XCTAssertEqual(scene.lostComboText, expected)
+        }
+    }
+
     func testAutoPlayClearsARealSongFrameByFrame() {
         let chart = Chart(song: Song.library[0], difficulty: .normal)
         let session = GameSession(chart: chart, autoPlays: true)

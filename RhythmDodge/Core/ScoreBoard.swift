@@ -64,6 +64,10 @@ struct ScoreBoard: Equatable, Sendable {
         (1...Self.dangerHealth).contains(health)
     }
 
+    static func lostCombo(from old: Int, to new: Int) -> Int? {
+        new < old && old >= notableCombo ? old : nil
+    }
+
     static func milestone(from old: Int, to new: Int) -> Int? {
         let reached = new / milestoneInterval
         return new > old && reached > old / milestoneInterval ? reached * milestoneInterval : nil
@@ -87,6 +91,7 @@ struct ScoreBoard: Equatable, Sendable {
     }
 
     static let liveRankMinimum = 10
+    static let notableCombo = 20
 
     var rank: GameResult.Rank {
         let reached = GameResult.Rank.allCases.first { accuracy >= $0.requiredAccuracy } ?? .c

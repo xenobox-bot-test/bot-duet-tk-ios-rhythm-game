@@ -126,6 +126,10 @@ final class GameScene: SKScene {
         return nil
     }
 
+    var lostComboText: String? {
+        (field.childNode(withName: "lost-combo") as? SKLabelNode)?.text
+    }
+
     var beatLineHeights: [CGFloat] {
         beatLayer.children.filter { !$0.isHidden }.map(\.position.y)
     }
@@ -406,7 +410,23 @@ private extension GameScene {
         if let milestone = ScoreBoard.milestone(from: shownCombo, to: session.board.combo) {
             showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
         }
+        if let lost = ScoreBoard.lostCombo(from: shownCombo, to: session.board.combo) {
+            showLostCombo(lost)
+        }
         shownCombo = session.board.combo
+    }
+
+    func showLostCombo(_ combo: Int) {
+        let label = SKLabelNode(text: "\(combo) 콤보에서 끊겼어요")
+        label.name = "lost-combo"
+        label.fontName = "AppleSDGothicNeo-Bold"
+        label.fontSize = 22
+        label.fontColor = SKColor(white: 1, alpha: 0.75)
+        label.position = CGPoint(x: size.width / 2, y: size.height * 0.45)
+        label.zPosition = 4
+        field.childNode(withName: "lost-combo")?.removeFromParent()
+        field.addChild(label)
+        label.run(.sequence([.wait(forDuration: 0.5), .fadeOut(withDuration: 0.4), .removeFromParent()]))
     }
 
     func updateStage() {
