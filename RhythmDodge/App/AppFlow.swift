@@ -130,6 +130,7 @@ final class AppFlow {
     @ObservationIgnored private var isAutoPlaying = false
     @ObservationIgnored private var levels: [String: Int] = [:]
     @ObservationIgnored private var finishedSession: GameSession?
+    @ObservationIgnored private var restTimer = RestTimer()
     @ObservationIgnored private var replayedResult: GameResult?
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
@@ -519,6 +520,7 @@ final class AppFlow {
             progress: session.reachedProgress,
             pace: session.pace
         )
+        result.restMinutes = restTimer.add(seconds: session.time - session.startTime, endingAt: date)
         if !session.neverFails {
             result.challenges = challenges(in: session, current)
         }

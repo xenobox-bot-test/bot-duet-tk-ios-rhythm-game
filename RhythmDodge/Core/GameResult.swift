@@ -78,6 +78,7 @@ struct GameResult: Equatable, Sendable {
     var usualAccuracy: Double?
     var target: FriendTarget?
     var reachesWeeklyGoal = false
+    var restMinutes: Int?
 
     var outcomeText: String {
         guard !isSection else {
