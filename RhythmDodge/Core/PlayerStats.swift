@@ -18,6 +18,8 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var playsByDay: [Int: Int]?
     private var missionCount: Int?
     private var turboCount: Int?
+    private var hiddenCount: Int?
+    private var shuffledCount: Int?
 
     var fevers: Int {
         feverCount ?? 0
@@ -29,6 +31,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var turboClears: Int {
         turboCount ?? 0
+    }
+
+    var hiddenClears: Int {
+        hiddenCount ?? 0
+    }
+
+    var shuffledClears: Int {
+        shuffledCount ?? 0
     }
 
     var longestEndless: Int {
@@ -74,6 +84,12 @@ struct PlayerStats: Codable, Equatable, Sendable {
         clears += result.cleared ? 1 : 0
         if result.cleared, result.song.original != nil {
             turboCount = turboClears + 1
+        }
+        if result.cleared, result.challenges.contains(.hidden) {
+            hiddenCount = hiddenClears + 1
+        }
+        if result.cleared, result.challenges.contains(.shuffled) {
+            shuffledCount = shuffledClears + 1
         }
         fullCombos += result.isFullCombo ? 1 : 0
     }
