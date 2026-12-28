@@ -251,6 +251,9 @@ struct ResultView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("weak-lane")
             }
+            if let comparison = result.paceComparison {
+                PaceChart(comparison: comparison)
+            }
         }
     }
 
