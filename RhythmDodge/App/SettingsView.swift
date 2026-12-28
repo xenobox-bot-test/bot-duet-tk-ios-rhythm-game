@@ -96,8 +96,10 @@ struct SettingsView: View {
                     Toggle("한 번 틀리면 끝", isOn: $settings.endsOnMistake)
                         .disabled(settings.neverFails)
                         .accessibilityIdentifier("ends-on-mistake")
+                    Toggle("노트 섞기", isOn: $settings.shufflesNotes)
+                        .accessibilityIdentifier("shuffle-notes")
                 } footer: {
-                    Text("실패 없이 하기를 켜면 체력이 0이 되어도 곡이 끝까지 이어지고, 점수와 등급, 연속 기록은 저장되지 않아요. 풀콤보를 노린다면 한 번 틀리면 끝을 켜 보세요. 기록은 그대로 저장돼요.")
+                    Text("실패 없이 하기를 켜면 체력이 0이 되어도 곡이 끝까지 이어지고, 점수와 등급, 연속 기록은 저장되지 않아요. 풀콤보를 노린다면 한 번 틀리면 끝을 켜 보세요. 노트가 외워졌다면 노트 섞기를 켜 보세요. 곡 목록의 곡을 할 때마다 노트가 새로 나와요. 이 둘은 기록이 그대로 저장돼요.")
                 }
                 Section {
                     Toggle("오늘의 도전 알림", isOn: $settings.remindsDaily)

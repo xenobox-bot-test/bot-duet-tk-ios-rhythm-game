@@ -60,8 +60,23 @@ struct ResultCard: View {
     @MainActor
     static func image(for result: GameResult, skin: PlayerSkin, scale: CGFloat = 3) -> UIImage? {
         let renderer = ImageRenderer(content: ResultCard(result: result, skin: skin))
-        renderer.scale = scale
-        renderer.isOpaque = true
-        return renderer.uiImage
+        var image: UIImage?
+        renderer.render(rasterizationScale: scale) { size, draw in
+            guard let context = CGContext(
+                data: nil,
+                width: Int((size.width * scale).rounded()),
+                height: Int((size.height * scale).rounded()),
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            ) else {
+                return
+            }
+            context.scaleBy(x: scale, y: scale)
+            draw(context)
+            image = context.makeImage().map { UIImage(cgImage: $0, scale: scale, orientation: .up) }
+        }
+        return image
     }
 }

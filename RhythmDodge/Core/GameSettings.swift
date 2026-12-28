@@ -34,6 +34,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var playSide = PlaySide.full
     var noteColors = NoteColors.standard
     var mirrorsLanes = false
+    var shufflesNotes = false
     var neverFails = false
     var endsOnMistake = false
     var remindsDaily = false
@@ -102,6 +103,7 @@ extension GameSettings {
         playSide = (try? values.decodeIfPresent(PlaySide.self, forKey: .playSide)) ?? playSide
         noteColors = (try? values.decodeIfPresent(NoteColors.self, forKey: .noteColors)) ?? noteColors
         mirrorsLanes = try values.decodeIfPresent(Bool.self, forKey: .mirrorsLanes) ?? mirrorsLanes
+        shufflesNotes = try values.decodeIfPresent(Bool.self, forKey: .shufflesNotes) ?? shufflesNotes
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         endsOnMistake = try values.decodeIfPresent(Bool.self, forKey: .endsOnMistake) ?? endsOnMistake
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily

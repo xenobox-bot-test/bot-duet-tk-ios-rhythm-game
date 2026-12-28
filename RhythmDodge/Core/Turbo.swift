@@ -25,12 +25,12 @@ extension Song {
 }
 
 extension Chart {
-    init(playing song: Song, difficulty: Difficulty) {
+    init(playing song: Song, difficulty: Difficulty, noteSeed: UInt64? = nil) {
         guard let original = song.original else {
-            self.init(song: song, difficulty: difficulty)
+            self.init(song: song.reseeded(noteSeed ?? song.seed), difficulty: difficulty)
             return
         }
-        self = Chart(song: original, difficulty: difficulty)
+        self = Chart(song: original.reseeded(noteSeed ?? original.seed), difficulty: difficulty)
             .played(at: song.beatsPerMinute / original.beatsPerMinute)
     }
 }

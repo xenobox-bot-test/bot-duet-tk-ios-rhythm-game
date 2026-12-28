@@ -24,6 +24,18 @@ final class ResultCardTests: XCTestCase {
         }
     }
 
+    func testTheCardIsUprightAndFullyDrawn() throws {
+        let image = try XCTUnwrap(ResultCard.image(for: result(perfects: 12), skin: .arrow, scale: 1)?.cgImage)
+        let data = try XCTUnwrap(image.dataProvider?.data as Data?)
+        func brightness(atRow row: Int) -> Int {
+            let start = row * image.bytesPerRow + 4 * 4
+            return data[start..<(start + 3)].reduce(0) { $0 + Int($1) }
+        }
+        XCTAssertGreaterThan(brightness(atRow: 2), brightness(atRow: image.height / 2))
+        XCTAssertGreaterThan(brightness(atRow: image.height / 2), brightness(atRow: image.height - 3))
+        XCTAssertGreaterThan(brightness(atRow: 2), 60)
+    }
+
     func testDifferentResultsLookDifferent() throws {
         let best = try XCTUnwrap(ResultCard.image(for: result(perfects: 12), skin: .arrow, scale: 1)?.pngData())
         let same = try XCTUnwrap(ResultCard.image(for: result(perfects: 12), skin: .arrow, scale: 1)?.pngData())
