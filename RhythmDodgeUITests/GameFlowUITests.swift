@@ -54,10 +54,10 @@ final class GameFlowUITests: XCTestCase {
         assertSeparate([order, app.buttons["pin"], app.buttons["random-song"], app.staticTexts["clear-progress"]], in: app)
         app.swipeUp(velocity: .fast)
         app.swipeUp(velocity: .fast)
-        let last = app.buttons["song-thunder"]
+        let last = app.buttons["song-carousel"]
         last.tap()
         XCTAssertTrue(last.isSelected)
-        assertSeparate([app.buttons["song-seaside"], last, app.buttons["endless"], app.buttons["stats"], app.buttons["쉬움"], start], in: app)
+        assertSeparate([app.buttons["song-moon-waltz"], last, app.buttons["endless"], app.buttons["stats"], app.buttons["쉬움"], start], in: app)
         capture("10-new-songs", of: app)
         app.buttons["stats"].tap()
         let done = app.buttons["stats-done"]

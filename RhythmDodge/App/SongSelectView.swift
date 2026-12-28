@@ -416,7 +416,7 @@ private struct SongRow: View {
                                 .foregroundStyle(Color.accentColor)
                                 .accessibilityLabel("고정됨")
                         }
-                        Text("\(Int(song.beatsPerMinute)) BPM")
+                        Text(song.tempoText)
                         if let badge {
                             Text(badge.rawValue)
                                 .bold()

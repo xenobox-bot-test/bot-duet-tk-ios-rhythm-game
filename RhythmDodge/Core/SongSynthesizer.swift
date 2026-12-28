@@ -1,14 +1,19 @@
 import Foundation
 
 struct SongSynthesizer: Sendable {
-    static let beatsPerLoop = 32
-    static let stepsPerChord = 16
-
     let song: Song
     let sampleRate: Double
 
+    var beatsPerLoop: Int {
+        song.beatsPerBar * 8
+    }
+
+    private var stepsPerChord: Int {
+        song.beatsPerBar * 4
+    }
+
     var loopLength: Int {
-        Int((Double(Self.beatsPerLoop) * song.beatDuration * sampleRate).rounded())
+        Int((Double(beatsPerLoop) * song.beatDuration * sampleRate).rounded())
     }
 
     func loopPosition(at time: TimeInterval) -> Int {
@@ -24,27 +29,31 @@ struct SongSynthesizer: Sendable {
         var basses: [Double: [Float]] = [:]
         var leads: [Double: [Float]] = [:]
 
-        for step in 0..<(Self.beatsPerLoop * 2) {
+        for step in 0..<(beatsPerLoop * 2) {
             let start = Int((Double(step) / 2 * song.beatDuration * sampleRate).rounded())
-            let isSecondHalf = step >= Self.beatsPerLoop
-            if step.isMultiple(of: 2) {
+            let isSecondHalf = step >= beatsPerLoop
+            let beat = step / 2 % song.beatsPerBar
+            if step.isMultiple(of: 2), !song.isWaltz || beat == 0 {
                 mix(kick, into: &samples, at: start)
             } else {
                 mix(hat(using: &generator), into: &samples, at: start)
             }
-            if isSecondHalf, step % 4 == 2 {
+            if isSecondHalf, song.isWaltz ? step.isMultiple(of: 2) && beat > 0 : step % 4 == 2 {
                 mix(snare, into: &samples, at: start)
             }
 
-            let root = song.mood.roots[step / Self.stepsPerChord % song.mood.roots.count]
-            let intervals: [Double] = step.isMultiple(of: 4) ? [0] : [0, 7, 12]
-            let semitone = root + (intervals.randomElement(using: &generator) ?? 0)
-            let bass = basses[semitone] ?? self.bass(semitone: semitone)
-            basses[semitone] = bass
-            mix(bass, into: &samples, at: start)
+            let root = song.mood.roots[step / stepsPerChord % song.mood.roots.count]
+            let isStrong = step.isMultiple(of: song.isWaltz ? 6 : 4)
+            if !song.isWaltz || step.isMultiple(of: 2) {
+                let intervals: [Double] = isStrong ? [0] : song.isWaltz ? [7, 12] : [0, 7, 12]
+                let semitone = root + (intervals.randomElement(using: &generator) ?? 0)
+                let bass = basses[semitone] ?? self.bass(semitone: semitone)
+                basses[semitone] = bass
+                mix(bass, into: &samples, at: start)
+            }
 
-            let position = step % Self.stepsPerChord
-            if let note = motif[position], isSecondHalf || position.isMultiple(of: 4) {
+            let position = step % stepsPerChord
+            if let note = motif[position], isSecondHalf || isStrong {
                 let lead = leads[note] ?? self.lead(semitone: note)
                 leads[note] = lead
                 mix(lead, into: &samples, at: start)
@@ -75,10 +84,10 @@ struct SongSynthesizer: Sendable {
     }
 
     private func motif(using generator: inout SeededGenerator) -> [Double?] {
-        (0..<Self.stepsPerChord).map { step in
+        (0..<stepsPerChord).map { step in
             let note = song.mood.scale.randomElement(using: &generator)
             let isKept = Double.random(in: 0..<1, using: &generator) < 0.55
-            return step.isMultiple(of: 4) || isKept ? note : nil
+            return step.isMultiple(of: song.isWaltz ? 2 : 4) || isKept ? note : nil
         }
     }
 

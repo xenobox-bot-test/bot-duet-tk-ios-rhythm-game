@@ -48,7 +48,7 @@ struct CustomCourseView: View {
                     .foregroundStyle(position == nil ? Color.secondary : Color.accentColor)
                 Text(song.title)
                 Spacer()
-                Text("\(Int(song.beatsPerMinute)) BPM")
+                Text(song.tempoText)
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)

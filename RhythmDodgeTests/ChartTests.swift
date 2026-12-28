@@ -14,6 +14,24 @@ final class ChartTests: XCTestCase {
         XCTAssertNotEqual(Chart(song: song, difficulty: .hard), Chart(song: song, difficulty: .easy))
     }
 
+    func testWaltzNotesFollowThreeBeats() {
+        let waltzes = Song.library.filter(\.isWaltz)
+        XCTAssertEqual(waltzes.map(\.title), ["달빛 왈츠", "회전목마"])
+        for song in waltzes {
+            func beats(_ difficulty: Difficulty) -> [Int] {
+                Chart(song: song, difficulty: difficulty).notes
+                    .filter { $0.kind.isHittable }
+                    .map { Int(($0.time / song.beatDuration).rounded()) % 3 }
+            }
+            XCTAssertTrue(beats(.easy).allSatisfy { $0 == 0 }, song.id)
+            let normal = Dictionary(grouping: beats(.normal)) { $0 }.mapValues(\.count)
+            XCTAssertLessThan(normal[2, default: 0], normal[0, default: 0], song.id)
+            XCTAssertEqual(song.played(at: 0.75).beatsPerBar, 3)
+        }
+        XCTAssertEqual(waltzes[0].tempoText, "116 BPM · 3박자")
+        XCTAssertEqual(Song.library[0].tempoText, "110 BPM")
+    }
+
     func testLibrarySongsAreUnique() {
         XCTAssertEqual(Set(Song.library.map(\.id)).count, Song.library.count)
         XCTAssertEqual(Set(Song.library.map(\.title)).count, Song.library.count)

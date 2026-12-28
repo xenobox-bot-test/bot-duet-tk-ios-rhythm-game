@@ -82,7 +82,7 @@ final class SongOrderTests: XCTestCase {
     func testNothingIsLeftWhenEverySongIsCleared() {
         XCTAssertNil(SongOrder.nextUnfinished(after: Song.library[0], in: Song.library) { _ in true })
         XCTAssertEqual(
-            SongOrder.nextUnfinished(after: Song.library[8], in: Song.library) { _ in false },
+            SongOrder.nextUnfinished(after: Song.library[Song.library.count - 1], in: Song.library) { _ in false },
             Song.library[0]
         )
     }

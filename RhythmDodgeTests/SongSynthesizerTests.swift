@@ -8,7 +8,7 @@ final class SongSynthesizerTests: XCTestCase {
         for song in Song.library {
             let synthesizer = SongSynthesizer(song: song, sampleRate: sampleRate)
             let seconds = Double(synthesizer.loop().count) / sampleRate
-            XCTAssertEqual(seconds, song.beatDuration * 32, accuracy: 1 / sampleRate, song.id)
+            XCTAssertEqual(seconds, song.beatDuration * Double(song.beatsPerBar * 8), accuracy: 1 / sampleRate, song.id)
         }
     }
 
@@ -43,6 +43,21 @@ final class SongSynthesizerTests: XCTestCase {
         let second = SongSynthesizer(song: bright, sampleRate: sampleRate).loop()
         XCTAssertEqual(first.count, second.count)
         XCTAssertNotEqual(first, second)
+    }
+
+    func testAWaltzHasItsKickOnTheFirstOfThreeBeats() throws {
+        for song in Song.library where song.isWaltz {
+            let samples = SongSynthesizer(song: song, sampleRate: sampleRate).loop()
+            let window = Int(0.04 * sampleRate)
+            let levels = (0..<24).map { index in
+                let start = Int(Double(index) * song.beatDuration * sampleRate)
+                return samples[start..<(start + window)].map(abs).reduce(0, +)
+            }
+            for bar in 0..<8 {
+                XCTAssertGreaterThan(levels[bar * 3], levels[bar * 3 + 1], song.id)
+                XCTAssertGreaterThan(levels[bar * 3], levels[bar * 3 + 2], song.id)
+            }
+        }
     }
 
     func testSameSongSoundsTheSame() {

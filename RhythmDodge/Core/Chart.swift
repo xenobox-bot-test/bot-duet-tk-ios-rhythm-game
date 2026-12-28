@@ -2,6 +2,8 @@ import Foundation
 
 struct Chart: Equatable, Sendable {
     static let leadInBeats = 5
+    static let waltzLeadInBeats = 6
+    static let waltzRestRate = 0.4
     static let minimumObstacleGap: TimeInterval = 0.4
     static let shieldInterval = 16
     static let holdInterval = 8
@@ -25,12 +27,13 @@ struct Chart: Equatable, Sendable {
 
     init(song: Song, difficulty: Difficulty) {
         var generator = SeededGenerator(seed: song.seed)
-        let beatPositions = Self.beatPositions(count: song.beatCount, difficulty: difficulty, using: &generator)
+        let beatPositions = Self.beatPositions(of: song, difficulty: difficulty, using: &generator)
+        let leadIn = Double(song.isWaltz ? Self.waltzLeadInBeats : Self.leadInBeats)
         var notes: [Note] = []
         var lane = Lane.center
 
         for (index, position) in beatPositions.enumerated() {
-            let time = (Double(Self.leadInBeats) + position) * song.beatDuration
+            let time = (leadIn + position) * song.beatDuration
             lane = Lane.allCases.filter { $0 != lane || difficulty == .easy }.randomElement(using: &generator) ?? lane
             let kind: Note.Kind = (index + 1).isMultiple(of: Self.shieldInterval) ? .shield : .beat
             let isHold = Self.isHold(index)
@@ -113,12 +116,17 @@ struct Chart: Equatable, Sendable {
     }
 
     private static func beatPositions(
-        count: Int,
+        of song: Song,
         difficulty: Difficulty,
         using generator: inout SeededGenerator
     ) -> [Double] {
         var positions: [Double] = []
-        for beat in stride(from: 0, to: count, by: difficulty.beatStride) {
+        let stride = song.isWaltz && difficulty == .easy ? song.beatsPerBar : difficulty.beatStride
+        for beat in Swift.stride(from: 0, to: song.beatCount, by: stride) {
+            if song.isWaltz, difficulty == .normal, beat % song.beatsPerBar == 2,
+               Double.random(in: 0..<1, using: &generator) < waltzRestRate {
+                continue
+            }
             positions.append(Double(beat))
             if Double.random(in: 0..<1, using: &generator) < difficulty.offbeatRate {
                 positions.append(Double(beat) + 0.5)

@@ -27,9 +27,18 @@ struct Song: Identifiable, Hashable, Sendable {
     let seed: UInt64
     var mood = Mood.dark
     var hue = 0.51
+    var beatsPerBar = 4
 
     var beatDuration: TimeInterval {
         60 / beatsPerMinute
+    }
+
+    var isWaltz: Bool {
+        beatsPerBar == 3
+    }
+
+    var tempoText: String {
+        "\(Int(beatsPerMinute)) BPM\(isWaltz ? " · 3박자" : "")"
     }
 
     func played(at rate: Double) -> Song {
@@ -40,7 +49,8 @@ struct Song: Identifiable, Hashable, Sendable {
             beatCount: beatCount,
             seed: seed,
             mood: mood,
-            hue: hue
+            hue: hue,
+            beatsPerBar: beatsPerBar
         )
     }
 
@@ -53,7 +63,9 @@ struct Song: Identifiable, Hashable, Sendable {
         Song(id: "summer-rain", title: "여름 소나기", beatsPerMinute: 120, beatCount: 80, seed: 101, mood: .bright, hue: 0.32),
         Song(id: "last-train", title: "마지막 열차", beatsPerMinute: 134, beatCount: 104, seed: 131, hue: 0.2),
         Song(id: "seaside", title: "바닷가 오후", beatsPerMinute: 104, beatCount: 72, seed: 157, mood: .bright, hue: 0.42),
-        Song(id: "thunder", title: "천둥 소리", beatsPerMinute: 146, beatCount: 132, seed: 170, hue: 0.6)
+        Song(id: "thunder", title: "천둥 소리", beatsPerMinute: 146, beatCount: 132, seed: 170, hue: 0.6),
+        Song(id: "moon-waltz", title: "달빛 왈츠", beatsPerMinute: 116, beatCount: 90, seed: 227, hue: 0.74, beatsPerBar: 3),
+        Song(id: "carousel", title: "회전목마", beatsPerMinute: 138, beatCount: 120, seed: 211, mood: .bright, hue: 0.02, beatsPerBar: 3)
     ]
 }
 
