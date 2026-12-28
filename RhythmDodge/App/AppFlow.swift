@@ -206,7 +206,12 @@ final class AppFlow {
     }
 
     var songs: [Song] {
-        let sorted = songOrder.sorted(Song.library, isCleared: { isCleared($0) }, level: { level(of: $0) })
+        let sorted = songOrder.sorted(
+            Song.library,
+            isCleared: { isCleared($0) },
+            level: { level(of: $0) },
+            plays: { stats.plays(of: $0) }
+        )
         return sorted.filter { isPinned($0) } + sorted.filter { !isPinned($0) }
     }
 

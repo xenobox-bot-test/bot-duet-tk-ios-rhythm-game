@@ -2,9 +2,14 @@ import SwiftUI
 
 struct SongRecordView: View {
     let record: SongRecord
+    let plays: Int
 
     var body: some View {
         List {
+            if plays > 0 {
+                Label("지금까지 \(plays.formatted())번 했어요", systemImage: "play.fill")
+                    .accessibilityIdentifier("song-plays")
+            }
             ForEach(record.levels) { level in
                 section(level.title, for: level)
             }

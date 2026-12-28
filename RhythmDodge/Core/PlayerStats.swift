@@ -20,6 +20,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var turboCount: Int?
     private var hiddenCount: Int?
     private var shuffledCount: Int?
+    private var songCounts: [String: Int]?
 
     var fevers: Int {
         feverCount ?? 0
@@ -39,6 +40,17 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var shuffledClears: Int {
         shuffledCount ?? 0
+    }
+
+    func plays(of song: Song) -> Int {
+        songCounts?[song.id] ?? 0
+    }
+
+    var favorite: (song: Song, plays: Int)? {
+        Song.library
+            .map { (song: $0, plays: plays(of: $0)) }
+            .max { $0.plays < $1.plays }
+            .flatMap { $0.plays > 1 ? $0 : nil }
     }
 
     var longestEndless: Int {
@@ -69,6 +81,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     mutating func add(_ result: GameResult, seconds: TimeInterval) {
         plays += 1
+        let song = result.song.original ?? result.song
+        if Song.library.contains(where: { $0.id == song.id }) {
+            songCounts = (songCounts ?? [:]).merging([song.id: 1], uniquingKeysWith: +)
+        }
         perfects += result.board.count(of: .perfect)
         bestCombo = max(bestCombo, result.board.maxCombo)
         closeDodges += result.board.closeDodges
