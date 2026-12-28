@@ -728,7 +728,9 @@ final class AppFlow {
             best: store.best(for: daily.song, difficulty: daily.difficulty),
             isCleared: streaks.isCleared(on: date),
             streak: streaks.streak(on: date),
-            week: streaks.recentDays(endingOn: date).map(\.isCleared)
+            week: streaks.recentDays(endingOn: date).map(\.isCleared),
+            keepers: streaks.keepers,
+            isKept: streaks.isKept(on: date)
         )
     }
 
