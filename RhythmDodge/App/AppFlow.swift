@@ -814,7 +814,8 @@ final class AppFlow {
                 rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
                 intro: GameSession.Intro(
                     title: selection.song.title,
-                    detail: rules.endsOnMistake ? "한 번 틀리면 끝! 풀콤보에 도전해요" : selection.introDetail
+                    detail: rules.endsOnMistake ? "한 번 틀리면 끝! 풀콤보에 도전해요" : selection.introDetail,
+                    hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart)
                 ),
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
@@ -825,6 +826,14 @@ final class AppFlow {
                 reachedBefore: isUnranked || selection.isEndless ? nil : reachedBefore(in: selection)
             )
         )
+    }
+
+    private func nextHint(for chart: Chart) -> String? {
+        guard let selectionStore, let hint = FirstHint.next(for: chart, shown: selectionStore.shownHints) else {
+            return nil
+        }
+        selectionStore.addShown(hint)
+        return hint.text
     }
 
     private func reachedBefore(in selection: Selection) -> Double? {

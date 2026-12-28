@@ -7,6 +7,7 @@ struct SelectionStore {
     private static let orderKey = "selection.order"
     private static let courseKey = "selection.course"
     private static let wordsKey = "selection.words"
+    private static let hintsKey = "selection.hints"
 
     private let defaults: UserDefaults
 
@@ -37,6 +38,16 @@ struct SelectionStore {
 
     var recentWords: [String] {
         defaults.stringArray(forKey: Self.wordsKey) ?? []
+    }
+
+    var shownHints: [String: Int] {
+        defaults.dictionary(forKey: Self.hintsKey) as? [String: Int] ?? [:]
+    }
+
+    func addShown(_ hint: FirstHint) {
+        var hints = shownHints
+        hints[hint.rawValue, default: 0] += 1
+        defaults.set(hints, forKey: Self.hintsKey)
     }
 
     func save(customSongIDs: [String]) {

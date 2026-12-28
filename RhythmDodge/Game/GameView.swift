@@ -113,6 +113,12 @@ private struct IntroBanner: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+            if let hint = intro.hint {
+                Label(hint, systemImage: "lightbulb.fill")
+                    .font(.headline)
+                    .foregroundStyle(.yellow)
+                    .padding(.top, 8)
+            }
         }
         .padding(24)
         .frame(maxHeight: .infinity, alignment: .center)
