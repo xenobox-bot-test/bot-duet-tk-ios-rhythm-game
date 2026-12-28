@@ -14,6 +14,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
     case star
     case heart
     case crown
+    case moon
+    case cat
 
     var id: String { rawValue }
 
@@ -25,6 +27,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .star: "별"
         case .heart: "하트"
         case .crown: "왕관"
+        case .moon: "달"
+        case .cat: "고양이"
         }
     }
 
@@ -36,6 +40,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .star: "오늘의 도전 3일 연속"
         case .heart: "곡 20번 클리어"
         case .crown: "S등급 10번"
+        case .moon: "오늘의 도전 7일 연속"
+        case .cat: "곡 50번 클리어"
         }
     }
 
@@ -46,15 +52,17 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .star: 3
         case .heart: 20
         case .crown: 10
+        case .moon: 7
+        case .cat: 50
         }
     }
 
     func count(in progress: PlayerProgress) -> Int {
         let count = switch self {
         case .arrow: 0
-        case .diamond, .heart: progress.clears
+        case .diamond, .heart, .cat: progress.clears
         case .bolt, .crown: progress.topRanks
-        case .star: progress.bestStreak
+        case .star, .moon: progress.bestStreak
         }
         return min(count, target)
     }
@@ -99,6 +107,23 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
                 CGPoint(x: -20, y: -16), CGPoint(x: -23, y: 14), CGPoint(x: -10, y: 2), CGPoint(x: 0, y: 21),
                 CGPoint(x: 10, y: 2), CGPoint(x: 23, y: 14), CGPoint(x: 20, y: -16)
             ]
+        case .moon:
+            Self.arc(center: 5, radius: 23, from: 60, to: 300) + Self.arc(center: 19, radius: 20, from: 263, to: 97)
+        case .cat:
+            [
+                CGPoint(x: -17, y: 22), CGPoint(x: -7, y: 11), CGPoint(x: 7, y: 11), CGPoint(x: 17, y: 22),
+                CGPoint(x: 20, y: 2), CGPoint(x: 16, y: -12), CGPoint(x: 7, y: -20), CGPoint(x: -7, y: -20),
+                CGPoint(x: -16, y: -12), CGPoint(x: -20, y: 2)
+            ]
+        }
+    }
+
+    private static func arc(center: CGFloat, radius: CGFloat, from start: CGFloat, to end: CGFloat) -> [CGPoint] {
+        let steps = 16
+        return (0...steps).map { index in
+            let degrees = start + (end - start) * CGFloat(index) / CGFloat(steps)
+            let angle = degrees * .pi / 180
+            return CGPoint(x: center + cos(angle) * radius, y: sin(angle) * radius)
         }
     }
 }

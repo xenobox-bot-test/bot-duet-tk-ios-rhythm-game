@@ -92,6 +92,17 @@ final class PlayerSkinTests: XCTestCase {
         }
     }
 
+    func testTheMoonAndTheCatTakeLongerThanTheStarAndTheHeart() {
+        let week = PlayerProgress(bestStreak: 7)
+        XCTAssertTrue(PlayerSkin.moon.isUnlocked(by: week))
+        XCTAssertFalse(PlayerSkin.moon.isUnlocked(by: PlayerProgress(bestStreak: 6)))
+        XCTAssertTrue(PlayerSkin.cat.isUnlocked(by: PlayerProgress(clears: 50)))
+        XCTAssertFalse(PlayerSkin.cat.isUnlocked(by: PlayerProgress(clears: 49)))
+        XCTAssertFalse(PlayerSkin.moon.path.contains(CGPoint(x: 10, y: 0)))
+        XCTAssertTrue(PlayerSkin.moon.path.contains(CGPoint(x: -10, y: 0)))
+        XCTAssertTrue(PlayerSkin.cat.path.contains(.zero))
+    }
+
     func testEverySkinFitsInsideTheShield() {
         for skin in PlayerSkin.allCases {
             let bounds = skin.path.boundingBoxOfPath
