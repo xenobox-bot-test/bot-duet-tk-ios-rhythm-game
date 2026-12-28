@@ -30,6 +30,7 @@ final class GameScene: SKScene {
     private let warning = SKSpriteNode(texture: GameScene.glowTexture)
     private let noteLayer = SKNode()
     private var starField: StarField
+    private let backdrop: Backdrop
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
     private let shield = SKShapeNode(circleOfRadius: 32)
@@ -63,7 +64,14 @@ final class GameScene: SKScene {
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
         timingBar = showsTimingBar ? TimingBar() : nil
-        let stars = StarField(count: backdrop.count, seed: 7, speed: backdrop.speed, sway: backdrop.sway)
+        self.backdrop = backdrop
+        let stars = StarField(
+            count: backdrop.count,
+            seed: 7,
+            speed: backdrop.speed,
+            sway: backdrop.sway,
+            rises: backdrop.rises
+        )
         starField = stars
         starNodes = stars.stars.map { star in
             let size = backdrop.size(depth: star.depth)
@@ -97,7 +105,12 @@ final class GameScene: SKScene {
         glow.zPosition = -1
         hitLine.lineWidth = 3
         for (star, node) in zip(stars.stars, starNodes) {
-            node.fillColor = .white
+            node.fillColor = SKColor(
+                hue: backdrop.tone.hue,
+                saturation: backdrop.tone.saturation,
+                brightness: 1,
+                alpha: 1
+            )
             node.strokeColor = .clear
             node.alpha = 0.15 + 0.35 * star.depth
             node.zPosition = -2
@@ -446,7 +459,10 @@ private extension GameScene {
             starField.advance(to: session.time, isFever: session.isFever)
         }
         for (star, node) in zip(starField.stars, starNodes) {
+            let fall = starField.fall(of: star)
             node.position = starField.position(of: star, in: size)
+            node.zRotation = backdrop.turn(at: fall)
+            node.alpha = (0.15 + 0.35 * star.depth) * backdrop.brightness(at: fall)
         }
     }
 

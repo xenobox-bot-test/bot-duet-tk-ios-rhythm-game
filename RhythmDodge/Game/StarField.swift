@@ -14,12 +14,14 @@ struct StarField: Equatable, Sendable {
     let stars: [Star]
     let speed: Double
     let sway: Double
+    let rises: Bool
     private(set) var travel = 0.0
     private var lastTime: TimeInterval?
 
-    init(count: Int, seed: UInt64, speed: Double = 1, sway: Double = 0) {
+    init(count: Int, seed: UInt64, speed: Double = 1, sway: Double = 0, rises: Bool = false) {
         self.speed = speed
         self.sway = sway
+        self.rises = rises
         var generator = SeededGenerator(seed: seed)
         stars = (0..<count).map { _ in
             Star(
@@ -36,11 +38,16 @@ struct StarField: Equatable, Sendable {
         travel += elapsed * speed * (isFever ? Self.feverSpeed : Self.cruiseSpeed)
     }
 
+    func fall(of star: Star) -> Double {
+        star.start + travel * star.depth
+    }
+
     func position(of star: Star, in size: CGSize) -> CGPoint {
-        let fallen = star.start + travel * star.depth
+        let fallen = fall(of: star)
+        let part = fallen.truncatingRemainder(dividingBy: 1)
         return CGPoint(
             x: (star.x + sway * sin(4 * .pi * fallen)) * size.width,
-            y: (1 - fallen.truncatingRemainder(dividingBy: 1)) * size.height
+            y: (rises ? part : 1 - part) * size.height
         )
     }
 }

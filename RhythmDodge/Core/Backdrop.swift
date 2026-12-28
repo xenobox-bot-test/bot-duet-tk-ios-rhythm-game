@@ -1,10 +1,18 @@
 import CoreGraphics
+import Foundation
 
 enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
+    struct Tone: Equatable, Sendable {
+        let hue: Double
+        let saturation: Double
+    }
+
     case automatic
     case stars
     case rain
     case snow
+    case petals
+    case fireflies
     case plain
 
     var id: Self { self }
@@ -15,6 +23,8 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         case .stars: "별"
         case .rain: "비"
         case .snow: "눈"
+        case .petals: "꽃잎"
+        case .fireflies: "반딧불"
         case .plain: "없음"
         }
     }
@@ -24,6 +34,8 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         case .automatic, .stars: 28
         case .rain: 36
         case .snow: 40
+        case .petals: 22
+        case .fireflies: 24
         case .plain: 0
         }
     }
@@ -32,12 +44,38 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         switch self {
         case .rain: 6
         case .snow: 2
-        case .automatic, .stars, .plain: 1
+        case .petals: 2.5
+        case .automatic, .stars, .fireflies, .plain: 1
         }
     }
 
     var sway: Double {
-        self == .snow ? 0.03 : 0
+        switch self {
+        case .snow: 0.03
+        case .petals: 0.06
+        case .fireflies: 0.05
+        case .automatic, .stars, .rain, .plain: 0
+        }
+    }
+
+    var rises: Bool {
+        self == .fireflies
+    }
+
+    var tone: Tone {
+        switch self {
+        case .petals: Tone(hue: 0.94, saturation: 0.35)
+        case .fireflies: Tone(hue: 0.17, saturation: 0.6)
+        case .automatic, .stars, .rain, .snow, .plain: Tone(hue: 0, saturation: 0)
+        }
+    }
+
+    func turn(at fall: Double) -> Double {
+        self == .petals ? 4 * .pi * fall : 0
+    }
+
+    func brightness(at fall: Double) -> Double {
+        self == .fireflies ? 0.6 + 0.4 * sin(16 * .pi * fall) : 1
     }
 
     func resolved(for song: Song?) -> Backdrop {
@@ -49,6 +87,8 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         case .automatic, .stars, .plain: CGSize(width: 2 + 3 * depth, height: 2 + 3 * depth)
         case .rain: CGSize(width: 1.5, height: 8 + 16 * depth)
         case .snow: CGSize(width: 3 + 4 * depth, height: 3 + 4 * depth)
+        case .petals: CGSize(width: 4 + 4 * depth, height: 7 + 7 * depth)
+        case .fireflies: CGSize(width: 3 + 3 * depth, height: 3 + 3 * depth)
         }
     }
 }
@@ -58,6 +98,8 @@ extension Song {
         switch original?.id ?? id {
         case "summer-rain", "thunder": .rain
         case "carousel", "last-train": .snow
+        case "dawn-walk", "seaside": .petals
+        case "firefly": .fireflies
         default: .stars
         }
     }
