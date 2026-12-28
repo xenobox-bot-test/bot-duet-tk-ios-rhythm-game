@@ -64,6 +64,7 @@ struct GameResult: Equatable, Sendable {
     var topRuns: [RankedRun] = []
     var place: Int?
     var isUnranked = false
+    var challenges: [PlayChallenge] = []
     var isSection = false
     var sectionStart: TimeInterval?
     var sectionRate = 1.0
@@ -241,7 +242,8 @@ struct GameResult: Equatable, Sendable {
         if isUnranked {
             return "\(text)\n\(isSection ? "구간 연습" : "실패 없이 하기")"
         }
-        return reachedPercent.map { "\(text)\n곡의 \($0)%까지" } ?? text
+        let extra = [PlayChallenge.text(for: challenges), reachedPercent.map { "곡의 \($0)%까지" }].compactMap { $0 }
+        return extra.isEmpty ? text : "\(text)\n\(extra.joined(separator: " · "))"
     }
 
     var shareText: String {
@@ -259,7 +261,8 @@ struct GameResult: Equatable, Sendable {
 
     private var shareSummary: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
-        let detail = survivedSeconds == nil ? "(\(difficulty.title))" : " \(outcomeText)"
+        let used = PlayChallenge.text(for: challenges).map { " · \($0)" } ?? ""
+        let detail = survivedSeconds == nil ? "(\(difficulty.title)\(used))" : " \(outcomeText)\(used)"
         let text = "Rhythm Dodge \(song.title)\(detail) \(board.score.formatted())점 · \(rank.rawValue)등급 · 정확도 \(accuracy)"
         if isUnranked {
             return "\(text) · \(isSection ? "구간 연습" : "실패 없이 하기")"

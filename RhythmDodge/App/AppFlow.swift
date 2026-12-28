@@ -514,6 +514,9 @@ final class AppFlow {
             progress: session.reachedProgress,
             pace: session.pace
         )
+        if !session.neverFails {
+            result.challenges = challenges(in: session, current)
+        }
         if var duel = current.duel {
             result.isUnranked = true
             duel.add(result)
@@ -566,6 +569,16 @@ final class AppFlow {
         result.unlockedSkins = recordProgress(result, dailyDate: current.streakDate)
         result.newAchievements = achievements.filter { !earned.contains($0) }
         show(result)
+    }
+
+    private func challenges(in session: GameSession, _ selection: Selection) -> [PlayChallenge] {
+        PlayChallenge.allCases.filter { challenge in
+            switch challenge {
+            case .hidden: session.rules.hidesNotes && selection.followsPlayerRules
+            case .shuffled: selection.noteSeed != nil
+            case .oneMistake: session.rules.endsOnMistake
+            }
+        }
     }
 
     private func show(_ result: GameResult) {
