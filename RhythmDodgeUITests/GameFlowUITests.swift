@@ -51,6 +51,7 @@ final class GameFlowUITests: XCTestCase {
             XCTAssertTrue(choice.waitForNonExistence(timeout: 10))
             XCTAssertTrue(order.label.contains(title))
         }
+        assertSeparate([order, app.buttons["pin"], app.buttons["random-song"], app.staticTexts["clear-progress"]], in: app)
         app.swipeUp(velocity: .fast)
         app.swipeUp(velocity: .fast)
         let last = app.buttons["song-thunder"]

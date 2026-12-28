@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MissionCard: View {
     let missions: [MissionStatus]
+    let weeklyGoal: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -35,6 +36,12 @@ struct MissionCard: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("mission-\(status.mission.kind.rawValue)")
+            }
+            if let weeklyGoal {
+                Divider()
+                Label(weeklyGoal, systemImage: "calendar")
+                    .font(.subheadline)
+                    .accessibilityIdentifier("weekly-goal")
             }
         }
         .padding(16)

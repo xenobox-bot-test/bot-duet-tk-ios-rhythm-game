@@ -22,9 +22,10 @@ struct RootView: View {
                     tint: flow.tint,
                     onFinish: { flow.finish(cleared: $0) },
                     onRestart: { flow.restart() },
-                    onQuit: { flow.showSelection() },
-                    onTakeOver: { flow.start() },
-                    onPracticeHere: { flow.practiceFromHere() }
+                    onQuit: { flow.leaveGame() },
+                    onTakeOver: { session.isDemo ? flow.start() : flow.leaveGame() },
+                    onPracticeHere: { flow.practiceFromHere() },
+                    onNextMistake: { flow.skipToNextMistake() }
                 )
                     .id(ObjectIdentifier(session))
             case .practice(let practice):
@@ -51,6 +52,8 @@ struct RootView: View {
                     skin: flow.skin,
                     settings: $flow.settings,
                     nextSong: flow.nextSong,
+                    canReplay: flow.canReplay,
+                    onReplay: { flow.watchReplay() },
                     onRetry: { flow.restart() },
                     onChangeDifficulty: { flow.startCurrentSong(on: $0) },
                     onNextSong: { flow.startNextSong() },

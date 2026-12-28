@@ -219,7 +219,7 @@ final class GameScene: SKScene {
 
     override func update(_ currentTime: TimeInterval) {
         let events = session.frame(at: currentTime)
-        for note in spawner.notesDue(at: session.time) {
+        for note in spawner.notesDue(at: session.time) where note.endTime >= session.startTime {
             addNode(for: note)
         }
         render(events)

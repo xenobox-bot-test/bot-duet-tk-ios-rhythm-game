@@ -73,6 +73,7 @@ struct GameResult: Equatable, Sendable {
     var newLevel: PlayerLevel?
     var usualAccuracy: Double?
     var target: FriendTarget?
+    var reachesWeeklyGoal = false
 
     var outcomeText: String {
         guard !isSection else {
@@ -122,7 +123,11 @@ struct GameResult: Equatable, Sendable {
     }
 
     var rewardText: String? {
-        Achievement.rewardText(for: newAchievements, unlockedSkins, missions: finishedMissions)
+        let reward = Achievement.rewardText(for: newAchievements, unlockedSkins, missions: finishedMissions)
+        guard reachesWeeklyGoal else {
+            return reward
+        }
+        return ["이번 주 목표 달성", reward].compactMap { $0 }.joined(separator: " · ")
     }
 
     var reachedPercent: Int? {

@@ -5,6 +5,8 @@ struct ResultView: View {
     let skin: PlayerSkin
     @Binding var settings: GameSettings
     let nextSong: Song
+    let canReplay: Bool
+    let onReplay: () -> Void
     let onRetry: () -> Void
     let onChangeDifficulty: (Difficulty) -> Void
     let onNextSong: () -> Void
@@ -243,8 +245,17 @@ struct ResultView: View {
 
     private var actions: some View {
         VStack(spacing: 12) {
-            shareLink
-                .accessibilityIdentifier("share")
+            HStack(spacing: 28) {
+                shareLink
+                    .accessibilityIdentifier("share")
+                if canReplay {
+                    Button(action: onReplay) {
+                        Label("내 플레이 보기", systemImage: "play.rectangle")
+                            .font(.subheadline.bold())
+                    }
+                    .accessibilityIdentifier("replay")
+                }
+            }
             Button(action: onRetry) {
                 Text("다시 하기").frame(maxWidth: .infinity)
             }

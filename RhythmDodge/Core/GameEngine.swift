@@ -9,6 +9,13 @@ enum GameEvent: Equatable, Sendable {
     case holdBroken(Note)
     case feverStarted
     case finished(cleared: Bool)
+
+    var isMistake: Bool {
+        switch self {
+        case .judged(_, .miss, _), .obstacleHit, .holdBroken: true
+        default: false
+        }
+    }
 }
 
 struct GameEngine: Sendable {

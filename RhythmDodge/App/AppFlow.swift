@@ -105,6 +105,8 @@ final class AppFlow {
 
     @ObservationIgnored private var current: Selection?
     @ObservationIgnored private var isAutoPlaying = false
+    @ObservationIgnored private var finishedSession: GameSession?
+    @ObservationIgnored private var replayedResult: GameResult?
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
     @ObservationIgnored private let settingsStore: SettingsStore
@@ -166,6 +168,13 @@ final class AppFlow {
         previewedSong = song
         preview?.volume = settings.musicVolume
         preview?.play(song)
+    }
+
+    func selectRandom() {
+        guard let song = Song.library.filter({ $0 != song }).randomElement() else {
+            return
+        }
+        select(song)
     }
 
     var songs: [Song] {
@@ -236,6 +245,11 @@ final class AppFlow {
     }
 
     func restart() {
+        guard replayedResult == nil else {
+            leaveGame()
+            watchReplay()
+            return
+        }
         if let course = current?.course {
             start(course.course)
         } else if current?.isEndless == true {
@@ -382,10 +396,11 @@ final class AppFlow {
         guard case .playing(let session) = screen, let current else {
             return
         }
-        guard !current.isDemo else {
-            showSelection()
+        guard session.watching == nil else {
+            leaveGame()
             return
         }
+        finishedSession = session
         var result = GameResult(
             song: current.song,
             difficulty: current.difficulty,
@@ -463,8 +478,53 @@ final class AppFlow {
         screen = .course(run)
     }
 
+    var canReplay: Bool {
+        finishedSession?.inputs.isEmpty == false
+    }
+
+    func watchReplay() {
+        guard case .result(let result) = screen, let finishedSession, let current,
+              let replay = finishedSession.makeReplay(
+                  intro: GameSession.Intro(title: current.song.title, detail: "내 플레이 다시 보기"),
+                  feedback: makeFeedback(current.song.played(at: current.rate), settings)
+              ) else {
+            return
+        }
+        stopPreview()
+        replayedResult = result
+        screen = .playing(replay)
+    }
+
+    func skipToNextMistake() {
+        guard replayedResult != nil, case .playing(let session) = screen, let start = session.nextMistakeStart,
+              let finishedSession, let current else {
+            return
+        }
+        stopCurrentGame()
+        guard let replay = finishedSession.makeReplay(
+            from: start,
+            intro: nil,
+            feedback: makeFeedback(current.song.played(at: current.rate), settings)
+        ) else {
+            return
+        }
+        screen = .playing(replay)
+    }
+
+    func leaveGame() {
+        guard let result = replayedResult else {
+            showSelection()
+            return
+        }
+        stopCurrentGame()
+        replayedResult = nil
+        screen = .result(result)
+    }
+
     func showSelection() {
         stopCurrentGame()
+        replayedResult = nil
+        finishedSession = nil
         screen = .select
     }
 
@@ -542,6 +602,10 @@ final class AppFlow {
         )
     }
 
+    func weeklyGoalText(on date: Date) -> String? {
+        settings.weeklyGoal.text(for: stats.playCalendar(endingOn: date))
+    }
+
     func missions(on date: Date) -> [MissionStatus] {
         missionStore.statuses(on: date, with: stats)
     }
@@ -571,7 +635,10 @@ final class AppFlow {
         let before = level
         result.usualAccuracy = stats.usualAccuracy
         stats.add(result, seconds: seconds)
+        let hadReachedGoal = settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         stats.addPlay(on: date)
+        result.reachesWeeklyGoal = !hadReachedGoal
+            && settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
         stats.addMissions(result.finishedMissions.count)
         statsStore.save(stats)
@@ -594,6 +661,8 @@ final class AppFlow {
 
     private func play(_ selection: Selection, autoPlays: Bool) {
         stopCurrentGame()
+        replayedResult = nil
+        finishedSession = nil
         current = selection
         isAutoPlaying = autoPlays
         let original = selection.isEndless
@@ -619,7 +688,7 @@ final class AppFlow {
                 rules: selection.rules,
                 endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
                 target: isUnranked ? nil : selection.target,
-                isDemo: selection.isDemo
+                watching: selection.isDemo ? .demo : nil
             )
         )
     }
@@ -638,7 +707,7 @@ final class AppFlow {
         rules: GameRules = GameRules(),
         endlessBest: Int? = nil,
         target: FriendTarget? = nil,
-        isDemo: Bool = false
+        watching: Watching? = nil
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -655,7 +724,7 @@ final class AppFlow {
             rules: rules,
             endlessBest: endlessBest,
             target: target,
-            isDemo: isDemo
+            watching: watching
         )
     }
 

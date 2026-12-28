@@ -51,7 +51,12 @@ struct SongSelectView: View {
             }
         }
         .sheet(isPresented: $showsStats) {
-            StatsView(stats: flow.stats, progress: flow.progress, records: flow.songRecords)
+            StatsView(
+                stats: flow.stats,
+                progress: flow.progress,
+                records: flow.songRecords,
+                weeklyGoal: $flow.settings.weeklyGoal
+            )
         }
         .sheet(isPresented: $showsSettings, onDismiss: calibrateIfWanted) {
             SettingsView(settings: $flow.settings, isReminderDenied: flow.isReminderDenied) {
@@ -163,6 +168,14 @@ struct SongSelectView: View {
                         .font(.subheadline)
                     }
                     .accessibilityIdentifier("pin")
+                    Button {
+                        flow.selectRandom()
+                    } label: {
+                        Label("아무 곡", systemImage: "shuffle")
+                            .font(.subheadline)
+                    }
+                    .accessibilityHint("다른 곡 하나를 골라요")
+                    .accessibilityIdentifier("random-song")
                     Spacer()
                     Text(flow.clearProgressText)
                         .font(.subheadline)
@@ -170,6 +183,8 @@ struct SongSelectView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityIdentifier("clear-progress")
                 }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 if let goal = flow.nextGoal {
                     Button {
                         if flow.song != goal.song {
@@ -219,7 +234,10 @@ struct SongSelectView: View {
             }
 
             TimelineView(.everyMinute) { context in
-                MissionCard(missions: flow.missions(on: context.date))
+                MissionCard(
+                    missions: flow.missions(on: context.date),
+                    weeklyGoal: flow.weeklyGoalText(on: context.date)
+                )
             }
 
             HStack(spacing: 12) {
