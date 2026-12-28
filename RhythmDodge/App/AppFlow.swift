@@ -216,6 +216,10 @@ final class AppFlow {
         isCleared(song) ? song.turbo : nil
     }
 
+    func turboRank(for song: Song) -> GameResult.Rank? {
+        song.turbo.flatMap { bestRank(for: $0) }
+    }
+
     func startTurbo(_ song: Song, autoPlays: Bool = false) {
         guard let turbo = song.turbo else {
             return

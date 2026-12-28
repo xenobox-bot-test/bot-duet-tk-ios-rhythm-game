@@ -98,6 +98,7 @@ struct StatsView: View {
                 row("풀콤보", "\(stats.fullCombos.formatted())번", icon: "crown.fill")
                 row("피버", "\(stats.fevers.formatted())번", icon: "bolt.fill")
                 row("코스 완주", "\(stats.courseClears.formatted())번", icon: "flag.checkered")
+                row("터보 클리어", "\(stats.turboClears.formatted())번", icon: "hare.fill")
                 row("끝낸 미션", "\(stats.missions.formatted())개", icon: "checklist")
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")

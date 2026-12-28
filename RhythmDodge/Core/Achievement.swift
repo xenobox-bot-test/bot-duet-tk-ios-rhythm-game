@@ -14,6 +14,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case courses
     case endless
     case endurance
+    case turbo
+    case turbos
 
     var id: String { rawValue }
 
@@ -34,6 +36,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .courses: "코스 마스터"
         case .endless: "버티기 시작"
         case .endurance: "지치지 않는 손"
+        case .turbo: "한 박자 더 빠르게"
+        case .turbos: "바람보다 빠르게"
         }
     }
 
@@ -54,6 +58,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .courses: "코스 10번 완주"
         case .endless: "끝없는 도전에서 60초 버티기"
         case .endurance: "끝없는 도전에서 180초 버티기"
+        case .turbo: "터보 곡 1번 클리어"
+        case .turbos: "터보 곡 15번 클리어"
         }
     }
 
@@ -74,12 +80,15 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .courses: "medal.fill"
         case .endless: "infinity"
         case .endurance: "infinity.circle.fill"
+        case .turbo: "hare.fill"
+        case .turbos: "tornado"
         }
     }
 
     var target: Int {
         switch self {
-        case .firstClear, .fullCombo, .course: 1
+        case .firstClear, .fullCombo, .course, .turbo: 1
+        case .turbos: 15
         case .topRanks: 5
         case .streak: 7
         case .flawless, .courses: 10
@@ -106,6 +115,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .fevers: stats.fevers
         case .course, .courses: stats.courseClears
         case .endless, .endurance: stats.longestEndless
+        case .turbo, .turbos: stats.turboClears
         }
         return min(count, target)
     }

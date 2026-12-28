@@ -17,6 +17,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var endlessSeconds: Int?
     private var playsByDay: [Int: Int]?
     private var missionCount: Int?
+    private var turboCount: Int?
 
     var fevers: Int {
         feverCount ?? 0
@@ -24,6 +25,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var missions: Int {
         missionCount ?? 0
+    }
+
+    var turboClears: Int {
+        turboCount ?? 0
     }
 
     var longestEndless: Int {
@@ -67,6 +72,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
             endlessSeconds = max(longestEndless, survived)
         }
         clears += result.cleared ? 1 : 0
+        if result.cleared, result.song.original != nil {
+            turboCount = turboClears + 1
+        }
         fullCombos += result.isFullCombo ? 1 : 0
     }
 

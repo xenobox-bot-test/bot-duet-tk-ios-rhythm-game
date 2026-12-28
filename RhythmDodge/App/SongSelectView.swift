@@ -202,6 +202,7 @@ struct SongSelectView: View {
                         song: song,
                         best: flow.best(for: song),
                         rank: flow.bestRank(for: song),
+                        turboRank: flow.turboRank(for: song),
                         overview: flow.rankOverview(for: song),
                         badge: flow.comboBadge(for: song),
                         farthestPercent: flow.farthestPercent(for: song),
@@ -428,6 +429,7 @@ private struct SongRow: View {
     let song: Song
     let best: Int
     let rank: GameResult.Rank?
+    let turboRank: GameResult.Rank?
     let overview: RankOverview
     let badge: ComboBadge?
     let farthestPercent: Int?
@@ -462,6 +464,16 @@ private struct SongRow: View {
                                 .bold()
                                 .foregroundStyle(.yellow)
                         }
+                        if let turboRank {
+                            HStack(spacing: 2) {
+                                Image(systemName: "hare.fill")
+                                Text(turboRank.rawValue)
+                                    .bold()
+                            }
+                            .foregroundStyle(turboRank == .s ? .yellow : Color.accentColor)
+                            .accessibilityElement()
+                            .accessibilityLabel("터보 \(turboRank.rawValue)등급")
+                        }
                         if isPreviewing {
                             Label("미리듣기", systemImage: "speaker.wave.2.fill")
                                 .foregroundStyle(Color.accentColor)
@@ -469,6 +481,7 @@ private struct SongRow: View {
                         }
                     }
                     .font(.caption)
+                    .lineLimit(1)
                     .foregroundStyle(.secondary)
                 }
                 Spacer()
