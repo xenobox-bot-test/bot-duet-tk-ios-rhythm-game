@@ -253,7 +253,19 @@ struct SongSelectView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .accessibilityIdentifier("stats")
+                Button {
+                    flow.startDuel()
+                } label: {
+                    Label("둘이서", systemImage: "person.2.fill")
+                        .font(.subheadline.bold())
+                        .frame(maxWidth: .infinity)
+                }
+                .accessibilityLabel("둘이서 겨루기")
+                .accessibilityHint("고른 곡을 번갈아 하고 점수를 겨뤄요")
+                .accessibilityIdentifier("duel")
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .buttonStyle(.bordered)
             .controlSize(.large)
         }

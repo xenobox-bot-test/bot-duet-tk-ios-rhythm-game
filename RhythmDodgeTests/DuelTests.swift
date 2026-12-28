@@ -1,0 +1,134 @@
+import XCTest
+@testable import RhythmDodge
+
+private struct UnexpectedScreen: Error {}
+
+@MainActor
+final class DuelTests: XCTestCase {
+    private func result(_ perfects: Int) -> GameResult {
+        var board = ScoreBoard()
+        (0..<perfects).forEach { _ in board.record(.perfect, offset: 0) }
+        return GameResult(song: Song.library[0], difficulty: .normal, cleared: true, board: board)
+    }
+
+    func testTheHigherScoreWins() {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        XCTAssertEqual(duel.player, 1)
+        XCTAssertNil(duel.target)
+        XCTAssertEqual(duel.introText, "1번 차례 · 보통")
+        duel.add(result(3))
+        XCTAssertEqual(duel.player, 2)
+        XCTAssertFalse(duel.isFinished)
+        XCTAssertNil(duel.winner)
+        XCTAssertNil(duel.result(of: 2))
+        XCTAssertEqual(duel.target?.score, result(3).board.score)
+        XCTAssertEqual(duel.outcomeText, "이제 2번 차례예요")
+        duel.add(result(5))
+        XCTAssertTrue(duel.isFinished)
+        XCTAssertEqual(duel.winner, 2)
+        XCTAssertEqual(duel.outcomeText, "2번 승리!")
+        let gap = result(5).board.score - result(3).board.score
+        XCTAssertEqual(duel.detailText, "\(gap.formatted())점 차이로 이겼어요")
+        XCTAssertNil(duel.seriesText)
+        XCTAssertNil(duel.target)
+        let finished = duel
+        duel.add(result(9))
+        XCTAssertEqual(duel, finished)
+    }
+
+    func testARematchSwapsTheOrderAndKeepsTheWins() {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        duel.add(result(3))
+        duel.add(result(5))
+        duel = duel.rematch()
+        XCTAssertEqual(duel.player, 2)
+        duel.add(result(2))
+        XCTAssertEqual(duel.player, 1)
+        XCTAssertEqual(duel.result(of: 2)?.board.maxCombo, 2)
+        XCTAssertNil(duel.result(of: 1))
+        duel.add(result(6))
+        XCTAssertEqual(duel.winner, 1)
+        XCTAssertEqual(duel.result(of: 1)?.board.maxCombo, 6)
+        XCTAssertEqual(duel.seriesText, "1번 1승 · 2번 1승")
+    }
+
+    func testTheSameScoreIsADraw() {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        duel.add(result(4))
+        duel.add(result(4))
+        XCTAssertNil(duel.winner)
+        XCTAssertEqual(duel.outcomeText, "비겼어요!")
+        XCTAssertEqual(duel.detailText, "점수가 똑같아요")
+        XCTAssertNil(duel.seriesText)
+    }
+
+    func testTheChaseNamesTheOtherPlayer() {
+        let target = FriendTarget(score: 1500, player: 1)
+        XCTAssertEqual(target.chaseText(for: 500), "1번까지 \(1000.formatted())")
+        XCTAssertEqual(target.chaseText(for: 1501), "1번을 앞섰어요!")
+        XCTAssertEqual(FriendTarget(score: 1500).chaseText(for: 1501), "친구를 앞섰어요!")
+        XCTAssertNil(FriendTarget(text: "1500")?.player)
+    }
+
+    func testBothPlayersGetTheSameNotesAndNothingIsRecorded() throws {
+        let name = "duel-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = HighScoreStore(defaults: defaults)
+        let flow = AppFlow(
+            store: store,
+            streaks: DailyStreakStore(defaults: defaults),
+            settingsStore: SettingsStore(defaults: defaults),
+            progressStore: PlayerProgressStore(defaults: defaults),
+            statsStore: PlayerStatsStore(defaults: defaults),
+            missionStore: DailyMissionStore(defaults: defaults)
+        )
+        flow.difficulty = .easy
+        flow.settings.endsOnMistake = true
+
+        func play() throws -> GameSession {
+            guard case .playing(let session) = flow.screen else {
+                throw UnexpectedScreen()
+            }
+            _ = session.frame(at: 0)
+            _ = session.frame(at: session.chart.duration)
+            flow.finish(cleared: true)
+            return session
+        }
+        func duel() throws -> Duel {
+            guard case .duel(let duel) = flow.screen else {
+                throw UnexpectedScreen()
+            }
+            return duel
+        }
+
+        flow.startDuel()
+        let first = try play()
+        XCTAssertNil(first.target)
+        XCTAssertTrue(first.neverFails)
+        XCTAssertFalse(first.rules.endsOnMistake)
+        XCTAssertEqual(first.intro?.detail ?? "1번 차례 · 쉬움", "1번 차례 · 쉬움")
+        XCTAssertEqual(try duel().player, 2)
+
+        flow.continueDuel(autoPlays: true)
+        let second = try play()
+        XCTAssertEqual(second.chart, first.chart)
+        XCTAssertEqual(second.target, FriendTarget(score: first.board.score, player: 1))
+        XCTAssertEqual(try duel().winner, 2)
+
+        XCTAssertEqual(flow.stats, PlayerStats())
+        XCTAssertEqual(flow.progress.clears, 0)
+        XCTAssertEqual(store.best(for: Song.library[0], difficulty: .easy), 0)
+
+        flow.continueDuel()
+        flow.restart()
+        guard case .playing(let again) = flow.screen else {
+            return XCTFail("playing")
+        }
+        XCTAssertEqual(again.intro?.detail, "2번 차례 · 쉬움")
+        flow.leaveGame()
+        guard case .select = flow.screen else {
+            return XCTFail("select")
+        }
+    }
+}

@@ -11,6 +11,7 @@ final class AppFlow {
         case calibration(Calibration)
         case result(GameResult)
         case course(CourseRun)
+        case duel(Duel)
     }
 
     private struct Selection {
@@ -20,6 +21,7 @@ final class AppFlow {
         var sectionStart: TimeInterval?
         var rate = 1.0
         var course: CourseRun?
+        var duel: Duel?
         var target: FriendTarget?
         var isDemo = false
 
@@ -40,6 +42,9 @@ final class AppFlow {
         var introDetail: String {
             if isDemo {
                 return "\(difficulty.title) 시범 · 잘 보고 따라 해 보세요"
+            }
+            if let duel {
+                return duel.introText
             }
             if let course {
                 return course.introText
@@ -242,6 +247,24 @@ final class AppFlow {
         play(Selection(song: song, difficulty: difficulty, course: run), autoPlays: autoPlays)
     }
 
+    func startDuel(autoPlays: Bool = false) {
+        playTurn(of: Duel(song: song, difficulty: difficulty), autoPlays: autoPlays)
+    }
+
+    func continueDuel(autoPlays: Bool = false) {
+        guard case .duel(let duel) = screen else {
+            return
+        }
+        playTurn(of: duel.isFinished ? duel.rematch() : duel, autoPlays: autoPlays)
+    }
+
+    private func playTurn(of duel: Duel, autoPlays: Bool) {
+        play(
+            Selection(song: duel.song, difficulty: duel.difficulty, duel: duel, target: duel.target),
+            autoPlays: autoPlays
+        )
+    }
+
     func makeCustomCourse(of songIDs: [String]) {
         customSongIDs = songIDs
         selectionStore?.save(customSongIDs: songIDs)
@@ -291,6 +314,7 @@ final class AppFlow {
         }
         section.sectionStart = start
         section.course = nil
+        section.duel = nil
         play(section, autoPlays: false)
     }
 
@@ -428,6 +452,12 @@ final class AppFlow {
             progress: session.reachedProgress,
             pace: session.pace
         )
+        if var duel = current.duel {
+            result.isUnranked = true
+            duel.add(result)
+            screen = .duel(duel)
+            return
+        }
         guard current.sectionStart == nil else {
             result.isUnranked = true
             result.isSection = true
@@ -690,6 +720,7 @@ final class AppFlow {
         let whole = (settings.mirrorsLanes ? original.mirrored() : original).paced(by: settings.noteSpeed)
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil || selection.isDemo
+            || selection.duel != nil
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
         var rules = selection.rules
         rules.endsOnMistake = settings.endsOnMistake && !isUnranked
@@ -708,7 +739,7 @@ final class AppFlow {
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
                 rules: rules,
                 endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
-                target: isUnranked ? nil : selection.target,
+                target: isUnranked && selection.duel == nil ? nil : selection.target,
                 watching: selection.isDemo ? .demo : nil
             )
         )
@@ -763,7 +794,7 @@ final class AppFlow {
         case .playing(let session): session
         case .practice(let practice): practice.session
         case .calibration(let calibration): calibration.session
-        case .select, .result, .course: nil
+        case .select, .result, .course, .duel: nil
         }
     }
 }

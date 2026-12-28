@@ -70,6 +70,12 @@ struct RootView: View {
                     onPractice: { flow.startAlone($0) },
                     onSelectSong: { flow.showSelection() }
                 )
+            case .duel(let duel):
+                DuelView(
+                    duel: duel,
+                    onContinue: { flow.continueDuel() },
+                    onSelectSong: { flow.showSelection() }
+                )
             }
         }
         .foregroundStyle(.white)
