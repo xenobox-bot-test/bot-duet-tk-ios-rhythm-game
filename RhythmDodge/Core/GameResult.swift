@@ -139,7 +139,7 @@ struct GameResult: Equatable, Sendable {
             return nil
         }
         if let reachedPercent {
-            return reachedPercent < Self.easierSuggestionLimit ? difficulty.easier : nil
+            return !board.rules.endsOnMistake && reachedPercent < Self.easierSuggestionLimit ? difficulty.easier : nil
         }
         return rank == .s ? difficulty.harder : nil
     }

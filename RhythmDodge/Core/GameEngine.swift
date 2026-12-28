@@ -192,7 +192,14 @@ private extension GameEngine {
         case .completeHold(let note, let end):
             endHold(note, at: end, events: &events)
         }
-        if board.health == 0, !neverFails {
+        failIfNeeded(events: &events)
+    }
+
+    mutating func failIfNeeded(events: inout [GameEvent]) {
+        guard phase == .playing, !neverFails else {
+            return
+        }
+        if board.health == 0 || board.rules.endsOnMistake && board.mistakes > 0 {
             finish(as: .failed, events: &events)
         }
     }
@@ -202,6 +209,7 @@ private extension GameEngine {
         let completed = releaseTime >= note.endTime - Self.holdReleaseWindow
         board.recordHold(completed: completed, at: releaseTime)
         events.append(completed ? .holdCompleted(note) : .holdBroken(note))
+        failIfNeeded(events: &events)
     }
 
     func isCloseDodge(_ note: Note) -> Bool {

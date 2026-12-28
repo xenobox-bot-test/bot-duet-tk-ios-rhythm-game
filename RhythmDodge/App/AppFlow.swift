@@ -672,6 +672,8 @@ final class AppFlow {
         let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil || selection.isDemo
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
+        var rules = selection.rules
+        rules.endsOnMistake = settings.endsOnMistake && !isUnranked
         screen = .playing(
             makeSession(
                 chart: chart,
@@ -681,11 +683,11 @@ final class AppFlow {
                 rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
                 intro: GameSession.Intro(
                     title: selection.song.title,
-                    detail: selection.introDetail
+                    detail: rules.endsOnMistake ? "한 번 틀리면 끝! 풀콤보에 도전해요" : selection.introDetail
                 ),
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
-                rules: selection.rules,
+                rules: rules,
                 endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
                 target: isUnranked ? nil : selection.target,
                 watching: selection.isDemo ? .demo : nil

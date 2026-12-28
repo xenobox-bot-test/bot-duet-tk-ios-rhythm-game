@@ -95,6 +95,10 @@ struct ScoreBoard: Equatable, Sendable {
         return earned / Double(judgements.count)
     }
 
+    var mistakes: Int {
+        count(of: .miss) + obstacleHits + brokenHolds
+    }
+
     var weakLane: (lane: Lane, misses: Int)? {
         let missed = timeline.filter { $0.judgement == .miss }.compactMap(\.lane)
         let counts = Lane.allCases.map { lane in (lane: lane, misses: missed.filter { $0 == lane }.count) }
