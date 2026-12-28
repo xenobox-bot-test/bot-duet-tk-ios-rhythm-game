@@ -185,21 +185,17 @@ struct SongSelectView: View {
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                if let goal = flow.nextGoal {
-                    Button {
-                        if flow.song != goal.song {
-                            flow.select(goal.song)
+                if flow.nextGoal != nil || flow.turboSong != nil {
+                    HStack(spacing: 12) {
+                        if let goal = flow.nextGoal {
+                            goalButton(for: goal)
+                        } else {
+                            Spacer()
                         }
-                    } label: {
-                        Label(goal.text, systemImage: "target")
-                            .font(.subheadline.bold())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-                            .contentShape(.rect)
+                        if let turbo = flow.turboSong {
+                            turboButton(for: turbo)
+                        }
                     }
-                    .accessibilityHint("이 곡을 골라요")
-                    .accessibilityIdentifier("next-goal")
                 }
                 ForEach(flow.songs) { song in
                     SongRow(
@@ -261,6 +257,38 @@ struct SongSelectView: View {
             .buttonStyle(.bordered)
             .controlSize(.large)
         }
+    }
+
+    private func goalButton(for goal: NextGoal) -> some View {
+        Button {
+            if flow.song != goal.song {
+                flow.select(goal.song)
+            }
+        } label: {
+            Label(goal.text, systemImage: "target")
+                .font(.subheadline.bold())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .contentShape(.rect)
+        }
+        .accessibilityHint("이 곡을 골라요")
+        .accessibilityIdentifier("next-goal")
+    }
+
+    private func turboButton(for turbo: Song) -> some View {
+        Button {
+            flow.startTurbo(flow.song)
+        } label: {
+            Label("터보", systemImage: "hare.fill")
+                .font(.subheadline.bold())
+                .frame(minHeight: 32)
+                .contentShape(.rect)
+        }
+        .fixedSize()
+        .accessibilityLabel("\(turbo.title) 시작, \(turbo.tempoText)")
+        .accessibilityHint("고른 곡을 더 빠르게 해요")
+        .accessibilityIdentifier("turbo")
     }
 
     private var actions: some View {

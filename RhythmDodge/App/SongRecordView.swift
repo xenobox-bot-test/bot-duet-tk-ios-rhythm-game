@@ -6,20 +6,27 @@ struct SongRecordView: View {
     var body: some View {
         List {
             ForEach(record.levels) { level in
-                Section(level.title) {
-                    if level.runs.isEmpty {
-                        Text(level.emptyText)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(Array(level.runs.enumerated()), id: \.offset) { index, run in
-                            row(for: run, place: index + 1)
-                        }
-                    }
-                }
+                section(level.title, for: level)
+            }
+            ForEach(record.turboLevels) { level in
+                section("터보 · \(level.title)", for: level)
             }
         }
         .navigationTitle(record.song.title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func section(_ title: String, for level: SongRecord.Level) -> some View {
+        Section(title) {
+            if level.runs.isEmpty {
+                Text(level.emptyText)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(Array(level.runs.enumerated()), id: \.offset) { index, run in
+                    row(for: run, place: index + 1)
+                }
+            }
+        }
     }
 
     private func row(for run: RankedRun, place: Int) -> some View {

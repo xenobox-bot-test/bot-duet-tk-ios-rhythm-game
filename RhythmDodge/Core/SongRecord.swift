@@ -21,6 +21,7 @@ struct SongRecord: Equatable, Identifiable, Sendable {
     let song: Song
     let overview: RankOverview
     let levels: [Level]
+    let turboLevels: [Level]
 
     var id: String {
         song.id
@@ -32,14 +33,19 @@ extension HighScoreStore {
         SongRecord(
             song: song,
             overview: rankOverview(for: song),
-            levels: Difficulty.allCases.map { difficulty in
-                SongRecord.Level(
-                    difficulty: difficulty,
-                    runs: topRuns(for: song, difficulty: difficulty),
-                    badge: comboBadge(for: song, difficulty: difficulty),
-                    farthestPercent: farthestPercent(for: song, difficulty: difficulty)
-                )
-            }
+            levels: levels(for: song),
+            turboLevels: song.turbo.map { levels(for: $0).filter { !$0.runs.isEmpty } } ?? []
         )
+    }
+
+    private func levels(for song: Song) -> [SongRecord.Level] {
+        Difficulty.allCases.map { difficulty in
+            SongRecord.Level(
+                difficulty: difficulty,
+                runs: topRuns(for: song, difficulty: difficulty),
+                badge: comboBadge(for: song, difficulty: difficulty),
+                farthestPercent: farthestPercent(for: song, difficulty: difficulty)
+            )
+        }
     }
 }
