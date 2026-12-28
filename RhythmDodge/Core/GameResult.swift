@@ -124,6 +124,16 @@ struct GameResult: Equatable, Sendable {
             || !isUnranked && (isNewRecord || isFullCombo || isFarthest || !unlockedSkins.isEmpty)
     }
 
+    var confettiCount: Int {
+        guard !isUnranked else {
+            return 0
+        }
+        if let comboBadge {
+            return comboBadge == .allPerfect ? 120 : 80
+        }
+        return isNewRecord && (cleared || survivedSeconds != nil) ? 40 : 0
+    }
+
     var rewardText: String? {
         let reward = Achievement.rewardText(for: newAchievements, unlockedSkins, missions: finishedMissions)
         guard reachesWeeklyGoal else {
