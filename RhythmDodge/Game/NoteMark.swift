@@ -10,6 +10,23 @@ enum NoteMark {
         return path
     }
 
+    static func heart(radius: CGFloat) -> CGPath {
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: 0, y: -radius))
+        path.addCurve(
+            to: CGPoint(x: 0, y: radius * 0.5),
+            control1: CGPoint(x: radius * 1.6, y: radius * 0.1),
+            control2: CGPoint(x: radius * 0.7, y: radius * 1.5)
+        )
+        path.addCurve(
+            to: CGPoint(x: 0, y: -radius),
+            control1: CGPoint(x: -radius * 0.7, y: radius * 1.5),
+            control2: CGPoint(x: -radius * 1.6, y: radius * 0.1)
+        )
+        path.closeSubpath()
+        return path
+    }
+
     static func shield(radius: CGFloat) -> CGPath {
         let path = CGMutablePath()
         path.move(to: CGPoint(x: 0, y: radius))

@@ -39,6 +39,19 @@ enum NoteColors: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
+    var heart: Tone {
+        Tone(red: 1.00, green: 0.60, blue: 0.80)
+    }
+
+    func tone(for kind: Note.Kind) -> Tone {
+        switch kind {
+        case .beat: beat
+        case .obstacle: obstacle
+        case .shield: shield
+        case .heart: heart
+        }
+    }
+
     var shield: Tone {
         switch self {
         case .standard: Tone(red: 1.00, green: 0.82, blue: 0.20)
