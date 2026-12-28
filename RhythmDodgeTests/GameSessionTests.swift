@@ -8,6 +8,7 @@ private final class FeedbackSpy: GameFeedback {
     private(set) var events: [GameEvent] = []
     private(set) var applied: [GameSettings] = []
     private(set) var beats = 0
+    private(set) var warnings = 0
 
     func prepare(at time: TimeInterval) { calls.append("prepare \(time)") }
     func start() { calls.append("start") }
@@ -16,6 +17,7 @@ private final class FeedbackSpy: GameFeedback {
     func stop() { calls.append("stop") }
     func play(_ event: GameEvent) { events.append(event) }
     func beat() { beats += 1 }
+    func warn() { warnings += 1 }
     func apply(_ settings: GameSettings) { applied.append(settings) }
 }
 
@@ -45,6 +47,24 @@ final class GameSessionTests: XCTestCase {
         XCTAssertEqual(session.time, 1)
         _ = session.frame(at: 153.9)
         XCTAssertEqual(session.tap(.left, at: 154), [.judged(note, .perfect)])
+    }
+
+    func testAWarningComesOnceBeforeAnObstacleInTheLane() {
+        let spy = FeedbackSpy()
+        let walls = [
+            Note(id: 0, kind: .obstacle, lane: .center, time: 2),
+            Note(id: 1, kind: .obstacle, lane: .left, time: 4)
+        ]
+        let session = GameSession(chart: Chart(notes: walls, approachTime: 1, duration: 6), feedback: spy)
+        _ = session.frame(at: 0)
+        _ = session.frame(at: 1.2)
+        XCTAssertEqual(spy.warnings, 0)
+        _ = session.frame(at: 1.4)
+        _ = session.frame(at: 1.5)
+        XCTAssertEqual(spy.warnings, 1)
+        _ = session.tap(.right, at: 1.6)
+        _ = session.frame(at: 3.6)
+        XCTAssertEqual(spy.warnings, 1)
     }
 
     func testTheStatusShowsProgressAndScore() {

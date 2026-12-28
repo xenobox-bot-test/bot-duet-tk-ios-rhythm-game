@@ -11,6 +11,7 @@ protocol GameFeedback: AnyObject {
     func stop()
     func play(_ event: GameEvent)
     func beat()
+    func warn()
     func apply(_ settings: GameSettings)
 }
 
@@ -26,6 +27,7 @@ final class LiveFeedback: GameFeedback {
         case obstacle
         case shield
         case block
+        case warning
     }
 
     var onInterruption: (() -> Void)?
@@ -36,6 +38,7 @@ final class LiveFeedback: GameFeedback {
     private let engine = AVAudioEngine()
     private let music = AVAudioPlayerNode()
     private let effects = AVAudioPlayerNode()
+    private let warnings = AVAudioPlayerNode()
     private let format: AVAudioFormat?
     private let samples: [Float]
     private let effectBuffers: [Effect: AVAudioPCMBuffer]
@@ -58,6 +61,7 @@ final class LiveFeedback: GameFeedback {
             case .shield: synthesizer.tone(frequency: 1760, duration: 0.3, volume: 0.35)
             case .block: synthesizer.tone(frequency: 520, duration: 0.25, volume: 0.45)
             case .obstacle: synthesizer.tone(frequency: 90, duration: 0.3, volume: 0.7)
+            case .warning: synthesizer.tone(frequency: 330, duration: 0.14, volume: 0.45)
             }
             buffers[effect] = AVAudioPCMBuffer.mono(samples, format: format)
         }
@@ -72,8 +76,10 @@ final class LiveFeedback: GameFeedback {
         hitBuffers = hits
         engine.attach(music)
         engine.attach(effects)
+        engine.attach(warnings)
         engine.connect(music, to: engine.mainMixerNode, format: format)
         engine.connect(effects, to: engine.mainMixerNode, format: format)
+        engine.connect(warnings, to: engine.mainMixerNode, format: format)
         setVolumes()
     }
 
@@ -96,11 +102,13 @@ final class LiveFeedback: GameFeedback {
         }
         music.play()
         effects.play()
+        warnings.play()
     }
 
     func pause() {
         music.pause()
         effects.pause()
+        warnings.pause()
     }
 
     func resume(at time: TimeInterval) {
@@ -114,12 +122,14 @@ final class LiveFeedback: GameFeedback {
         }
         music.play()
         effects.play()
+        warnings.play()
     }
 
     func stop() {
         watcher.stop()
         music.stop()
         effects.stop()
+        warnings.stop()
         engine.stop()
     }
 
@@ -164,6 +174,13 @@ final class LiveFeedback: GameFeedback {
         }
     }
 
+    func warn() {
+        guard settings.warnsBySound, settings.playsEffects, engine.isRunning, let buffer = effectBuffers[.warning] else {
+            return
+        }
+        warnings.scheduleBuffer(buffer, at: nil, options: .interrupts)
+    }
+
     func apply(_ settings: GameSettings) {
         self.settings = settings
         setVolumes()
@@ -172,6 +189,7 @@ final class LiveFeedback: GameFeedback {
     private func setVolumes() {
         music.volume = settings.musicVolume
         effects.volume = settings.effectsVolume
+        warnings.volume = settings.effectsVolume
     }
 
     private func handle(_ interruption: AudioInterruption) {

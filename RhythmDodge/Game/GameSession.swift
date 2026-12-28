@@ -46,6 +46,7 @@ final class GameSession {
     @ObservationIgnored private var autoPlayer: AutoPlayer?
     @ObservationIgnored private var lastFrame: TimeInterval = 0
     @ObservationIgnored private var beats: BeatCounter
+    @ObservationIgnored private var alarm: ObstacleAlarm
     @ObservationIgnored private let feedback: GameFeedback?
 
     init(
@@ -94,6 +95,7 @@ final class GameSession {
         )
         autoPlayer = autoPlays ? AutoPlayer(chart: chart) : nil
         beats = BeatCounter(beatDuration: chart.beatDuration, startTime: startTime)
+        alarm = ObstacleAlarm(chart: chart)
         feedback?.onInterruption = { [weak self] in
             self?.interrupt()
         }
@@ -197,6 +199,9 @@ final class GameSession {
         publish(events)
         if beats.reachesNewBeat(at: engine.time), engine.phase == .playing {
             feedback?.beat()
+        }
+        if engine.phase == .playing, alarm.warns(at: engine.time, in: engine.lane) {
+            feedback?.warn()
         }
         updateProgress()
         updateFever()
