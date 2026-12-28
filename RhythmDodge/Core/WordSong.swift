@@ -24,7 +24,8 @@ enum WordSong {
             beatCount: 88,
             seed: generator.next(),
             mood: Bool.random(using: &generator) ? .bright : .dark,
-            hue: Double.random(in: 0..<1, using: &generator)
+            hue: Double.random(in: 0..<1, using: &generator),
+            instrument: Instrument.allCases.randomElement(using: &generator) ?? .synth
         )
     }
 
