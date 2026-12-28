@@ -54,6 +54,33 @@ final class PlayChallengeTests: XCTestCase {
         XCTAssertTrue(practice.cardDetail.hasSuffix("\n실패 없이 하기"))
     }
 
+    func testClearingWithAChallengeEarnsItsAchievement() throws {
+        XCTAssertFalse(try finished { _ in }.newAchievements.contains(.hidden))
+        XCTAssertTrue(try finished { $0.hidesNotes = true }.newAchievements.contains(.hidden))
+        let practice = try finished {
+            $0.hidesNotes = true
+            $0.neverFails = true
+        }
+        XCTAssertFalse(practice.newAchievements.contains(.hidden))
+    }
+
+    func testOnlyClearedChallengesAreCounted() throws {
+        var stats = PlayerStats()
+        var result = GameResult(song: Song.library[0], difficulty: .easy, cleared: false, board: ScoreBoard())
+        result.challenges = [.hidden, .shuffled]
+        stats.add(result, seconds: 10)
+        XCTAssertEqual([stats.hiddenClears, stats.shuffledClears], [0, 0])
+        result = GameResult(song: Song.library[0], difficulty: .easy, cleared: true, board: ScoreBoard())
+        result.challenges = [.shuffled]
+        for _ in 0..<12 {
+            stats.add(result, seconds: 10)
+        }
+        XCTAssertEqual([stats.hiddenClears, stats.shuffledClears], [0, 12])
+        XCTAssertEqual(Achievement.shuffled.count(in: stats, PlayerProgress()), 10)
+        let saved = try JSONDecoder().decode(PlayerStats.self, from: JSONEncoder().encode(stats))
+        XCTAssertEqual(saved.shuffledClears, 12)
+    }
+
     func testAnUnfinishedChallengeAlsoShowsHowFarItWent() {
         var board = ScoreBoard()
         board.record(.perfect, offset: 0)

@@ -16,6 +16,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case endurance
     case turbo
     case turbos
+    case hidden
+    case hiddens
+    case shuffled
 
     var id: String { rawValue }
 
@@ -38,6 +41,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .endurance: "지치지 않는 손"
         case .turbo: "한 박자 더 빠르게"
         case .turbos: "바람보다 빠르게"
+        case .hidden: "박자만 믿고"
+        case .hiddens: "눈 감고도 훤히"
+        case .shuffled: "처음 보는 길"
         }
     }
 
@@ -60,6 +66,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .endurance: "끝없는 도전에서 180초 버티기"
         case .turbo: "터보 곡 1번 클리어"
         case .turbos: "터보 곡 15번 클리어"
+        case .hidden: "노트 숨기고 1번 클리어"
+        case .hiddens: "노트 숨기고 15번 클리어"
+        case .shuffled: "노트 섞고 10번 클리어"
         }
     }
 
@@ -82,16 +91,19 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .endurance: "infinity.circle.fill"
         case .turbo: "hare.fill"
         case .turbos: "tornado"
+        case .hidden: "eye.slash.fill"
+        case .hiddens: "moon.stars.fill"
+        case .shuffled: "shuffle"
         }
     }
 
     var target: Int {
         switch self {
-        case .firstClear, .fullCombo, .course, .turbo: 1
-        case .turbos: 15
+        case .firstClear, .fullCombo, .course, .turbo, .hidden: 1
+        case .turbos, .hiddens: 15
         case .topRanks: 5
         case .streak: 7
-        case .flawless, .courses: 10
+        case .flawless, .courses, .shuffled: 10
         case .fevers: 30
         case .endless: 60
         case .endurance: 180
@@ -116,6 +128,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .course, .courses: stats.courseClears
         case .endless, .endurance: stats.longestEndless
         case .turbo, .turbos: stats.turboClears
+        case .hidden, .hiddens: stats.hiddenClears
+        case .shuffled: stats.shuffledClears
         }
         return min(count, target)
     }
