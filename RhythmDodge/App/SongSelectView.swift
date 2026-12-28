@@ -217,6 +217,7 @@ struct SongSelectView: View {
                 ForEach(flow.songs) { song in
                     SongRow(
                         song: song,
+                        level: flow.level(of: song),
                         best: flow.best(for: song),
                         rank: flow.bestRank(for: song),
                         turboRank: flow.turboRank(for: song),
@@ -444,6 +445,7 @@ private struct LevelRow: View {
 
 private struct SongRow: View {
     let song: Song
+    let level: Int
     let best: Int
     let rank: GameResult.Rank?
     let turboRank: GameResult.Rank?
@@ -475,7 +477,7 @@ private struct SongRow: View {
                                 .foregroundStyle(Color.accentColor)
                                 .accessibilityLabel("고정됨")
                         }
-                        Text(song.tempoText)
+                        Text("난도 \(level) · \(song.tempoText)")
                         if let badge {
                             Text(badge.rawValue)
                                 .bold()
