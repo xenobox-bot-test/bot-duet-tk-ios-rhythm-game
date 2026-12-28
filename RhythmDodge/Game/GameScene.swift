@@ -15,6 +15,7 @@ final class GameScene: SKScene {
     private var shownTime: TimeInterval?
     private let cheersMoments: Bool
     private let noteScale: CGFloat
+    private let hitEffect: HitEffect
     private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
     private let reducesMotion: Bool
@@ -44,6 +45,7 @@ final class GameScene: SKScene {
         tint: PlayerTint = .white,
         backdrop: Backdrop = .stars,
         noteSize: NoteSize = .normal,
+        hitEffect: HitEffect = .ring,
         hitLine lineHeight: HitLineHeight = .normal,
         side: PlaySide = .full,
         noteColors: NoteColors = .standard,
@@ -55,6 +57,7 @@ final class GameScene: SKScene {
         self.reducesMotion = reducesMotion
         self.showsBeatLines = showsBeatLines
         noteScale = noteSize.scale
+        self.hitEffect = hitEffect
         self.noteColors = noteColors
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
@@ -125,6 +128,14 @@ final class GameScene: SKScene {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         return nil
+    }
+
+    var hitPieces: Int {
+        field.children.filter { $0.name == "hit-piece" }.count
+    }
+
+    var bursts: Int {
+        field.children.filter { $0.name == "burst" }.count
     }
 
     var lostComboText: String? {
@@ -644,7 +655,7 @@ private extension GameScene {
             } else {
                 removeNode(for: note)
             }
-            addBurst(at: position, color: style.color)
+            addHit(judgement, at: position, color: style.color)
             let hit = session.board.timeline.last { $0.time == note.time && $0.lane == note.lane }
             if let offset = hit?.offset {
                 timingBar?.add(offset: offset, color: style.color)
@@ -675,7 +686,7 @@ private extension GameScene {
         heldNoteID = nil
         removeNode(for: note)
         let position = CGPoint(x: layout.x(of: note.lane), y: layout.hitLineY)
-        addBurst(at: position, color: color)
+        addHit(.perfect, at: position, color: color)
         let label = SKLabelNode(text: text)
         label.name = "hold"
         label.fontName = "AppleSDGothicNeo-Bold"
@@ -724,7 +735,7 @@ private extension GameScene {
     }
 
     func updateHoldRings() {
-        guard heldNoteID != nil, !reducesMotion, session.time >= nextHoldRing else {
+        guard heldNoteID != nil, !reducesMotion, hitEffect != .off, session.time >= nextHoldRing else {
             return
         }
         nextHoldRing = session.time + Self.holdRingInterval
@@ -732,8 +743,38 @@ private extension GameScene {
         addBurst(at: CGPoint(x: layout.x(of: session.lane), y: layout.hitLineY), color: noteColors.beat.skColor, radius: 16)
     }
 
+    func addHit(_ judgement: Judgement, at position: CGPoint, color: SKColor) {
+        guard hitEffect != .off else {
+            return
+        }
+        let count = hitEffect.pieceCount(for: judgement)
+        guard count > 0, !reducesMotion else {
+            addBurst(at: position, color: color)
+            return
+        }
+        let reach = layout.laneWidth * 0.45
+        for direction in HitEffect.directions(count: count) {
+            let piece = hitEffect == .star
+                ? SKShapeNode(path: HitEffect.starPath(radius: 9))
+                : SKShapeNode(circleOfRadius: 3.5)
+            piece.name = "hit-piece"
+            piece.position = position
+            piece.fillColor = color
+            piece.strokeColor = .clear
+            piece.zPosition = 1
+            field.addChild(piece)
+            let travel = SKAction.moveBy(x: direction.dx * reach, y: direction.dy * reach, duration: 0.3)
+            travel.timingMode = .easeOut
+            piece.run(.sequence([
+                .group([travel, .fadeOut(withDuration: 0.3), .scale(to: 0.4, duration: 0.3)]),
+                .removeFromParent()
+            ]))
+        }
+    }
+
     func addBurst(at position: CGPoint, color: SKColor, radius: CGFloat = 26) {
         let ring = SKShapeNode(circleOfRadius: radius)
+        ring.name = "burst"
         ring.position = position
         ring.strokeColor = color
         ring.lineWidth = 4
