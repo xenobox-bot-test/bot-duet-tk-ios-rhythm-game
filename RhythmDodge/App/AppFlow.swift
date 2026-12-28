@@ -251,6 +251,10 @@ final class AppFlow {
         playTurn(of: Duel(song: song, difficulty: difficulty), autoPlays: autoPlays)
     }
 
+    var isDueling: Bool {
+        current?.duel != nil
+    }
+
     func continueDuel(autoPlays: Bool = false) {
         guard case .duel(let duel) = screen else {
             return
@@ -314,7 +318,6 @@ final class AppFlow {
         }
         section.sectionStart = start
         section.course = nil
-        section.duel = nil
         play(section, autoPlays: false)
     }
 

@@ -25,7 +25,7 @@ struct RootView: View {
                     onQuit: { flow.leaveGame() },
                     backdrop: flow.backdrop,
                     onTakeOver: { session.isDemo ? flow.start() : flow.leaveGame() },
-                    onPracticeHere: { flow.practiceFromHere() },
+                    onPracticeHere: flow.isDueling ? nil : { flow.practiceFromHere() },
                     onNextMistake: { flow.skipToNextMistake() }
                 )
                     .id(ObjectIdentifier(session))

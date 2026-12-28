@@ -107,7 +107,7 @@ final class DuelTests: XCTestCase {
         XCTAssertNil(first.target)
         XCTAssertTrue(first.neverFails)
         XCTAssertFalse(first.rules.endsOnMistake)
-        XCTAssertEqual(first.intro?.detail ?? "1번 차례 · 쉬움", "1번 차례 · 쉬움")
+        XCTAssertTrue(flow.isDueling)
         XCTAssertEqual(try duel().player, 2)
 
         flow.continueDuel(autoPlays: true)
