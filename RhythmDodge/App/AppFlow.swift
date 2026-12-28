@@ -50,7 +50,7 @@ final class AppFlow {
             if sectionStart != nil {
                 return "구간 연습 · \(rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
             }
-            return rule.detail ?? "\(difficulty.title) · \(Int(song.beatsPerMinute)) BPM"
+            return rule.detail ?? "\(difficulty.title) · \(song.tempoText)"
         }
     }
 
