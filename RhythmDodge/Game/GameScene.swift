@@ -21,6 +21,8 @@ final class GameScene: SKScene {
 
     private let field = SKNode()
     private let laneLayer = SKNode()
+    private let beatLayer = SKNode()
+    private let showsBeatLines: Bool
     private let glow = SKSpriteNode(texture: GameScene.glowTexture)
     private let hitLine = SKShapeNode()
     private let laneLights = Lane.allCases.map { _ in SKSpriteNode(texture: GameScene.glowTexture) }
@@ -45,10 +47,12 @@ final class GameScene: SKScene {
         hitLine lineHeight: HitLineHeight = .normal,
         noteColors: NoteColors = .standard,
         showsTimingBar: Bool = true,
+        showsBeatLines: Bool = true,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
         self.reducesMotion = reducesMotion
+        self.showsBeatLines = showsBeatLines
         noteScale = noteSize.scale
         self.noteColors = noteColors
         cheersMoments = session.intro != nil && !session.isEndless
@@ -105,6 +109,7 @@ final class GameScene: SKScene {
         warning.alpha = 0
         field.addChild(warning)
         field.addChild(laneLayer)
+        field.addChild(beatLayer)
         field.addChild(hitLine)
         field.addChild(noteLayer)
         field.addChild(player)
@@ -119,6 +124,14 @@ final class GameScene: SKScene {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         return nil
+    }
+
+    var lostComboText: String? {
+        (field.childNode(withName: "lost-combo") as? SKLabelNode)?.text
+    }
+
+    var beatLineHeights: [CGFloat] {
+        beatLayer.children.filter { !$0.isHidden }.map(\.position.y)
     }
 
     var visibleNoteIDs: Set<Int> {
@@ -226,6 +239,7 @@ final class GameScene: SKScene {
         }
         render(events)
         placeNotes()
+        placeBeatLines()
         updateHoldRings()
         updateStars()
         updateBackground()
@@ -396,7 +410,23 @@ private extension GameScene {
         if let milestone = ScoreBoard.milestone(from: shownCombo, to: session.board.combo) {
             showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
         }
+        if let lost = ScoreBoard.lostCombo(from: shownCombo, to: session.board.combo) {
+            showLostCombo(lost)
+        }
         shownCombo = session.board.combo
+    }
+
+    func showLostCombo(_ combo: Int) {
+        let label = SKLabelNode(text: "\(combo) 콤보에서 끊겼어요")
+        label.name = "lost-combo"
+        label.fontName = "AppleSDGothicNeo-Bold"
+        label.fontSize = 22
+        label.fontColor = SKColor(white: 1, alpha: 0.75)
+        label.position = CGPoint(x: size.width / 2, y: size.height * 0.45)
+        label.zPosition = 4
+        field.childNode(withName: "lost-combo")?.removeFromParent()
+        field.addChild(label)
+        label.run(.sequence([.wait(forDuration: 0.5), .fadeOut(withDuration: 0.4), .removeFromParent()]))
     }
 
     func updateStage() {
@@ -671,6 +701,25 @@ private extension GameScene {
         field.childNode(withName: "close-dodge")?.removeFromParent()
         field.addChild(label)
         label.run(.sequence([.wait(forDuration: 0.3), .fadeOut(withDuration: 0.4), .removeFromParent()]))
+    }
+
+    func placeBeatLines() {
+        let lines = showsBeatLines ? session.chart.beatLines(at: session.time) : []
+        while beatLayer.children.count < lines.count {
+            let node = SKSpriteNode(color: .white, size: .zero)
+            node.anchorPoint = CGPoint(x: 0, y: 0.5)
+            beatLayer.addChild(node)
+        }
+        for (index, child) in beatLayer.children.enumerated() {
+            child.isHidden = index >= lines.count
+            guard index < lines.count, let node = child as? SKSpriteNode else {
+                continue
+            }
+            let line = lines[index]
+            node.size = CGSize(width: size.width, height: line.isBarStart ? 2 : 1)
+            node.alpha = line.isBarStart ? 0.3 : 0.1
+            node.position = CGPoint(x: 0, y: layout.y(progress: line.progress))
+        }
     }
 
     func updateHoldRings() {
