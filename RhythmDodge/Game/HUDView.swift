@@ -7,6 +7,8 @@ struct HUDView: View {
     let target: FriendTarget?
     let isFever: Bool
     let progress: Double
+    let mistakes: [Double]
+    let reachedBefore: Double?
     let survival: String?
     let watching: Watching?
     let onTakeOver: () -> Void
@@ -48,7 +50,7 @@ struct HUDView: View {
                 .minimumScaleFactor(0.8)
             }
             Group {
-                SongProgressBar(progress: progress)
+                SongProgressBar(progress: progress, mistakes: mistakes, reachedBefore: reachedBefore)
                 scoreRow
                 if let chase = target?.chaseText(for: board.score) ?? board.chaseText(best: best, lead: lead) {
                     Text(chase)
@@ -162,21 +164,46 @@ private struct FeverGauge: View {
 
 private struct SongProgressBar: View {
     let progress: Double
+    let mistakes: [Double]
+    let reachedBefore: Double?
+
+    private var hasPassed: Bool {
+        reachedBefore.map { progress > $0 } ?? false
+    }
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Rectangle().fill(.white.opacity(0.12))
                 Rectangle()
-                    .fill(.white.opacity(0.7))
+                    .fill(hasPassed ? Color.yellow : .white.opacity(0.7))
                     .frame(width: proxy.size.width * progress)
+                ForEach(Array(mistakes.enumerated()), id: \.offset) { _, mark in
+                    Rectangle()
+                        .fill(.red)
+                        .frame(width: 3)
+                        .offset(x: (proxy.size.width - 3) * mark)
+                }
+                if let reachedBefore {
+                    Image(systemName: "flag.fill")
+                        .font(.system(size: 10))
+                        .foregroundStyle(hasPassed ? Color.yellow : .white)
+                        .offset(x: proxy.size.width * reachedBefore, y: -9)
+                }
             }
         }
-        .frame(height: 3)
+        .frame(height: 4)
         .accessibilityElement()
         .accessibilityLabel("곡 진행")
-        .accessibilityValue(progress.formatted(.percent.precision(.fractionLength(0))))
+        .accessibilityValue(value)
         .accessibilityIdentifier("progress")
+    }
+}
+
+private extension SongProgressBar {
+    var value: String {
+        let percent = progress.formatted(.percent.precision(.fractionLength(0)))
+        return reachedBefore == nil ? percent : "\(percent)\(hasPassed ? ", 지난 기록을 넘었어요" : "")"
     }
 }
 
