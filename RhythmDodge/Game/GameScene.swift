@@ -45,6 +45,7 @@ final class GameScene: SKScene {
         backdrop: Backdrop = .stars,
         noteSize: NoteSize = .normal,
         hitLine lineHeight: HitLineHeight = .normal,
+        side: PlaySide = .full,
         noteColors: NoteColors = .standard,
         showsTimingBar: Bool = true,
         showsBeatLines: Bool = true,
@@ -66,7 +67,7 @@ final class GameScene: SKScene {
         }
         pulse = BeatPulse(beatDuration: session.chart.beatDuration)
         spawner = NoteSpawner(chart: session.chart)
-        layout = FieldLayout(size: size, hitLine: lineHeight)
+        layout = FieldLayout(size: size, hitLine: lineHeight, side: side)
         super.init(size: size)
         scaleMode = .resizeFill
         backgroundColor = SKColor(hue: session.hue, saturation: 0.6, brightness: 0.1, alpha: 1)
@@ -228,7 +229,7 @@ final class GameScene: SKScene {
         guard size != oldSize, size.width > 0, size.height > 0 else {
             return
         }
-        layout = FieldLayout(size: size, hitLine: layout.hitLine)
+        layout.size = size
         rebuildField()
     }
 
@@ -306,23 +307,23 @@ private extension GameScene {
 
     func rebuildField() {
         laneLayer.removeAllChildren()
-        for index in 1..<Lane.allCases.count {
-            let x = layout.laneWidth * CGFloat(index)
+        let edges = Lane.allCases.map { layout.leadingX(of: $0) } + [layout.minX + layout.width]
+        for x in edges where x > 1 && x < size.width - 1 {
             laneLayer.addChild(line(from: CGPoint(x: x, y: 0), to: CGPoint(x: x, y: size.height), width: 1))
         }
         let hitPath = CGMutablePath()
-        hitPath.move(to: CGPoint(x: 0, y: layout.hitLineY))
-        hitPath.addLine(to: CGPoint(x: size.width, y: layout.hitLineY))
+        hitPath.move(to: CGPoint(x: layout.minX, y: layout.hitLineY))
+        hitPath.addLine(to: CGPoint(x: layout.minX + layout.width, y: layout.hitLineY))
         hitLine.path = hitPath
         glow.size = CGSize(width: size.width, height: size.height * 0.75)
         for lane in Lane.allCases {
             let light = laneLights[lane.rawValue]
             light.size = CGSize(width: layout.laneWidth, height: size.height * 0.6)
-            light.position = CGPoint(x: layout.laneWidth * CGFloat(lane.rawValue), y: 0)
+            light.position = CGPoint(x: layout.leadingX(of: lane), y: 0)
         }
         warning.size = CGSize(width: layout.laneWidth, height: size.height * 0.6)
-        timingBar?.resize(to: min(size.width * 0.5, 220))
-        timingBar?.position = CGPoint(x: size.width / 2, y: layout.hitLineY * 0.36)
+        timingBar?.resize(to: min(layout.width * 0.5, 220))
+        timingBar?.position = CGPoint(x: layout.midX, y: layout.hitLineY * 0.36)
         updateBackground()
         updateWarning()
         player.removeAllActions()
@@ -332,7 +333,7 @@ private extension GameScene {
 
     func updateWarning() {
         let level = Threat.level(of: activeNotes.values.map { $0.note }, in: session.lane, at: session.time)
-        warning.position = CGPoint(x: layout.laneWidth * CGFloat(session.lane.rawValue), y: 0)
+        warning.position = CGPoint(x: layout.leadingX(of: session.lane), y: 0)
         warning.alpha = 0.55 * CGFloat(level)
     }
 
@@ -696,7 +697,7 @@ private extension GameScene {
         label.fontName = "AppleSDGothicNeo-Bold"
         label.fontSize = 18
         label.fontColor = Palette.good
-        label.position = CGPoint(x: size.width / 2, y: layout.hitLineY - 64)
+        label.position = CGPoint(x: layout.midX, y: layout.hitLineY - 64)
         label.zPosition = 4
         field.childNode(withName: "close-dodge")?.removeFromParent()
         field.addChild(label)
@@ -716,9 +717,9 @@ private extension GameScene {
                 continue
             }
             let line = lines[index]
-            node.size = CGSize(width: size.width, height: line.isBarStart ? 2 : 1)
+            node.size = CGSize(width: layout.width, height: line.isBarStart ? 2 : 1)
             node.alpha = line.isBarStart ? 0.3 : 0.1
-            node.position = CGPoint(x: 0, y: layout.y(progress: line.progress))
+            node.position = CGPoint(x: layout.minX, y: layout.y(progress: line.progress))
         }
     }
 
