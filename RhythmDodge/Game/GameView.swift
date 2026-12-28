@@ -9,6 +9,7 @@ struct GameView: View {
     let onTakeOver: () -> Void
     let onPracticeHere: (() -> Void)?
     let onNextMistake: () -> Void
+    let showsTarget: Bool
     @State private var scene: GameScene
     @Environment(\.scenePhase) private var scenePhase
 
@@ -23,7 +24,8 @@ struct GameView: View {
         backdrop: Backdrop? = nil,
         onTakeOver: @escaping () -> Void = {},
         onPracticeHere: (() -> Void)? = nil,
-        onNextMistake: @escaping () -> Void = {}
+        onNextMistake: @escaping () -> Void = {},
+        showsTarget: Bool = false
     ) {
         self.session = session
         _settings = settings
@@ -32,6 +34,7 @@ struct GameView: View {
         self.onTakeOver = onTakeOver
         self.onPracticeHere = onPracticeHere
         self.onNextMistake = onNextMistake
+        self.showsTarget = showsTarget
         let scene = GameScene(
             session: session,
             size: CGSize(width: 390, height: 844),
@@ -48,6 +51,13 @@ struct GameView: View {
         )
         scene.onFinish = onFinish
         _scene = State(initialValue: scene)
+    }
+
+    private var rankTargetText: String? {
+        guard showsTarget, !session.isEndless, session.watching == nil else {
+            return nil
+        }
+        return settings.rankTarget.text(for: session.board, noteCount: session.noteCount)
     }
 
     var body: some View {
@@ -68,6 +78,7 @@ struct GameView: View {
                 survival: session.survivalText,
                 watching: session.watching,
                 hidesScore: settings.hidesScore,
+                rankTarget: rankTargetText,
                 onTakeOver: onTakeOver,
                 onNextMistake: session.nextMistakeStart == nil ? nil : onNextMistake,
                 onPause: { session.pause() }
