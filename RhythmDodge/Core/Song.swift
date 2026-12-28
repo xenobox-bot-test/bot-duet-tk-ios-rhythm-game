@@ -73,7 +73,9 @@ struct Song: Identifiable, Hashable, Sendable {
         Song(id: "moon-waltz", title: "달빛 왈츠", beatsPerMinute: 116, beatCount: 90, seed: 227, hue: 0.74, beatsPerBar: 3, instrument: .musicBox),
         Song(id: "carousel", title: "회전목마", beatsPerMinute: 138, beatCount: 120, seed: 211, mood: .bright, hue: 0.02, beatsPerBar: 3, instrument: .organ),
         Song(id: "firefly", title: "반딧불 숲", beatsPerMinute: 88, beatCount: 64, seed: 283, mood: .bright, hue: 0.26, instrument: .musicBox),
-        Song(id: "fireworks", title: "불꽃놀이", beatsPerMinute: 140, beatCount: 124, seed: 293, hue: 0.86)
+        Song(id: "fireworks", title: "불꽃놀이", beatsPerMinute: 140, beatCount: 124, seed: 293, hue: 0.86),
+        Song(id: "market", title: "골목 시장", beatsPerMinute: 124, beatCount: 88, seed: 317, mood: .bright, hue: 0.145, instrument: .guitar),
+        Song(id: "cathedral", title: "오래된 성당", beatsPerMinute: 100, beatCount: 76, seed: 337, hue: 0.975, instrument: .organ)
     ]
 }
 
