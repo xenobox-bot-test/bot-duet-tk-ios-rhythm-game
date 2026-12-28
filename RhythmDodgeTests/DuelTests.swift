@@ -52,6 +52,50 @@ final class DuelTests: XCTestCase {
         XCTAssertEqual(duel.seriesText, "1번 1승 · 2번 1승")
     }
 
+    func testTheFirstToWinTwiceIsTheChampion() {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        duel.add(result(3))
+        duel.add(result(5))
+        XCTAssertNil(duel.champion)
+        duel = duel.rematch()
+        duel.add(result(2))
+        duel.add(result(6))
+        XCTAssertNil(duel.champion)
+        duel = duel.rematch()
+        XCTAssertNil(duel.champion)
+        duel.add(result(1))
+        duel.add(result(4))
+        XCTAssertEqual(duel.champion, 2)
+        XCTAssertEqual(duel.outcomeText, "2번 최종 승리!")
+        XCTAssertEqual(duel.detailText, "2 대 1로 먼저 두 번 이겼어요")
+        duel = duel.rematch()
+        XCTAssertEqual(duel.wins, [1: 0, 2: 0])
+        XCTAssertEqual(duel.player, 2)
+    }
+
+    func testWinningTwiceInARowEndsTheDuelEarly() {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        duel.add(result(5))
+        duel.add(result(3))
+        duel = duel.rematch()
+        duel.add(result(2))
+        duel.add(result(6))
+        XCTAssertEqual(duel.champion, 1)
+        XCTAssertEqual(duel.detailText, "2 대 0으로 먼저 두 번 이겼어요")
+    }
+
+    func testADrawDoesNotCountTowardTheTitle() {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        duel.add(result(3))
+        duel.add(result(5))
+        duel = duel.rematch()
+        duel.add(result(4))
+        duel.add(result(4))
+        XCTAssertNil(duel.champion)
+        XCTAssertEqual(duel.outcomeText, "비겼어요!")
+        XCTAssertEqual(duel.wins, [1: 0, 2: 1])
+    }
+
     func testTheSameScoreIsADraw() {
         var duel = Duel(song: Song.library[0], difficulty: .normal)
         duel.add(result(4))
