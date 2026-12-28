@@ -28,6 +28,7 @@ final class GameSession {
     @ObservationIgnored let hue: Double
     @ObservationIgnored let best: Int
     @ObservationIgnored let startTime: TimeInterval
+    @ObservationIgnored let noteCount: Int
     @ObservationIgnored let rules: GameRules
     @ObservationIgnored let endlessBest: Int?
     @ObservationIgnored let target: FriendTarget?
@@ -76,6 +77,7 @@ final class GameSession {
         self.window = window
         self.inputOffset = inputOffset
         self.startTime = startTime
+        noteCount = chart.notes.count(where: { $0.kind.isHittable && $0.time >= startTime })
         self.endlessBest = endlessBest
         self.target = target
         self.rules = rules

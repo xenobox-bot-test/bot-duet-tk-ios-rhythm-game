@@ -104,6 +104,16 @@ struct SettingsView: View {
                     Text("실패 없이 하기를 켜면 체력이 0이 되어도 곡이 끝까지 이어지고, 점수와 등급, 연속 기록은 저장되지 않아요. 풀콤보를 노린다면 한 번 틀리면 끝을 켜 보세요. 노트가 외워졌다면 노트 섞기를 켜 보세요. 곡 목록의 곡을 할 때마다 노트가 새로 나와요. 노트 숨기기는 노트가 판정선에 닿기 전에 사라져서 박자로만 쳐야 해요. 이 셋은 기록이 그대로 저장돼요.")
                 }
                 Section {
+                    Picker("목표 등급", selection: $settings.rankTarget) {
+                        ForEach(RankTarget.allCases) { target in
+                            Text(target.title).tag(target)
+                        }
+                    }
+                    .accessibilityIdentifier("rank-target-setting")
+                } footer: {
+                    Text("목표를 고르면 플레이 중에 몇 번 더 놓쳐도 되는지 보여 줘요. S등급은 장애물에 한 번도 부딪히지 않아야 해요.")
+                }
+                Section {
                     Toggle("오늘의 도전 알림", isOn: $settings.remindsDaily)
                         .accessibilityIdentifier("reminder")
                     if settings.remindsDaily {

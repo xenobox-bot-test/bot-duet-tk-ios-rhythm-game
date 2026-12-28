@@ -12,6 +12,7 @@ struct HUDView: View {
     let survival: String?
     let watching: Watching?
     let hidesScore: Bool
+    let rankTarget: String?
     let onTakeOver: () -> Void
     let onNextMistake: (() -> Void)?
     let onPause: () -> Void
@@ -62,6 +63,14 @@ struct HUDView: View {
                         .foregroundStyle(chaseColor)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("chase")
+                }
+                if let rankTarget {
+                    Text(rankTarget)
+                        .font(.caption.bold())
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.8))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("rank-target")
                 }
                 if let survival {
                     Text(survival)
