@@ -97,8 +97,16 @@ final class GameFlowUITests: XCTestCase {
         let sounds = ["pause-music", "pause-effects", "pause-haptics"].map {
             app.descendants(matching: .any).matching(identifier: $0).firstMatch
         }
-        assertSeparate([app.staticTexts["pause-status"], resume, app.buttons["restart"], app.buttons["quit"]] + sounds, in: app)
+        let hidesScore = app.switches["pause-hides-score"]
+        assertSeparate([app.staticTexts["pause-status"], resume, app.buttons["restart"], app.buttons["quit"], hidesScore] + sounds, in: app)
         capture("2-paused", of: app)
+        let score = app.staticTexts["score"]
+        XCTAssertTrue(score.exists)
+        hidesScore.switches.firstMatch.tap()
+        XCTAssertTrue(score.waitForNonExistence(timeout: 10))
+        capture("16-hidden-score", of: app)
+        hidesScore.switches.firstMatch.tap()
+        XCTAssertTrue(score.waitForExistence(timeout: 10))
         resume.tap()
         XCTAssertTrue(resume.waitForNonExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["countdown"].waitForNonExistence(timeout: 10))

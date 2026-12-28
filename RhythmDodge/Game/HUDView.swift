@@ -11,6 +11,7 @@ struct HUDView: View {
     let reachedBefore: Double?
     let survival: String?
     let watching: Watching?
+    let hidesScore: Bool
     let onTakeOver: () -> Void
     let onNextMistake: (() -> Void)?
     let onPause: () -> Void
@@ -51,8 +52,10 @@ struct HUDView: View {
             }
             Group {
                 SongProgressBar(progress: progress, mistakes: mistakes, reachedBefore: reachedBefore)
-                scoreRow
-                if let chase = target?.chaseText(for: board.score) ?? board.chaseText(best: best, lead: lead) {
+                if !hidesScore {
+                    scoreRow
+                }
+                if !hidesScore, let chase = target?.chaseText(for: board.score) ?? board.chaseText(best: best, lead: lead) {
                     Text(chase)
                         .font(.caption.bold())
                         .monospacedDigit()
@@ -67,7 +70,7 @@ struct HUDView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("survival")
                 }
-                if board.combo > 1 {
+                if !hidesScore, board.combo > 1 {
                     combo
                 }
                 Spacer()

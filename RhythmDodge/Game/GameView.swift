@@ -67,6 +67,7 @@ struct GameView: View {
                 reachedBefore: session.reachedBefore,
                 survival: session.survivalText,
                 watching: session.watching,
+                hidesScore: settings.hidesScore,
                 onTakeOver: onTakeOver,
                 onNextMistake: session.nextMistakeStart == nil ? nil : onNextMistake,
                 onPause: { session.pause() }
@@ -185,6 +186,10 @@ private struct PauseMenu: View {
                         .accessibilityIdentifier("pause-haptics")
                 }
                 .padding(.top, 20)
+                Toggle("점수 숨기기", isOn: $settings.hidesScore)
+                    .font(.subheadline.bold())
+                    .toggleStyle(.switch)
+                    .accessibilityIdentifier("pause-hides-score")
             }
             .buttonStyle(.bordered)
             .controlSize(.large)
