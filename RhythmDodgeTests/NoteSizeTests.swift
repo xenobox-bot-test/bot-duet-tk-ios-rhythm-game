@@ -22,6 +22,23 @@ final class NoteSizeTests: XCTestCase {
         XCTAssertLessThan(large * 1.3, FieldLayout(size: CGSize(width: 390, height: 844)).laneWidth / 2)
     }
 
+    func testThePlayerCanBeSmallerOrLarger() throws {
+        let scales = PlayerSize.allCases.map { size in
+            GameScene(
+                session: GameSession(chart: Chart(notes: [], approachTime: 1, duration: 3)),
+                size: CGSize(width: 390, height: 844),
+                playerSize: size
+            ).playerScale
+        }
+        XCTAssertEqual(scales[1], 1, accuracy: 0.001)
+        XCTAssertLessThan(scales[0], scales[1])
+        XCTAssertGreaterThan(scales[2], scales[1])
+        var settings = GameSettings()
+        XCTAssertEqual(settings.playerSize, .normal)
+        settings.playerSize = .small
+        XCTAssertEqual(try JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(settings)), settings)
+    }
+
     func testTheSizeIsSavedAndUnknownOnesFallBack() throws {
         var settings = GameSettings()
         settings.noteSize = .large
