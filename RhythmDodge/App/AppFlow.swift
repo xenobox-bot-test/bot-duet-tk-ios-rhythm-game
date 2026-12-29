@@ -247,13 +247,17 @@ final class AppFlow {
         selectionStore?.save(rival: score, for: song, difficulty: difficulty)
     }
 
+    func rivalGap(for song: Song) -> Int? {
+        rival(for: song, difficulty: difficulty)
+            .map { $0 - best(for: song) }
+            .flatMap { $0 > 0 ? $0 : nil }
+    }
+
     private var rivalTarget: FriendTarget? {
-        guard !settings.shufflesNotes,
-              let score = rival(for: song, difficulty: difficulty),
-              score > store.best(for: song, difficulty: difficulty) else {
+        guard !settings.shufflesNotes, rivalGap(for: song) != nil else {
             return nil
         }
-        return FriendTarget(score: score)
+        return rival(for: song, difficulty: difficulty).map { FriendTarget(score: $0) }
     }
 
     func level(of song: Song) -> Int {
