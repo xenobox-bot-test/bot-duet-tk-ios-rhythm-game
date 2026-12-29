@@ -45,9 +45,9 @@ final class BackdropTests: XCTestCase {
         }
     }
 
-    func testFirefliesRiseAndPetalsFall() {
+    func testFirefliesBubblesAndEmbersRiseAndPetalsFall() {
         let size = CGSize(width: 300, height: 600)
-        for (backdrop, direction) in [(Backdrop.fireflies, CGFloat(1)), (.petals, -1)] {
+        for (backdrop, direction) in [(Backdrop.fireflies, CGFloat(1)), (.bubbles, 1), (.embers, 1), (.petals, -1)] {
             var field = StarField(count: 20, seed: 7, speed: backdrop.speed, sway: backdrop.sway, rises: backdrop.rises)
             let before = field.stars.map { field.position(of: $0, in: size).y }
             field.advance(to: 0, isFever: false)
@@ -57,6 +57,15 @@ final class BackdropTests: XCTestCase {
                 XCTAssertTrue(moved * direction > 0 || abs(moved) > size.height / 2)
             }
         }
+    }
+
+    func testBubblesAreBigOutlinesAndEmbersAreSmall() {
+        XCTAssertEqual(Backdrop.allCases.filter(\.isHollow), [.bubbles])
+        let bubbles = scene(.bubbles).backdropSizes
+        let embers = scene(.embers).backdropSizes
+        XCTAssertEqual(bubbles.count, Backdrop.bubbles.count)
+        XCTAssertEqual(embers.count, Backdrop.embers.count)
+        XCTAssertGreaterThan(bubbles.map(\.width).min() ?? 0, embers.map(\.height).max() ?? .infinity)
     }
 
     func testOnlyPetalsTurnAndOnlyFirefliesTwinkle() {
@@ -76,7 +85,7 @@ final class BackdropTests: XCTestCase {
         XCTAssertEqual(Backdrop.automatic.resolved(for: Song.library[0]), .stars)
         XCTAssertEqual(Backdrop.automatic.resolved(for: nil), .stars)
         XCTAssertEqual(Backdrop.plain.resolved(for: rainy), .plain)
-        XCTAssertEqual(Set(Song.library.map(\.backdrop)), [.stars, .rain, .snow, .petals, .fireflies])
+        XCTAssertEqual(Set(Song.library.map(\.backdrop)), [.stars, .rain, .snow, .petals, .fireflies, .bubbles, .embers])
         let name = "backdrop-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
