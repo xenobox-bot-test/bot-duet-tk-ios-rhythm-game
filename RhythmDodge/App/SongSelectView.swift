@@ -53,7 +53,7 @@ struct SongSelectView: View {
             }
         }
         .sheet(isPresented: $showsPastDailies, onDismiss: startChosenDaily) {
-            PastDailyView(days: flow.pastDailies(on: .now)) {
+            PastDailyView(days: flow.pastDailies(on: .now), months: flow.dailyMonths(on: .now)) {
                 chosenDaily = $0
             }
         }

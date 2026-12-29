@@ -277,6 +277,10 @@ final class AppFlow {
         )
     }
 
+    func dailyMonths(on date: Date) -> [MonthlyRecord] {
+        streaks.months(endingOn: date)
+    }
+
     func pastDailies(on date: Date) -> [PastDaily] {
         PastDaily.recent(before: date, marks: streaks.recentDays(endingOn: date))
     }
