@@ -1,3 +1,4 @@
+import GameController
 import SpriteKit
 
 final class GameScene: SKScene {
@@ -9,6 +10,7 @@ final class GameScene: SKScene {
     private var nextHoldRing: TimeInterval = 0
     private(set) var holdRings = 0
     private var touchLanes: [ObjectIdentifier: Lane] = [:]
+    private var keyLanes: [GCKeyCode: Lane] = [:]
     private var shownLane = Lane.center
     private var shownMultiplier = 1
     private var shownCombo = 0
@@ -364,7 +366,7 @@ final class GameScene: SKScene {
                 continue
             }
             touchLanes[id] = lane
-            if !touchLanes.values.contains(from) {
+            if !isPressed(from) {
                 fadeLight(of: from)
             }
             slide(to: lane, at: touch.timestamp)
@@ -397,10 +399,34 @@ final class GameScene: SKScene {
         render(session.release(lane, at: timestamp))
     }
 
+    func key(_ code: GCKeyCode, isDown: Bool, at timestamp: TimeInterval) {
+        switch KeyboardPlay.action(for: code) {
+        case .lane(let lane):
+            if isDown {
+                keyLanes[code] = lane
+                tap(lane, at: timestamp)
+            } else if keyLanes.removeValue(forKey: code) != nil, !isPressed(lane) {
+                fadeLight(of: lane)
+                release(lane, at: timestamp)
+            }
+        case .pause where isDown:
+            if session.state.phase == .paused {
+                session.resume()
+            } else {
+                session.pause()
+            }
+        default:
+            break
+        }
+    }
+
+    private func isPressed(_ lane: Lane) -> Bool {
+        touchLanes.values.contains(lane) || keyLanes.values.contains(lane)
+    }
+
     private func endTouches(_ touches: Set<UITouch>) {
         for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
-            guard let lane = touchLanes.removeValue(forKey: ObjectIdentifier(touch)),
-                  !touchLanes.values.contains(lane) else {
+            guard let lane = touchLanes.removeValue(forKey: ObjectIdentifier(touch)), !isPressed(lane) else {
                 continue
             }
             fadeLight(of: lane)
@@ -482,7 +508,7 @@ private extension GameScene {
         let light = laneLights[lane.rawValue]
         light.removeAllActions()
         light.alpha = 0.4
-        if !touchLanes.values.contains(lane) {
+        if !isPressed(lane) {
             fadeLight(of: lane)
         }
     }
