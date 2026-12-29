@@ -43,6 +43,7 @@ struct GameView: View {
             backdrop: backdrop ?? settings.wrappedValue.backdrop,
             noteSize: settings.wrappedValue.noteSize,
             hitEffect: settings.wrappedValue.hitEffect,
+            judgementText: settings.wrappedValue.judgementText,
             hitLine: settings.wrappedValue.hitLine,
             side: settings.wrappedValue.playSide,
             noteColors: settings.wrappedValue.noteColors,

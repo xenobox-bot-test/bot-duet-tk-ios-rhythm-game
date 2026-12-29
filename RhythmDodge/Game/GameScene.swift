@@ -34,6 +34,7 @@ final class GameScene: SKScene {
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
     private let tint: PlayerTint
+    private let judgementText: JudgementText
     private let shield = SKShapeNode(circleOfRadius: 32)
     private let aura = SKSpriteNode(texture: GameScene.auraTexture)
     private let timingBar: TimingBar?
@@ -49,6 +50,7 @@ final class GameScene: SKScene {
         backdrop: Backdrop = .stars,
         noteSize: NoteSize = .normal,
         hitEffect: HitEffect = .ring,
+        judgementText: JudgementText = .all,
         hitLine lineHeight: HitLineHeight = .normal,
         side: PlaySide = .full,
         noteColors: NoteColors = .standard,
@@ -61,6 +63,7 @@ final class GameScene: SKScene {
         self.showsBeatLines = showsBeatLines
         noteScale = noteSize.scale
         self.hitEffect = hitEffect
+        self.judgementText = judgementText
         self.noteColors = noteColors
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
@@ -213,6 +216,10 @@ final class GameScene: SKScene {
 
     var shownCloseDodge: String? {
         (field.childNode(withName: "close-dodge") as? SKLabelNode)?.text
+    }
+
+    var shownJudgement: String? {
+        (field.childNode(withName: "judgement") as? SKLabelNode)?.text
     }
 
     var shownHeart: String? {
@@ -761,7 +768,11 @@ private extension GameScene {
                 timingBar?.add(offset: offset, color: style.color)
             }
         }
+        guard judgementText.shows(judgement) else {
+            return
+        }
         let label = SKLabelNode(text: style.text)
+        label.name = "judgement"
         label.fontName = "AvenirNext-Heavy"
         label.fontSize = 20
         label.fontColor = style.color

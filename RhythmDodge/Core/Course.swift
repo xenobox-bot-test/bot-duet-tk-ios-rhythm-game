@@ -9,6 +9,11 @@ struct Course: Identifiable, Hashable, Sendable {
         songIDs.compactMap { id in Song.library.first { $0.id == id } }
     }
 
+    var lengthText: String {
+        let seconds = songs.reduce(0) { $0 + $1.length }
+        return "\(songs.count)곡 · 약 \(max(Int((seconds / 60).rounded()), 1))분"
+    }
+
     static let library: [Course] = [
         Course(id: "stroll", title: "산책 코스", songIDs: ["dawn-walk", "neon-run", "summer-rain"]),
         Course(id: "sprint", title: "질주 코스", songIDs: ["midnight-drive", "last-train", "red-wave"]),
@@ -16,7 +21,12 @@ struct Course: Identifiable, Hashable, Sendable {
         Course(id: "weather", title: "날씨 코스", songIDs: ["seaside", "summer-rain", "thunder"]),
         Course(id: "waltz", title: "왈츠 코스", songIDs: ["moon-waltz", "seaside", "carousel"]),
         Course(id: "night", title: "밤하늘 코스", songIDs: ["firefly", "midnight-drive", "fireworks"]),
-        Course(id: "instruments", title: "악기 코스", songIDs: ["firefly", "market", "cathedral"])
+        Course(id: "instruments", title: "악기 코스", songIDs: ["firefly", "market", "cathedral"]),
+        Course(
+            id: "marathon",
+            title: "마라톤 코스",
+            songIDs: ["dawn-walk", "seaside", "neon-run", "market", "last-train", "fireworks", "star-storm"]
+        )
     ]
 }
 

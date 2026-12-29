@@ -44,11 +44,26 @@ final class CourseTests: XCTestCase {
         flow.finish(cleared: true)
     }
 
-    func testEveryCourseHasThreeDifferentSongs() {
+    func testEveryCourseHasDifferentSongs() {
         XCTAssertEqual(Set(Course.library.map(\.id)).count, Course.library.count)
         for course in Course.library {
             XCTAssertEqual(course.songs.count, course.songIDs.count, course.title)
-            XCTAssertEqual(Set(course.songs).count, 3, course.title)
+            XCTAssertEqual(Set(course.songs).count, course.id == "marathon" ? 7 : 3, course.title)
+        }
+    }
+
+    func testTheMarathonGoesFromSlowToFast() throws {
+        let marathon = try XCTUnwrap(Course.library.first { $0.id == "marathon" })
+        let tempos = marathon.songs.map(\.beatsPerMinute)
+        XCTAssertEqual(tempos, tempos.sorted())
+        XCTAssertEqual(marathon.lengthText, "7곡 · 약 6분")
+        XCTAssertEqual(Course.library[0].lengthText, "3곡 · 약 2분")
+    }
+
+    func testTheLengthOfASongMatchesItsChart() {
+        for song in Song.library {
+            let chart = Chart(song: song, difficulty: .easy)
+            XCTAssertEqual(song.length, chart.duration, accuracy: 4 * song.beatDuration, song.title)
         }
     }
 

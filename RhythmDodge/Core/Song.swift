@@ -34,6 +34,11 @@ struct Song: Identifiable, Hashable, Sendable {
         60 / beatsPerMinute
     }
 
+    var length: TimeInterval {
+        let leadIn = isWaltz ? Chart.waltzLeadInBeats : Chart.leadInBeats
+        return Double(leadIn + beatCount) * beatDuration
+    }
+
     var isWaltz: Bool {
         beatsPerBar == 3
     }
