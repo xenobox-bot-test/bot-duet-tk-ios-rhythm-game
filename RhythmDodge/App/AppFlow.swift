@@ -236,7 +236,24 @@ final class AppFlow {
     }
 
     func start(autoPlays: Bool = false) {
-        play(Selection(song: song, difficulty: difficulty), autoPlays: autoPlays)
+        play(Selection(song: song, difficulty: difficulty, target: rivalTarget), autoPlays: autoPlays)
+    }
+
+    func rival(for song: Song, difficulty: Difficulty) -> Int? {
+        selectionStore?.rival(for: song, difficulty: difficulty)
+    }
+
+    func save(rival score: Int?, for song: Song, difficulty: Difficulty) {
+        selectionStore?.save(rival: score, for: song, difficulty: difficulty)
+    }
+
+    private var rivalTarget: FriendTarget? {
+        guard !settings.shufflesNotes,
+              let score = rival(for: song, difficulty: difficulty),
+              score > store.best(for: song, difficulty: difficulty) else {
+            return nil
+        }
+        return FriendTarget(score: score)
     }
 
     func level(of song: Song) -> Int {
