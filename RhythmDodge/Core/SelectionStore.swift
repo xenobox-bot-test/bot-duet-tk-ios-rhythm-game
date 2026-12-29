@@ -10,6 +10,7 @@ struct SelectionStore {
     private static let duelLengthKey = "selection.duel-length"
     private static let duelNamesKey = "selection.duel-names"
     private static let rivalsKey = "selection.rivals"
+    private static let memosKey = "selection.memos"
     private static let hintsKey = "selection.hints"
 
     private let defaults: UserDefaults
@@ -41,6 +42,20 @@ struct SelectionStore {
 
     var recentWords: [String] {
         defaults.stringArray(forKey: Self.wordsKey) ?? []
+    }
+
+    func memo(for song: Song) -> String? {
+        memos[(song.original ?? song).id]
+    }
+
+    func save(memo text: String, for song: Song) {
+        var changed = memos
+        changed[(song.original ?? song).id] = SongMemo.cleaned(text)
+        defaults.set(changed, forKey: Self.memosKey)
+    }
+
+    private var memos: [String: String] {
+        defaults.dictionary(forKey: Self.memosKey) as? [String: String] ?? [:]
     }
 
     var duelLength: DuelLength {

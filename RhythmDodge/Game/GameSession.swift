@@ -10,6 +10,7 @@ final class GameSession {
         let title: String
         let detail: String
         var hint: String?
+        var memo: String?
     }
 
     static let mistakeLead: TimeInterval = 2.5

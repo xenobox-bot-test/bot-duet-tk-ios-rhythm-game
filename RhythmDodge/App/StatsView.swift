@@ -8,6 +8,8 @@ struct StatsView: View {
     let tint: PlayerTint
     let rival: (Song, Difficulty) -> Int?
     let onRival: (Song, Difficulty, Int?) -> Void
+    let memo: (Song) -> String?
+    let onMemo: (Song, String) -> Void
     @Binding var weeklyGoal: WeeklyGoal
     @State private var card: Image?
     @State private var pasteResult = "친구가 공유한 결과 글을 복사한 뒤 눌러 보세요"
@@ -178,7 +180,9 @@ struct StatsView: View {
                             plays: stats.plays(of: record.song),
                             trend: { stats.trend(of: $0, on: $1) },
                             rival: rival,
-                            onRival: onRival
+                            onRival: onRival,
+                            memo: memo(record.song) ?? "",
+                            onMemo: { onMemo(record.song, $0) }
                         )
                     } label: {
                         HStack {

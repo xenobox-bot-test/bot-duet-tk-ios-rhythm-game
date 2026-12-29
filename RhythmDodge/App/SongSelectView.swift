@@ -72,6 +72,8 @@ struct SongSelectView: View {
                 tint: flow.tint,
                 rival: { flow.rival(for: $0, difficulty: $1) },
                 onRival: { flow.save(rival: $2, for: $0, difficulty: $1) },
+                memo: { flow.memo(for: $0) },
+                onMemo: { flow.save(memo: $1, for: $0) },
                 weeklyGoal: $flow.settings.weeklyGoal
             )
         }

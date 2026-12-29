@@ -6,6 +6,26 @@ struct SongRecordView: View {
     let trend: (Song, Difficulty) -> SongTrend?
     let rival: (Song, Difficulty) -> Int?
     let onRival: (Song, Difficulty, Int?) -> Void
+    let onMemo: (String) -> Void
+    @State private var memo: String
+
+    init(
+        record: SongRecord,
+        plays: Int,
+        trend: @escaping (Song, Difficulty) -> SongTrend?,
+        rival: @escaping (Song, Difficulty) -> Int?,
+        onRival: @escaping (Song, Difficulty, Int?) -> Void,
+        memo: String,
+        onMemo: @escaping (String) -> Void
+    ) {
+        self.record = record
+        self.plays = plays
+        self.trend = trend
+        self.rival = rival
+        self.onRival = onRival
+        self.onMemo = onMemo
+        _memo = State(initialValue: memo)
+    }
 
     var body: some View {
         List {
@@ -17,6 +37,16 @@ struct SongRecordView: View {
                 .accessibilityIdentifier("song-instrument")
             Label("길이는 \(record.song.lengthText), 빠르기는 \(record.song.tempoText)", systemImage: "metronome")
                 .accessibilityIdentifier("song-length")
+            Label {
+                TextField("메모 남기기 (시작할 때 보여요)", text: $memo)
+                    .submitLabel(.done)
+                    .onChange(of: memo) {
+                        onMemo(memo)
+                    }
+                    .accessibilityIdentifier("memo-field")
+            } icon: {
+                Image(systemName: "note.text")
+            }
             ForEach(record.levels) { level in
                 section(level.title, for: level, of: record.song)
             }

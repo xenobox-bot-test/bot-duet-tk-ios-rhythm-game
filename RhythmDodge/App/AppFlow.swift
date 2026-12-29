@@ -246,6 +246,14 @@ final class AppFlow {
         selectionStore?.rival(for: song, difficulty: difficulty)
     }
 
+    func memo(for song: Song) -> String? {
+        selectionStore?.memo(for: song)
+    }
+
+    func save(memo text: String, for song: Song) {
+        selectionStore?.save(memo: text, for: song)
+    }
+
     func save(rival score: Int?, for song: Song, difficulty: Difficulty) {
         selectionStore?.save(rival: score, for: song, difficulty: difficulty)
     }
@@ -900,7 +908,8 @@ final class AppFlow {
                 intro: GameSession.Intro(
                     title: selection.song.title,
                     detail: rules.endsOnMistake ? "한 번 틀리면 끝! 풀콤보에 도전해요" : selection.introDetail,
-                    hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart)
+                    hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart),
+                    memo: selection.isDemo || selection.duel != nil ? nil : memo(for: selection.song)
                 ),
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
