@@ -276,6 +276,17 @@ struct SongSelectView: View {
                     ) {
                         flow.select(song)
                     }
+                    .contextMenu {
+                        ForEach(flow.actions(for: song)) { action in
+                            Button {
+                                withAnimation {
+                                    flow.perform(action, on: song)
+                                }
+                            } label: {
+                                Label(action.title, systemImage: action.icon)
+                            }
+                        }
+                    }
                 }
             }
 
