@@ -448,6 +448,7 @@ final class AppFlow {
         var section = Selection(song: part.song, difficulty: part.difficulty)
         section.sectionStart = part.start
         section.sectionEnd = part.end
+        section.rate = part.rate
         play(section, autoPlays: false)
     }
 

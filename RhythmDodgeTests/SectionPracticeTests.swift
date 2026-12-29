@@ -154,6 +154,22 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
+    func testAPartCanStartSlowly() throws {
+        let song = Song.library[2]
+        let part = PracticePart.parts(of: song, .normal)[1].only
+        XCTAssertEqual(PracticeSpeed.rates.map(PracticeSpeed.name), ["60%", "75%", "90%", "원래 속도"])
+        try withFlow { flow, _ in
+            flow.practice(part)
+            let normal = try game(in: flow).chart
+            flow.practice(part.played(at: 0.6))
+            let slow = try game(in: flow).chart
+            XCTAssertEqual(slow.notes.count, normal.notes.count)
+            XCTAssertEqual(slow.duration, normal.duration / 0.6, accuracy: 0.001)
+            flow.finish(cleared: true)
+            XCTAssertEqual(try outcome(in: flow).sectionRate, 0.6)
+        }
+    }
+
     private func playPerfectly(_ flow: AppFlow) throws -> GameResult {
         let session = try game(in: flow)
         _ = session.frame(at: 0)
