@@ -42,7 +42,7 @@ struct SkinPickerView: View {
     private var colors: some View {
         let count = flow.achievements.count
         return VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            HStack(spacing: 2) {
                 ForEach(PlayerTint.allCases) { tint in
                     TintButton(
                         tint: tint,
@@ -71,7 +71,8 @@ private struct TintButton: View {
     var body: some View {
         Button(action: onChoose) {
             Circle()
-                .fill(Color(uiColor: tint.fillColor).opacity(isUnlocked ? 1 : 0.25))
+                .fill(tint.fillStyle)
+                .opacity(isUnlocked ? 1 : 0.25)
                 .frame(width: 32, height: 32)
                 .overlay {
                     if !isUnlocked {
@@ -108,7 +109,7 @@ private struct SkinTile: View {
             VStack(spacing: 10) {
                 Path(skin.path)
                     .applying(CGAffineTransform(translationX: 30, y: 30).scaledBy(x: 1, y: -1))
-                    .fill(isUnlocked ? Color(uiColor: tint.fillColor) : Color.gray.opacity(0.4))
+                    .fill(isUnlocked ? tint.fillStyle : AnyShapeStyle(Color.gray.opacity(0.4)))
                     .frame(width: 60, height: 60)
                 Text(skin.title)
                     .font(.headline)

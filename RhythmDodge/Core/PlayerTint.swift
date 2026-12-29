@@ -7,6 +7,9 @@ enum PlayerTint: String, CaseIterable, Identifiable, Sendable {
     case gold
     case violet
     case pink
+    case rainbow
+
+    static let rainbowBeats = 16.0
 
     var id: String { rawValue }
 
@@ -18,6 +21,7 @@ enum PlayerTint: String, CaseIterable, Identifiable, Sendable {
         case .gold: "금색"
         case .violet: "보라"
         case .pink: "분홍"
+        case .rainbow: "무지개"
         }
     }
 
@@ -29,7 +33,20 @@ enum PlayerTint: String, CaseIterable, Identifiable, Sendable {
         case .gold: 0.13
         case .violet: 0.76
         case .pink: 0.89
+        case .rainbow: 0
         }
+    }
+
+    var changesColor: Bool {
+        self == .rainbow
+    }
+
+    func hue(atBeat beat: Double) -> Double? {
+        guard changesColor else {
+            return hue
+        }
+        let turn = beat / Self.rainbowBeats
+        return turn - turn.rounded(.down)
     }
 
     var target: Int {
@@ -40,6 +57,7 @@ enum PlayerTint: String, CaseIterable, Identifiable, Sendable {
         case .gold: 5
         case .violet: 8
         case .pink: 11
+        case .rainbow: 15
         }
     }
 

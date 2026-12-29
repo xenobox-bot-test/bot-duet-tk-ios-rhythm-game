@@ -33,6 +33,7 @@ final class GameScene: SKScene {
     private let backdrop: Backdrop
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
+    private let tint: PlayerTint
     private let shield = SKShapeNode(circleOfRadius: 32)
     private let aura = SKSpriteNode(texture: GameScene.auraTexture)
     private let timingBar: TimingBar?
@@ -63,6 +64,7 @@ final class GameScene: SKScene {
         self.noteColors = noteColors
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
+        self.tint = tint
         timingBar = showsTimingBar ? TimingBar() : nil
         self.backdrop = backdrop
         let stars = StarField(
@@ -294,6 +296,7 @@ final class GameScene: SKScene {
         updateHoldRings()
         updateStars()
         updateBackground()
+        updatePlayerColor()
         updateStage()
         updateMoment()
         updateWarning()
@@ -468,6 +471,15 @@ private extension GameScene {
             node.zRotation = backdrop.turn(at: fall)
             node.alpha = (0.15 + 0.35 * star.depth) * backdrop.brightness(at: fall)
         }
+    }
+
+    func updatePlayerColor() {
+        guard tint.changesColor, !reducesMotion else {
+            return
+        }
+        let beat = max(session.time, 0) / session.chart.beatDuration
+        player.fillColor = tint.fillColor(atBeat: beat)
+        player.strokeColor = tint.strokeColor(atBeat: beat)
     }
 
     func updateBackground() {

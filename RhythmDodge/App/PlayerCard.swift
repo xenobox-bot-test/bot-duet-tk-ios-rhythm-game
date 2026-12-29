@@ -20,7 +20,7 @@ struct PlayerCard: View {
             Spacer()
             Path(skin.path)
                 .applying(CGAffineTransform(translationX: 60, y: 60).scaledBy(x: 2.3, y: -2.3))
-                .fill(Color(uiColor: tint.fillColor))
+                .fill(tint.fillStyle)
                 .frame(width: 120, height: 120)
             Text("레벨 \(summary.level.number)")
                 .font(.system(size: 52, weight: .black, design: .rounded))
