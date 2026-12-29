@@ -7,14 +7,16 @@ struct Duel: Equatable, Sendable {
 
     let song: Song
     let difficulty: Difficulty
+    var names: DuelNames
     private(set) var firstPlayer = 1
     private(set) var boostedPlayer: Int?
     private(set) var results: [GameResult] = []
     private(set) var wins = [1: 0, 2: 0]
 
-    init(song: Song, difficulty: Difficulty) {
+    init(song: Song, difficulty: Difficulty, names: DuelNames = DuelNames()) {
         self.song = song
         self.difficulty = difficulty
+        self.names = names
     }
 
     var isFinished: Bool {
@@ -55,25 +57,25 @@ struct Duel: Equatable, Sendable {
             return nil
         }
         let score = player == boostedPlayer ? ((first + 1) * 100 - 1) / (100 + Self.boostPercent) : first
-        return FriendTarget(score: score, player: firstPlayer)
+        return FriendTarget(score: score, rival: names[firstPlayer])
     }
 
     var introText: String {
         let boost = player == boostedPlayer ? " · 점수 \(Self.boostPercent)% 더 받기" : ""
         guard let target else {
-            return "\(player)번 차례 · \(difficulty.title)\(boost)"
+            return "\(names[player]) 차례 · \(difficulty.title)\(boost)"
         }
-        return "\(player)번 차례 · \(target.score.formatted())점을 넘어 보세요\(boost)"
+        return "\(names[player]) 차례 · \(target.score.formatted())점을 넘어 보세요\(boost)"
     }
 
     var outcomeText: String {
         guard isFinished else {
-            return "이제 \(player)번 차례예요"
+            return "이제 \(names[player]) 차례예요"
         }
         if let champion {
-            return "\(champion)번 최종 승리!"
+            return "\(names[champion]) 최종 승리!"
         }
-        return winner.map { "\($0)번 승리!" } ?? "비겼어요!"
+        return winner.map { "\(names[$0]) 승리!" } ?? "비겼어요!"
     }
 
     var detailText: String {
@@ -92,7 +94,7 @@ struct Duel: Equatable, Sendable {
         guard wins.values.reduce(0, +) > 1 else {
             return nil
         }
-        return Self.players.map { "\($0)번 \(wins[$0, default: 0])승" }.joined(separator: " · ")
+        return Self.players.map { "\(names[$0]) \(wins[$0, default: 0])승" }.joined(separator: " · ")
     }
 
     func result(of player: Int) -> GameResult? {
@@ -110,7 +112,7 @@ struct Duel: Equatable, Sendable {
     }
 
     func rematch(boostingLoser: Bool = false) -> Duel {
-        var next = Duel(song: song, difficulty: difficulty)
+        var next = Duel(song: song, difficulty: difficulty, names: names)
         next.firstPlayer = Self.opponent(of: firstPlayer)
         next.boostedPlayer = boostingLoser ? loser ?? boostedPlayer : nil
         if champion == nil {

@@ -19,6 +19,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case hidden
     case hiddens
     case shuffled
+    case perfectStreak
+    case holds
+    case bonusNotes
 
     var id: String { rawValue }
 
@@ -44,6 +47,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .hidden: "박자만 믿고"
         case .hiddens: "눈 감고도 훤히"
         case .shuffled: "처음 보는 길"
+        case .perfectStreak: "한 치도 어긋남 없이"
+        case .holds: "끝까지 꾹"
+        case .bonusNotes: "보물찾기"
         }
     }
 
@@ -69,6 +75,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .hidden: "노트 숨기고 1번 클리어"
         case .hiddens: "노트 숨기고 15번 클리어"
         case .shuffled: "노트 섞고 10번 클리어"
+        case .perfectStreak: "한 판에서 Perfect 40번 연속"
+        case .holds: "길게 200번 누르기"
+        case .bonusNotes: "하트·방패·번개 150개 치기"
         }
     }
 
@@ -94,6 +103,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .hidden: "eye.slash.fill"
         case .hiddens: "moon.stars.fill"
         case .shuffled: "shuffle"
+        case .perfectStreak: "sparkles"
+        case .holds: "hand.point.up.left.fill"
+        case .bonusNotes: "gift.fill"
         }
     }
 
@@ -107,6 +119,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .fevers: 30
         case .endless: 60
         case .endurance: 180
+        case .perfectStreak: 40
+        case .holds: 200
+        case .bonusNotes: 150
         case .regular: 50
         case .hour: 60
         case .combo, .closeDodges: 100
@@ -130,6 +145,9 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .turbo, .turbos: stats.turboClears
         case .hidden, .hiddens: stats.hiddenClears
         case .shuffled: stats.shuffledClears
+        case .perfectStreak: stats.bestPerfectStreak
+        case .holds: stats.holds
+        case .bonusNotes: stats.bonusNotes
         }
         return min(count, target)
     }

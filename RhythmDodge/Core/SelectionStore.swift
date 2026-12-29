@@ -7,6 +7,7 @@ struct SelectionStore {
     private static let orderKey = "selection.order"
     private static let courseKey = "selection.course"
     private static let wordsKey = "selection.words"
+    private static let duelNamesKey = "selection.duel-names"
     private static let hintsKey = "selection.hints"
 
     private let defaults: UserDefaults
@@ -40,6 +41,10 @@ struct SelectionStore {
         defaults.stringArray(forKey: Self.wordsKey) ?? []
     }
 
+    var duelNames: DuelNames {
+        DuelNames(typed: defaults.stringArray(forKey: Self.duelNamesKey) ?? [])
+    }
+
     var shownHints: [String: Int] {
         defaults.dictionary(forKey: Self.hintsKey) as? [String: Int] ?? [:]
     }
@@ -56,6 +61,10 @@ struct SelectionStore {
 
     func save(recentWords: [String]) {
         defaults.set(recentWords, forKey: Self.wordsKey)
+    }
+
+    func save(_ names: DuelNames) {
+        defaults.set(names.typed, forKey: Self.duelNamesKey)
     }
 
     func save(pinnedSongIDs: Set<String>) {

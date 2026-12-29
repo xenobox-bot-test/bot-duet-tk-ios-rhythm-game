@@ -111,6 +111,18 @@ final class AchievementTests: XCTestCase {
         }
     }
 
+    func testALongPerfectStreakEarnsItsOwnAchievement() {
+        for (length, isEarned) in [(39, false), (40, true)] {
+            var board = ScoreBoard()
+            for _ in 0..<length {
+                board.record(.perfect)
+            }
+            var stats = PlayerStats()
+            stats.add(GameResult(song: Song.library[0], difficulty: .easy, cleared: false, board: board), seconds: 10)
+            XCTAssertEqual(Achievement.earned(with: stats, PlayerProgress()).contains(.perfectStreak), isEarned)
+        }
+    }
+
     func testAHundredComboIsPossible() {
         let longest = Song.library.map { song in
             Chart(song: song, difficulty: .hard).notes.filter(\.kind.isHittable).count

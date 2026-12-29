@@ -16,6 +16,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
     case crown
     case moon
     case cat
+    case rocket
+    case fish
 
     var id: String { rawValue }
 
@@ -29,6 +31,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .crown: "왕관"
         case .moon: "달"
         case .cat: "고양이"
+        case .rocket: "로켓"
+        case .fish: "물고기"
         }
     }
 
@@ -42,6 +46,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .crown: "S등급 10번"
         case .moon: "오늘의 도전 7일 연속"
         case .cat: "곡 50번 클리어"
+        case .rocket: "S등급 30번"
+        case .fish: "오늘의 도전 14일 연속"
         }
     }
 
@@ -54,6 +60,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .crown: 10
         case .moon: 7
         case .cat: 50
+        case .rocket: 30
+        case .fish: 14
         }
     }
 
@@ -61,8 +69,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         let count = switch self {
         case .arrow: 0
         case .diamond, .heart, .cat: progress.clears
-        case .bolt, .crown: progress.topRanks
-        case .star, .moon: progress.bestStreak
+        case .bolt, .crown, .rocket: progress.topRanks
+        case .star, .moon, .fish: progress.bestStreak
         }
         return min(count, target)
     }
@@ -114,6 +122,18 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
                 CGPoint(x: -17, y: 22), CGPoint(x: -7, y: 11), CGPoint(x: 7, y: 11), CGPoint(x: 17, y: 22),
                 CGPoint(x: 20, y: 2), CGPoint(x: 16, y: -12), CGPoint(x: 7, y: -20), CGPoint(x: -7, y: -20),
                 CGPoint(x: -16, y: -12), CGPoint(x: -20, y: 2)
+            ]
+        case .rocket:
+            [
+                CGPoint(x: 0, y: 25), CGPoint(x: 8, y: 12), CGPoint(x: 8, y: -5), CGPoint(x: 18, y: -18),
+                CGPoint(x: 7, y: -14), CGPoint(x: 4, y: -23), CGPoint(x: -4, y: -23), CGPoint(x: -7, y: -14),
+                CGPoint(x: -18, y: -18), CGPoint(x: -8, y: -5), CGPoint(x: -8, y: 12)
+            ]
+        case .fish:
+            [
+                CGPoint(x: 0, y: 24), CGPoint(x: 10, y: 14), CGPoint(x: 14, y: 2), CGPoint(x: 4, y: -12),
+                CGPoint(x: 14, y: -24), CGPoint(x: 0, y: -18), CGPoint(x: -14, y: -24), CGPoint(x: -4, y: -12),
+                CGPoint(x: -14, y: 2), CGPoint(x: -10, y: 14)
             ]
         }
     }
