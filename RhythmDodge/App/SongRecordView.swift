@@ -9,6 +9,7 @@ struct SongRecordView: View {
     let onMemo: (String) -> Void
     let onPractice: (PracticePart) -> Void
     @State private var memo: String
+    @State private var practiceRate = 1.0
 
     init(
         record: SongRecord,
@@ -50,6 +51,14 @@ struct SongRecordView: View {
             } icon: {
                 Image(systemName: "note.text")
             }
+            Picker(selection: $practiceRate) {
+                ForEach(PracticeSpeed.rates, id: \.self) { rate in
+                    Text(PracticeSpeed.name(for: rate)).tag(rate)
+                }
+            } label: {
+                Label("골라서 연습할 때 속도", systemImage: "tortoise.fill")
+            }
+            .accessibilityIdentifier("practice-rate")
             ForEach(record.levels) { level in
                 section(level.title, for: level, of: record.song)
             }
@@ -74,14 +83,14 @@ struct SongRecordView: View {
                 Section("여기부터 끝까지") {
                     ForEach(parts) { part in
                         Button(part.title) {
-                            onPractice(part)
+                            onPractice(part.played(at: practiceRate))
                         }
                     }
                 }
                 Section("이 부분만") {
                     ForEach(parts) { part in
                         Button(part.onlyTitle) {
-                            onPractice(part.only)
+                            onPractice(part.only.played(at: practiceRate))
                         }
                     }
                 }

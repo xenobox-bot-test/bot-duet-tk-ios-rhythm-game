@@ -7,6 +7,7 @@ struct PracticePart: Identifiable, Equatable, Sendable {
     let difficulty: Difficulty
     let index: Int
     var endsAtNext = false
+    var rate = 1.0
 
     var id: Int { index }
 
@@ -25,6 +26,12 @@ struct PracticePart: Identifiable, Equatable, Sendable {
     var only: PracticePart {
         var part = self
         part.endsAtNext = true
+        return part
+    }
+
+    func played(at rate: Double) -> PracticePart {
+        var part = self
+        part.rate = rate
         return part
     }
 
