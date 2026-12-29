@@ -8,6 +8,7 @@ struct SongRecordView: View {
     let onRival: (Song, Difficulty, Int?) -> Void
     let onMemo: (String) -> Void
     let onPractice: (PracticePart) -> Void
+    let settings: GameSettings
     @State private var memo: String
     @State private var practiceRate = 1.0
 
@@ -19,7 +20,8 @@ struct SongRecordView: View {
         onRival: @escaping (Song, Difficulty, Int?) -> Void,
         memo: String,
         onMemo: @escaping (String) -> Void,
-        onPractice: @escaping (PracticePart) -> Void
+        onPractice: @escaping (PracticePart) -> Void,
+        settings: GameSettings
     ) {
         self.record = record
         self.plays = plays
@@ -28,6 +30,7 @@ struct SongRecordView: View {
         self.onRival = onRival
         self.onMemo = onMemo
         self.onPractice = onPractice
+        self.settings = settings
         _memo = State(initialValue: memo)
     }
 
@@ -78,6 +81,17 @@ struct SongRecordView: View {
                 difficulty: level.difficulty,
                 farthestPercent: level.runs.isEmpty ? level.farthestPercent : nil
             )
+            NavigationLink {
+                ChartMapView(
+                    title: "\(song.title) · \(level.difficulty.title)",
+                    makeMap: { map(of: song, level.difficulty) },
+                    colors: settings.noteColors,
+                    shape: settings.noteShape
+                )
+            } label: {
+                Label("노트 미리 보기", systemImage: "map")
+            }
+            .accessibilityIdentifier("map-\(song.original == nil ? "" : "turbo-")\(level.difficulty.rawValue)")
             Menu {
                 let parts = PracticePart.parts(of: song, level.difficulty)
                 Section("여기부터 끝까지") {
@@ -121,6 +135,11 @@ struct SongRecordView: View {
                 .accessibilityIdentifier("rival-\(level.difficulty.rawValue)")
             }
         }
+    }
+
+    private func map(of song: Song, _ difficulty: Difficulty) -> ChartMap {
+        let chart = Chart(playing: song, difficulty: difficulty)
+        return ChartMap(chart: settings.mirrorsLanes ? chart.mirrored() : chart)
     }
 
     private func row(for run: RankedRun, place: Int) -> some View {

@@ -79,6 +79,7 @@ struct SongSelectView: View {
                 memo: { flow.memo(for: $0) },
                 onMemo: { flow.save(memo: $1, for: $0) },
                 onPractice: { chosenPart = $0 },
+                settings: flow.settings,
                 weeklyGoal: $flow.settings.weeklyGoal
             )
         }

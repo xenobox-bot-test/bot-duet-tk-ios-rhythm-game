@@ -7,7 +7,12 @@ struct DuelView: View {
     let onContinue: (Bool) -> Void
     let onSelectSong: () -> Void
     @State private var boostsLoser = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
+    @Environment(\.calmsMotion) private var calmsMotion
+
+    private var reduceMotion: Bool {
+        systemReducesMotion || calmsMotion
+    }
 
     var body: some View {
         ScrollView {

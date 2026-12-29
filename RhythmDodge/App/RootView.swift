@@ -100,6 +100,7 @@ struct RootView: View {
         }
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
+        .environment(\.calmsMotion, flow.settings.calmsMotion)
         .onAppear {
             flow.refreshReminders()
             if LaunchOptions.showsPractice {

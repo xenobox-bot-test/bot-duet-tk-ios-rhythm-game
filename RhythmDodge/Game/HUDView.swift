@@ -17,7 +17,12 @@ struct HUDView: View {
     let onNextMistake: (() -> Void)?
     let onPause: () -> Void
     @State private var pops = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
+    @Environment(\.calmsMotion) private var calmsMotion
+
+    private var reduceMotion: Bool {
+        systemReducesMotion || calmsMotion
+    }
 
     var body: some View {
         VStack(spacing: 10) {
