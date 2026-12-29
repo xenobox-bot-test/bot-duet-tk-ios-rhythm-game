@@ -27,6 +27,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var perfectStreak: Int?
     private var songCounts: [String: Int]?
     private var lastSongs: [String]?
+    private var lastPlays: [RecentPlay]?
     private var songAccuracies: [String: [Double]]?
 
     var fevers: Int {
@@ -67,6 +68,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     func plays(of song: Song) -> Int {
         songCounts?[song.id] ?? 0
+    }
+
+    var recentPlays: [RecentPlay] {
+        lastPlays ?? []
+    }
+
+    mutating func remember(_ result: GameResult, on date: Date) {
+        lastPlays = Array(([RecentPlay(result, on: date)] + recentPlays).prefix(RecentPlay.limit))
     }
 
     var recentSongIDs: [String] {

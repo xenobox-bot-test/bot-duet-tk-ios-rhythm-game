@@ -155,6 +155,30 @@ struct StatsView: View {
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
             }
+            if !stats.recentPlays.isEmpty {
+                Section("최근에 한 판") {
+                    ForEach(Array(stats.recentPlays.enumerated()), id: \.offset) { _, play in
+                        HStack(spacing: 14) {
+                            Text(play.rank)
+                                .font(.title3.bold())
+                                .foregroundStyle(play.rank == GameResult.Rank.s.rawValue ? Color.yellow : Color.accentColor)
+                                .frame(width: 24)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(play.title)
+                                Text(play.detail)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text(play.date, format: .dateTime.month().day())
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .monospacedDigit()
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
             Section("친구와 겨루기") {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
