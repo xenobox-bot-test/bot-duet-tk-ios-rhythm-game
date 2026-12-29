@@ -28,6 +28,11 @@ struct SongRecordView: View {
 
     private func section(_ title: String, for level: SongRecord.Level, of song: Song) -> some View {
         Section(title) {
+            ChartDensityView(
+                song: song,
+                difficulty: level.difficulty,
+                farthestPercent: level.runs.isEmpty ? level.farthestPercent : nil
+            )
             if level.runs.isEmpty {
                 Text(level.emptyText)
                     .foregroundStyle(.secondary)
