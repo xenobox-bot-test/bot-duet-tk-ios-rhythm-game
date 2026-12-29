@@ -162,6 +162,12 @@ struct SettingsView: View {
                     Text("지금 있는 레인으로 장애물이 오면 부딪히기 조금 전에 짧은 소리가 나요. 효과음이 켜져 있어야 해요.")
                 }
                 Section {
+                    Toggle("밀어서 피하기", isOn: $settings.slidesToDodge)
+                        .accessibilityIdentifier("slides-to-dodge")
+                } footer: {
+                    Text("누른 손가락을 떼지 않고 옆 레인으로 밀면 플레이어가 따라 움직여요. 노트는 그대로 눌러서 쳐요. 길게 누르는 노트를 누르는 동안에는 밀어도 그 자리에 있어요.")
+                }
+                Section {
                     Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
                         .accessibilityIdentifier("timing-bar")
                     Toggle("시작할 때 박자 세기", isOn: $settings.countsIn)

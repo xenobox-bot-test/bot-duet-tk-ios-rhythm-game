@@ -116,6 +116,17 @@ struct GameEngine: Sendable {
         return events
     }
 
+    mutating func slide(to newLane: Lane, at inputTime: TimeInterval) -> [GameEvent] {
+        let slideTime = max(inputTime, time)
+        let events = advance(to: slideTime)
+        guard phase == .playing, holding == nil, lane != newLane else {
+            return events
+        }
+        departures[lane] = slideTime
+        lane = newLane
+        return events + advance(to: slideTime)
+    }
+
     mutating func release(_ releasedLane: Lane, at inputTime: TimeInterval) -> [GameEvent] {
         var events = advance(to: max(inputTime, time))
         if phase == .playing, let note = holding, note.lane == releasedLane {

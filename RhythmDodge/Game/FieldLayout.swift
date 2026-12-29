@@ -1,6 +1,8 @@
 import CoreGraphics
 
 struct FieldLayout: Equatable {
+    static let slideMargin = 0.2
+
     var size: CGSize
     var hitLine = HitLineHeight.normal
     var side = PlaySide.full
@@ -51,6 +53,15 @@ struct FieldLayout: Equatable {
         }
         let index = Int(((x - minX) / laneWidth).rounded(.down))
         return Lane(rawValue: min(max(index, 0), Lane.allCases.count - 1)) ?? .center
+    }
+
+    func slideLane(from lane: Lane, toX x: CGFloat) -> Lane? {
+        let margin = laneWidth * CGFloat(Self.slideMargin)
+        guard x < leadingX(of: lane) - margin || x > leadingX(of: lane) + laneWidth + margin else {
+            return nil
+        }
+        let reached = self.lane(atX: x)
+        return reached == lane ? nil : reached
     }
 
     func height(duration: Double, approachTime: Double) -> CGFloat {
