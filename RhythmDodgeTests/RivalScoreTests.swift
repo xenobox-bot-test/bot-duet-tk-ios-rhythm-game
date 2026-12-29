@@ -67,12 +67,12 @@ final class RivalScoreTests: XCTestCase {
         try withFlow { flow, store in
             let song = Song.library[1]
             XCTAssertNil(flow.rivalGap(for: song))
-            flow.save(rival: 1_000, for: song, difficulty: flow.difficulty)
-            XCTAssertEqual(flow.rivalGap(for: song), 1_000)
+            flow.save(rival: 5_000, for: song, difficulty: flow.difficulty)
+            XCTAssertEqual(flow.rivalGap(for: song), 5_000)
             var board = ScoreBoard()
             board.record(.perfect)
             _ = store.record(GameResult(song: song, difficulty: flow.difficulty, cleared: true, board: board))
-            XCTAssertEqual(flow.rivalGap(for: song), 1_000 - board.score)
+            XCTAssertEqual(flow.rivalGap(for: song), 5_000 - board.score)
             flow.save(rival: board.score, for: song, difficulty: flow.difficulty)
             XCTAssertNil(flow.rivalGap(for: song))
         }
