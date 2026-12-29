@@ -13,6 +13,7 @@ struct ScoreBoard: Equatable, Sendable {
     static let heartHealing = 15
     static let closeDodgePoints = 500
     static let holdPoints = 1000
+    static let shownCombo = 5
     static let milestoneInterval = 50
     static let feverTarget = 40
     static let feverDuration: TimeInterval = 8

@@ -169,6 +169,9 @@ struct SettingsView: View {
                         .accessibilityIdentifier("beat-lines")
                     Toggle("점수 숨기기", isOn: $settings.hidesScore)
                         .accessibilityIdentifier("hides-score")
+                    Toggle("콤보를 크게 보기", isOn: $settings.showsBigCombo)
+                        .disabled(settings.hidesScore)
+                        .accessibilityIdentifier("big-combo")
                     Picker("배경", selection: $settings.backdrop) {
                         ForEach(Backdrop.allCases) { backdrop in
                             Text(backdrop.title).tag(backdrop)

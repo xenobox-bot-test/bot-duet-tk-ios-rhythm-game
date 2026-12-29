@@ -49,7 +49,8 @@ struct GameView: View {
             side: settings.wrappedValue.playSide,
             noteColors: settings.wrappedValue.noteColors,
             showsTimingBar: settings.wrappedValue.showsTimingBar,
-            showsBeatLines: settings.wrappedValue.showsBeatLines
+            showsBeatLines: settings.wrappedValue.showsBeatLines,
+            showsBigCombo: settings.wrappedValue.showsBigCombo && !settings.wrappedValue.hidesScore
         )
         scene.onFinish = onFinish
         _scene = State(initialValue: scene)
