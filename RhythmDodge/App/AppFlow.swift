@@ -213,7 +213,8 @@ final class AppFlow {
             Song.library,
             isCleared: { isCleared($0) },
             level: { level(of: $0) },
-            plays: { stats.plays(of: $0) }
+            plays: { stats.plays(of: $0) },
+            recent: stats.recentSongIDs
         )
         return sorted.filter { isPinned($0) } + sorted.filter { !isPinned($0) }
     }
