@@ -11,10 +11,10 @@ enum PlayTip: CaseIterable, Sendable {
 
     var text: String {
         switch self {
-        case .dodge: "X 블록이 보이면 다음 원이 있는 레인으로 미리 옮겨 가세요"
+        case .dodge: "X 블록이 보이면 다음 노트가 있는 레인으로 미리 옮겨 가세요"
         case .hit: "노트가 몰려 보이면 설정에서 노트 속도를 올려 보세요"
-        case .hold: "꼬리가 있는 원은 꼬리가 끝날 때까지 떼지 마세요"
-        case .slower: "조금 서두르고 있어요. 원이 선에 닿을 때까지 기다려 보세요"
+        case .hold: "꼬리가 있는 노트는 꼬리가 끝날 때까지 떼지 마세요"
+        case .slower: "조금 서두르고 있어요. 노트가 선에 닿을 때까지 기다려 보세요"
         case .faster: "조금 늦고 있어요. 설정에서 박자마다 똑딱 소리를 켜고 따라 쳐 보세요"
         }
     }

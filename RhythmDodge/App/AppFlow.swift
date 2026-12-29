@@ -337,6 +337,10 @@ final class AppFlow {
         )
     }
 
+    var weakCourse: Course? {
+        WeakCourse.course(on: difficulty) { stats.averageAccuracy(of: $0, on: difficulty) }
+    }
+
     func timeCourse(minutes: Int, seed: UInt64 = .random(in: .min ... .max)) -> Course {
         TimeCourse.course(minutes: minutes, recent: Array(stats.recentSongIDs.prefix(3)), seed: seed)
     }

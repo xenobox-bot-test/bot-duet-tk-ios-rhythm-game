@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NoteGuideView: View {
     let colors: NoteColors
+    let shape: NoteShape
     let onPractice: (NoteGuide) -> Void
 
     var body: some View {
@@ -36,7 +37,7 @@ struct NoteGuideView: View {
 
     private func row(for guide: NoteGuide) -> some View {
         HStack(spacing: 14) {
-            NoteGuideIcon(guide: guide, color: colors.tone(for: guide.kind).color)
+            NoteGuideIcon(guide: guide, shape: shape, color: colors.tone(for: guide.kind).color)
                 .frame(width: 60, height: 52)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
@@ -64,6 +65,7 @@ struct NoteGuideView: View {
 
 private struct NoteGuideIcon: View {
     let guide: NoteGuide
+    let shape: NoteShape
     let color: Color
 
     private static let radius: CGFloat = 14
@@ -121,7 +123,7 @@ private struct NoteGuideIcon: View {
     }
 
     private func drawNote(at center: CGPoint, in context: inout GraphicsContext) {
-        let path = circle(at: center, radius: Self.radius)
+        let path = Path(shape.path(radius: Self.radius)).applying(CGAffineTransform(translationX: center.x, y: center.y))
         context.fill(path, with: .color(color.opacity(0.35)))
         context.stroke(path, with: .color(color), lineWidth: 2)
     }
