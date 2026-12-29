@@ -409,6 +409,7 @@ final class AppFlow {
         case .daily: startDaily(on: date)
         case .endless: startEndless()
         case .lastSong: start()
+        case .timeCourse(let minutes): start(timeCourse(minutes: minutes))
         }
     }
 
