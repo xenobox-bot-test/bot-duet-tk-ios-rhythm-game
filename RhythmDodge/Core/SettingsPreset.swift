@@ -36,7 +36,7 @@ enum SettingsPreset: String, CaseIterable, Identifiable, Sendable {
         let isExpert = self == .expert
         changed.noteSpeed = isEasy ? .slow : isExpert ? .fast : .normal
         changed.noteSize = isEasy ? .large : .normal
-        changed.countsIn = isEasy
+        changed.countsIn = isEasy || settings.countsIn
         changed.ticksOnBeats = isEasy
         changed.warnsBySound = isEasy
         changed.hidesScore = isFocused
