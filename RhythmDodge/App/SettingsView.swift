@@ -183,7 +183,7 @@ struct SettingsView: View {
                     Toggle("피버 모아 두기", isOn: $settings.savesFever)
                         .accessibilityIdentifier("saves-fever")
                 } footer: {
-                    Text("번개 게이지가 다 차도 바로 시작하지 않아요. 노트가 몰린 곳에서 누른 손가락을 위로 밀면 피버가 시작돼요. 그 전에 놓치면 게이지가 줄어요. 오늘의 도전과 둘이서 겨루기에서는 평소처럼 바로 시작해요.")
+                    Text("번개 게이지가 다 차도 바로 시작하지 않아요. 누른 손가락을 위로 밀면 피버가 시작돼요. 진행 바의 번개 표시가 노트가 가장 몰린 곳이에요. 그 전에 놓치면 게이지가 줄어요. 오늘의 도전과 둘이서 겨루기에서는 평소처럼 바로 시작해요.")
                 }
                 Section {
                     Toggle("움직임 줄이기", isOn: $settings.calmsMotion)

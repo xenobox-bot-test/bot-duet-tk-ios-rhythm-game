@@ -328,6 +328,10 @@ struct ResultView: View {
                     ("연속 Perfect", "\(result.board.bestPerfectStreak)"),
                     ("길게 누름", "\(result.board.completedHolds)")
                 )
+                row(
+                    ("피버", "\(result.board.fevers)번"),
+                    ("피버 보너스", "+\(result.board.feverPoints.formatted())")
+                )
             }
             .font(.subheadline)
             LaneAccuracyView(board: result.board)

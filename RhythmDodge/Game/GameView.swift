@@ -83,6 +83,7 @@ struct GameView: View {
                 progress: session.progress,
                 mistakes: session.mistakeMarks,
                 reachedBefore: session.reachedBefore,
+                feverSpot: session.feverSpot,
                 survival: session.survivalText,
                 watching: session.watching,
                 hidesScore: settings.hidesScore,

@@ -9,6 +9,7 @@ struct HUDView: View {
     let progress: Double
     let mistakes: [Double]
     let reachedBefore: Double?
+    let feverSpot: Double?
     let survival: String?
     let watching: Watching?
     let hidesScore: Bool
@@ -57,7 +58,12 @@ struct HUDView: View {
                 .minimumScaleFactor(0.8)
             }
             Group {
-                SongProgressBar(progress: progress, mistakes: mistakes, reachedBefore: reachedBefore)
+                SongProgressBar(
+                    progress: progress,
+                    mistakes: mistakes,
+                    reachedBefore: reachedBefore,
+                    feverSpot: feverSpot
+                )
                 if !hidesScore {
                     scoreRow
                 }
@@ -198,6 +204,7 @@ private struct SongProgressBar: View {
     let progress: Double
     let mistakes: [Double]
     let reachedBefore: Double?
+    let feverSpot: Double?
 
     private var hasPassed: Bool {
         reachedBefore.map { progress > $0 } ?? false
@@ -221,6 +228,12 @@ private struct SongProgressBar: View {
                         .font(.system(size: 10))
                         .foregroundStyle(hasPassed ? Color.yellow : .white)
                         .offset(x: proxy.size.width * reachedBefore, y: -9)
+                }
+                if let feverSpot {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.orange.opacity(progress > feverSpot ? 0.35 : 1))
+                        .offset(x: proxy.size.width * feverSpot - 4, y: 10)
                 }
             }
         }
