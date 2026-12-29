@@ -20,6 +20,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var turboCount: Int?
     private var hiddenCount: Int?
     private var shuffledCount: Int?
+    private var strictCount: Int?
     private var holdCount: Int?
     private var bonusCount: Int?
     private var perfectStreak: Int?
@@ -44,6 +45,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var shuffledClears: Int {
         shuffledCount ?? 0
+    }
+
+    var strictClears: Int {
+        strictCount ?? 0
     }
 
     var bestPerfectStreak: Int {
@@ -136,6 +141,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
         }
         if result.cleared, result.challenges.contains(.shuffled) {
             shuffledCount = shuffledClears + 1
+        }
+        if result.cleared, result.challenges.contains(.strict) {
+            strictCount = strictClears + 1
         }
         fullCombos += result.isFullCombo ? 1 : 0
     }

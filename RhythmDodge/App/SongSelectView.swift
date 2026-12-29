@@ -244,6 +244,7 @@ struct SongSelectView: View {
                         overview: flow.rankOverview(for: song),
                         badge: flow.comboBadge(for: song),
                         farthestPercent: flow.farthestPercent(for: song),
+                        rivalGap: flow.rivalGap(for: song),
                         isPinned: flow.isPinned(song),
                         isSelected: song == flow.song,
                         isPreviewing: song == flow.previewedSong
@@ -472,6 +473,7 @@ private struct SongRow: View {
     let overview: RankOverview
     let badge: ComboBadge?
     let farthestPercent: Int?
+    let rivalGap: Int?
     let isPinned: Bool
     let isSelected: Bool
     let isPreviewing: Bool
@@ -526,9 +528,9 @@ private struct SongRow: View {
                 Spacer()
                 if best > 0 {
                     VStack(alignment: .trailing, spacing: 4) {
-                        Text("최고 점수")
+                        Text(rivalGap.map { "친구까지 \($0.formatted())" } ?? "최고 점수")
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(rivalGap == nil ? Color.secondary : .orange)
                         Text(best, format: .number)
                             .font(.subheadline.bold())
                             .monospacedDigit()

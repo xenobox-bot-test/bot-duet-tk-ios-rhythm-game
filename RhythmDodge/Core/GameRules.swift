@@ -4,6 +4,11 @@ struct GameRules: Equatable, Sendable {
     var hidesNotes = false
     var startingHealth = ScoreBoard.maximumHealth
     var endsOnMistake = false
+    var isStrict = false
+
+    var window: JudgementWindow {
+        isStrict ? .strict : .standard
+    }
 
     func noteOpacity(at progress: Double) -> Double {
         guard hidesNotes else {

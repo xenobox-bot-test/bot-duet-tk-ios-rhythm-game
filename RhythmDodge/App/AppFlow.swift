@@ -247,13 +247,17 @@ final class AppFlow {
         selectionStore?.save(rival: score, for: song, difficulty: difficulty)
     }
 
+    func rivalGap(for song: Song) -> Int? {
+        rival(for: song, difficulty: difficulty)
+            .map { $0 - best(for: song) }
+            .flatMap { $0 > 0 ? $0 : nil }
+    }
+
     private var rivalTarget: FriendTarget? {
-        guard !settings.shufflesNotes,
-              let score = rival(for: song, difficulty: difficulty),
-              score > store.best(for: song, difficulty: difficulty) else {
+        guard !settings.shufflesNotes, rivalGap(for: song) != nil else {
             return nil
         }
-        return FriendTarget(score: score)
+        return rival(for: song, difficulty: difficulty).map { FriendTarget(score: $0) }
     }
 
     func level(of song: Song) -> Int {
@@ -627,6 +631,7 @@ final class AppFlow {
             case .hidden: session.rules.hidesNotes && selection.followsPlayerRules
             case .shuffled: selection.noteSeed != nil
             case .oneMistake: session.rules.endsOnMistake
+            case .strict: session.rules.isStrict
             }
         }
     }
@@ -866,6 +871,7 @@ final class AppFlow {
         var rules = selection.rules
         rules.endsOnMistake = settings.endsOnMistake && !isUnranked
         rules.hidesNotes = rules.hidesNotes || settings.hidesNotes && selection.followsPlayerRules
+        rules.isStrict = settings.judgesStrictly && selection.followsPlayerRules
         screen = .playing(
             makeSession(
                 chart: chart,
@@ -880,6 +886,7 @@ final class AppFlow {
                 ),
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
+                window: rules.window,
                 rules: rules,
                 endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
                 target: isUnranked && selection.duel == nil ? nil : selection.target,

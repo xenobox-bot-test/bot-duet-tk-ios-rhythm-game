@@ -13,6 +13,7 @@ enum TimingSide: String, Sendable {
 
 struct JudgementWindow: Equatable, Sendable {
     static let standard = JudgementWindow(perfect: 0.05, good: 0.12)
+    static let strict = JudgementWindow(perfect: 0.03, good: 0.08)
 
     let perfect: TimeInterval
     let good: TimeInterval
