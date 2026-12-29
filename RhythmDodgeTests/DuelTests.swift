@@ -181,6 +181,22 @@ final class DuelTests: XCTestCase {
         XCTAssertEqual(duel.outcomeText, "서연 최종 승리!")
     }
 
+    func testAFinishedDuelCanBeShared() {
+        var duel = Duel(song: Song.library[0], difficulty: .normal, names: DuelNames(typed: ["민준", "서연"]))
+        duel.add(result(3))
+        XCTAssertNil(duel.shareText)
+        duel.add(result(5))
+        let scores = [3, 5].map { result($0).board.score.formatted() }
+        XCTAssertEqual(
+            duel.shareText,
+            "Rhythm Dodge 둘이서 겨루기 · 네온 런 보통\n민준 \(scores[0]) : \(scores[1]) 서연\n서연 승리!"
+        )
+        duel = duel.rematch()
+        duel.add(result(6))
+        duel.add(result(1))
+        XCTAssertEqual(duel.shareText?.hasSuffix("서연 최종 승리!\n민준 0승 · 서연 2승"), true)
+    }
+
     func testNamesAreKeptForTheNextDuel() throws {
         let name = "duel-names-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

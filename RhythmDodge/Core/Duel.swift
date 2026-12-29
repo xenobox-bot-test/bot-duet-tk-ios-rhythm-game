@@ -97,6 +97,19 @@ struct Duel: Equatable, Sendable {
         return Self.players.map { "\(names[$0]) \(wins[$0, default: 0])승" }.joined(separator: " · ")
     }
 
+    var shareText: String? {
+        guard isFinished, let first = points(of: 1), let second = points(of: 2) else {
+            return nil
+        }
+        let lines = [
+            "Rhythm Dodge 둘이서 겨루기 · \(song.title) \(difficulty.title)",
+            "\(names[1]) \(first.formatted()) : \(second.formatted()) \(names[2])",
+            outcomeText,
+            seriesText
+        ]
+        return lines.compactMap { $0 }.joined(separator: "\n")
+    }
+
     func result(of player: Int) -> GameResult? {
         results.indices.first { ($0 == 0) == (player == firstPlayer) }.map { results[$0] }
     }

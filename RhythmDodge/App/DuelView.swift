@@ -141,11 +141,19 @@ struct DuelView: View {
             .foregroundStyle(.black)
             .accessibilityHint(duel.isFinished ? "이번에는 순서를 바꿔요" : "")
             .accessibilityIdentifier("duel-continue")
-            Button(action: onSelectSong) {
-                Text("곡 선택").frame(maxWidth: .infinity)
+            HStack(spacing: 12) {
+                Button(action: onSelectSong) {
+                    Text("곡 선택").frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier("duel-select-song")
+                if let shareText = duel.shareText {
+                    ShareLink(item: shareText) {
+                        Label("공유", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                    }
+                    .accessibilityIdentifier("duel-share")
+                }
             }
             .buttonStyle(.bordered)
-            .accessibilityIdentifier("duel-select-song")
         }
         .controlSize(.large)
     }

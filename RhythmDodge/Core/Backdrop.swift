@@ -13,6 +13,8 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
     case snow
     case petals
     case fireflies
+    case bubbles
+    case embers
     case plain
 
     var id: Self { self }
@@ -25,6 +27,8 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         case .snow: "눈"
         case .petals: "꽃잎"
         case .fireflies: "반딧불"
+        case .bubbles: "물방울"
+        case .embers: "불티"
         case .plain: "없음"
         }
     }
@@ -36,6 +40,8 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         case .snow: 40
         case .petals: 22
         case .fireflies: 24
+        case .bubbles: 20
+        case .embers: 30
         case .plain: 0
         }
     }
@@ -45,6 +51,8 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         case .rain: 6
         case .snow: 2
         case .petals: 2.5
+        case .bubbles: 1.8
+        case .embers: 3.5
         case .automatic, .stars, .fireflies, .plain: 1
         }
     }
@@ -54,18 +62,29 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         case .snow: 0.03
         case .petals: 0.06
         case .fireflies: 0.05
+        case .bubbles: 0.02
+        case .embers: 0.04
         case .automatic, .stars, .rain, .plain: 0
         }
     }
 
     var rises: Bool {
-        self == .fireflies
+        switch self {
+        case .fireflies, .bubbles, .embers: true
+        case .automatic, .stars, .rain, .snow, .petals, .plain: false
+        }
+    }
+
+    var isHollow: Bool {
+        self == .bubbles
     }
 
     var tone: Tone {
         switch self {
         case .petals: Tone(hue: 0.94, saturation: 0.35)
         case .fireflies: Tone(hue: 0.17, saturation: 0.6)
+        case .bubbles: Tone(hue: 0.52, saturation: 0.35)
+        case .embers: Tone(hue: 0.07, saturation: 0.7)
         case .automatic, .stars, .rain, .snow, .plain: Tone(hue: 0, saturation: 0)
         }
     }
@@ -89,6 +108,8 @@ enum Backdrop: String, CaseIterable, Codable, Identifiable, Sendable {
         case .snow: CGSize(width: 3 + 4 * depth, height: 3 + 4 * depth)
         case .petals: CGSize(width: 4 + 4 * depth, height: 7 + 7 * depth)
         case .fireflies: CGSize(width: 3 + 3 * depth, height: 3 + 3 * depth)
+        case .bubbles: CGSize(width: 8 + 14 * depth, height: 8 + 14 * depth)
+        case .embers: CGSize(width: 2 + 2 * depth, height: 3 + 4 * depth)
         }
     }
 }
@@ -98,7 +119,9 @@ extension Song {
         switch original?.id ?? id {
         case "summer-rain", "thunder": .rain
         case "carousel", "last-train", "cathedral": .snow
-        case "dawn-walk", "seaside": .petals
+        case "dawn-walk": .petals
+        case "seaside", "red-wave": .bubbles
+        case "fireworks", "market": .embers
         case "firefly": .fireflies
         default: .stars
         }

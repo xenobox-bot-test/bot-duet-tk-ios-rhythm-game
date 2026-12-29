@@ -110,13 +110,15 @@ final class GameScene: SKScene {
         glow.zPosition = -1
         hitLine.lineWidth = 3
         for (star, node) in zip(stars.stars, starNodes) {
-            node.fillColor = SKColor(
+            let color = SKColor(
                 hue: backdrop.tone.hue,
                 saturation: backdrop.tone.saturation,
                 brightness: 1,
                 alpha: 1
             )
-            node.strokeColor = .clear
+            node.fillColor = backdrop.isHollow ? color.withAlphaComponent(0.15) : color
+            node.strokeColor = backdrop.isHollow ? color : .clear
+            node.lineWidth = 1.5
             node.alpha = 0.15 + 0.35 * star.depth
             node.zPosition = -2
             field.addChild(node)
