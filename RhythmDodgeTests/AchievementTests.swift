@@ -123,6 +123,20 @@ final class AchievementTests: XCTestCase {
         }
     }
 
+    func testTenFullMissionDaysAndFiveStrictClearsAreRewarded() {
+        var stats = PlayerStats()
+        (0..<9).forEach { _ in stats.addMissionDay() }
+        XCTAssertFalse(Achievement.earned(with: stats, PlayerProgress()).contains(.missionDays))
+        stats.addMissionDay()
+        XCTAssertTrue(Achievement.earned(with: stats, PlayerProgress()).contains(.missionDays))
+        var result = GameResult(song: Song.library[0], difficulty: .easy, cleared: true, board: ScoreBoard())
+        result.challenges = [.strict]
+        (0..<4).forEach { _ in stats.add(result, seconds: 1) }
+        XCTAssertFalse(Achievement.earned(with: stats, PlayerProgress()).contains(.strict))
+        stats.add(result, seconds: 1)
+        XCTAssertTrue(Achievement.earned(with: stats, PlayerProgress()).contains(.strict))
+    }
+
     func testAHundredComboIsPossible() {
         let longest = Song.library.map { song in
             Chart(song: song, difficulty: .hard).notes.filter(\.kind.isHittable).count

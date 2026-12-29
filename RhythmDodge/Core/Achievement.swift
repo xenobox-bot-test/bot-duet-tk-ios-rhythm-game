@@ -23,6 +23,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case holds
     case bonusNotes
     case strict
+    case missionDays
 
     var id: String { rawValue }
 
@@ -52,6 +53,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .holds: "끝까지 꾹"
         case .bonusNotes: "보물찾기"
         case .strict: "빈틈없는 손끝"
+        case .missionDays: "하루를 꽉 채워"
         }
     }
 
@@ -81,6 +83,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .holds: "길게 200번 누르기"
         case .bonusNotes: "하트·방패·번개 150개 치기"
         case .strict: "엄격한 판정으로 5번 클리어"
+        case .missionDays: "하루 미션을 모두 끝낸 날 10일"
         }
     }
 
@@ -110,6 +113,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .holds: "hand.point.up.left.fill"
         case .bonusNotes: "gift.fill"
         case .strict: "ruler.fill"
+        case .missionDays: "checklist.checked"
         }
     }
 
@@ -119,7 +123,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .turbos, .hiddens: 15
         case .topRanks, .strict: 5
         case .streak: 7
-        case .flawless, .courses, .shuffled: 10
+        case .flawless, .courses, .shuffled, .missionDays: 10
         case .fevers: 30
         case .endless: 60
         case .endurance: 180
@@ -153,6 +157,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .holds: stats.holds
         case .bonusNotes: stats.bonusNotes
         case .strict: stats.strictClears
+        case .missionDays: stats.missionDays
         }
         return min(count, target)
     }
