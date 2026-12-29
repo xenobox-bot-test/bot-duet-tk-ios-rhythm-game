@@ -2,11 +2,13 @@ import SwiftUI
 
 struct SongSelectView: View {
     @Bindable var flow: AppFlow
+    let onRestore: (Data) -> Void
     @State private var showsSettings = false
     @State private var showsSkins = false
     @State private var showsStats = false
     @State private var wantsCalibration = false
     @State private var chosenGuide: NoteGuide?
+    @State private var chosenBackup: Data?
     @State private var showsCourses = false
     @State private var chosenCourse: Course?
     @State private var showsWordSong = false
@@ -78,6 +80,8 @@ struct SongSelectView: View {
                 wantsCalibration = true
             } onPractice: {
                 chosenGuide = $0
+            } onRestore: {
+                chosenBackup = $0
             }
         }
     }
@@ -112,6 +116,11 @@ struct SongSelectView: View {
     }
 
     private func startChosenPractice() {
+        if let data = chosenBackup {
+            chosenBackup = nil
+            onRestore(data)
+            return
+        }
         if let guide = chosenGuide {
             chosenGuide = nil
             flow.startPractice(of: guide)

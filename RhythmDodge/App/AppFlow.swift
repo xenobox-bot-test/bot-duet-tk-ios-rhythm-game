@@ -770,6 +770,11 @@ final class AppFlow {
         bestRank(for: song) == nil ? store.farthestPercent(for: song, difficulty: difficulty) : nil
     }
 
+    func resetReminders(now: Date = .now) {
+        reminders?.replace(with: [])
+        refreshReminders(now: now)
+    }
+
     func refreshReminders(now: Date = .now) {
         guard settings.remindsDaily else {
             return

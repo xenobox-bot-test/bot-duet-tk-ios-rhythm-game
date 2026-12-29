@@ -1,19 +1,33 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var flow = AppFlow(
-        selectionStore: SelectionStore(),
-        reminders: LiveReminderCenter(),
-        preview: LiveSongPreview(),
-        makeFeedback: { LiveFeedback(song: $0, settings: $1) }
-    )
+    @State private var flow = RootView.makeFlow()
+
+    private static func makeFlow() -> AppFlow {
+        AppFlow(
+            selectionStore: SelectionStore(),
+            reminders: LiveReminderCenter(),
+            preview: LiveSongPreview(),
+            makeFeedback: { LiveFeedback(song: $0, settings: $1) }
+        )
+    }
+
+    private func restore(_ data: Data) {
+        guard let backup = Backup(data: data) else {
+            return
+        }
+        flow.showSelection()
+        backup.restore()
+        flow = Self.makeFlow()
+        flow.resetReminders()
+    }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             switch flow.screen {
             case .select:
-                SongSelectView(flow: flow)
+                SongSelectView(flow: flow, onRestore: restore)
             case .playing(let session):
                 GameView(
                     session: session,
