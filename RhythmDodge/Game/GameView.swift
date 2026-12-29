@@ -43,6 +43,7 @@ struct GameView: View {
             backdrop: backdrop ?? settings.wrappedValue.backdrop,
             backdropLight: settings.wrappedValue.backdropLight,
             noteSize: settings.wrappedValue.noteSize,
+            playerSize: settings.wrappedValue.playerSize,
             hitEffect: settings.wrappedValue.hitEffect,
             judgementText: settings.wrappedValue.judgementText,
             hitLine: settings.wrappedValue.hitLine,
@@ -136,6 +137,12 @@ private struct IntroBanner: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+            if let memo = intro.memo {
+                Label(memo, systemImage: "note.text")
+                    .font(.subheadline.bold())
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("song-memo")
+            }
             if let hint = intro.hint {
                 Label(hint, systemImage: "lightbulb.fill")
                     .font(.headline)

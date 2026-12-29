@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SkinPickerView: View {
-    let flow: AppFlow
+    @Bindable var flow: AppFlow
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -58,6 +58,13 @@ struct SkinPickerView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("tint-hint")
+            Picker("플레이어 크기", selection: $flow.settings.playerSize) {
+                ForEach(PlayerSize.allCases) { size in
+                    Text(size.title).tag(size)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("player-size")
         }
     }
 }

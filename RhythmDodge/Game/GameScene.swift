@@ -52,6 +52,7 @@ final class GameScene: SKScene {
         backdrop: Backdrop = .stars,
         backdropLight light: BackdropLight = .normal,
         noteSize: NoteSize = .normal,
+        playerSize: PlayerSize = .normal,
         hitEffect: HitEffect = .ring,
         judgementText: JudgementText = .all,
         hitLine lineHeight: HitLineHeight = .normal,
@@ -99,6 +100,7 @@ final class GameScene: SKScene {
         player.lineWidth = 3
         player.glowWidth = 4
         player.zPosition = 3
+        player.setScale(playerSize.scale)
         shield.strokeColor = noteColors.shield.skColor
         shield.fillColor = noteColors.shield.skColor.withAlphaComponent(0.15)
         shield.lineWidth = 3
@@ -212,6 +214,10 @@ final class GameScene: SKScene {
 
     var auraColor: UIColor {
         aura.color
+    }
+
+    var playerScale: CGFloat {
+        player.xScale
     }
 
     var playerColor: UIColor {
@@ -428,6 +434,7 @@ private extension GameScene {
         }
         for index in 0..<3 {
             let ghost = SKShapeNode(path: path)
+            ghost.setScale(player.xScale)
             let part = CGFloat(index) / 3
             ghost.name = "trail"
             ghost.position = CGPoint(x: start.x + (layout.x(of: shownLane) - start.x) * part, y: start.y)

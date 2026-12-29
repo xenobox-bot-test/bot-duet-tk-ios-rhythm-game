@@ -8,6 +8,9 @@ struct StatsView: View {
     let tint: PlayerTint
     let rival: (Song, Difficulty) -> Int?
     let onRival: (Song, Difficulty, Int?) -> Void
+    let memo: (Song) -> String?
+    let onMemo: (Song, String) -> Void
+    let onPractice: (PracticePart) -> Void
     @Binding var weeklyGoal: WeeklyGoal
     @State private var card: Image?
     @State private var pasteResult = "친구가 공유한 결과 글을 복사한 뒤 눌러 보세요"
@@ -58,7 +61,7 @@ struct StatsView: View {
                 .accessibilityIdentifier("stats-level")
                 shareLink
             } footer: {
-                Text("Perfect 1, 클리어 30, 풀콤보 50, 피버 20, 미션 \(PlayerLevel.missionReward), 아슬아슬하게 피하기 2씩 경험치가 쌓여요.")
+                Text("Perfect 1, 클리어 30, 풀콤보 50, 피버 20, 미션 \(PlayerLevel.missionReward)(하루 미션을 모두 끝내면 \(PlayerLevel.missionBonus) 더), 아슬아슬하게 피하기 2씩 경험치가 쌓여요.")
             }
             Section {
                 row("플레이한 판", "\(stats.plays.formatted())판", icon: "play.fill")
@@ -148,10 +151,12 @@ struct StatsView: View {
                 row("노트 숨기고 클리어", "\(stats.hiddenClears.formatted())번", icon: "eye.slash.fill")
                 row("엄격한 판정으로 클리어", "\(stats.strictClears.formatted())번", icon: "ruler.fill")
                 row("노트 섞고 클리어", "\(stats.shuffledClears.formatted())번", icon: "shuffle")
+                row("미션을 모두 끝낸 날", "\(stats.missionDays.formatted())일", icon: "checklist.checked")
                 row("끝낸 미션", "\(stats.missions.formatted())개", icon: "checklist")
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
             }
+            recentPlays
             Section("친구와 겨루기") {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
@@ -178,7 +183,13 @@ struct StatsView: View {
                             plays: stats.plays(of: record.song),
                             trend: { stats.trend(of: $0, on: $1) },
                             rival: rival,
-                            onRival: onRival
+                            onRival: onRival,
+                            memo: memo(record.song) ?? "",
+                            onMemo: { onMemo(record.song, $0) },
+                            onPractice: {
+                                onPractice($0)
+                                dismiss()
+                            }
                         )
                     } label: {
                         HStack {
@@ -193,6 +204,34 @@ struct StatsView: View {
             Section("업적 \(Achievement.earned(with: stats, progress).count)/\(Achievement.allCases.count)") {
                 ForEach(Achievement.allCases) { achievement in
                     row(for: achievement)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var recentPlays: some View {
+        if !stats.recentPlays.isEmpty {
+            Section("최근에 한 판") {
+                ForEach(Array(stats.recentPlays.enumerated()), id: \.offset) { _, play in
+                    HStack(spacing: 14) {
+                        Text(play.rank)
+                            .font(.title3.bold())
+                            .foregroundStyle(play.rank == GameResult.Rank.s.rawValue ? Color.yellow : Color.accentColor)
+                            .frame(width: 24)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(play.title)
+                            Text(play.detail)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(play.date, format: .dateTime.month().day())
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .monospacedDigit()
+                    .accessibilityElement(children: .combine)
                 }
             }
         }

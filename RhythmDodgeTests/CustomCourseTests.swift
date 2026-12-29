@@ -67,7 +67,12 @@ final class CustomCourseTests: XCTestCase {
     func testTheCourseIsRememberedAndPlayedInOrder() throws {
         try withDefaults { defaults in
             let ids = [Song.library[3].id, Song.library[1].id, Song.library[0].id]
-            makeFlow(defaults).makeCustomCourse(of: ids)
+            makeFlow(defaults).makeCustomCourse(of: ids, name: " 출근길 ")
+            XCTAssertEqual(makeFlow(defaults).customCourseName, " 출근길 ")
+            XCTAssertEqual(CustomCourse.title(from: makeFlow(defaults).customCourseName), "출근길")
+            XCTAssertEqual(CustomCourse.title(from: "  "), CustomCourse.defaultTitle)
+            XCTAssertEqual(CustomCourse.title(from: String(repeating: "가", count: 30)).count, CustomCourse.longestTitle)
+            XCTAssertEqual(CustomCourse.course(with: ids, name: "산책")?.id, CustomCourse.course(with: ids)?.id)
             let flow = makeFlow(defaults)
             XCTAssertEqual(flow.customSongIDs, ids)
             let course = try XCTUnwrap(CustomCourse.course(with: flow.customSongIDs))

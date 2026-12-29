@@ -77,7 +77,9 @@ struct RootView: View {
                     onSelectSong: { flow.showSelection() },
                     onPracticeSection: { flow.startSection(at: $0) },
                     onPracticeLane: { flow.practiceWeakLane() },
-                    onPlayWholeSong: { flow.startWholeSong() }
+                    onPlayWholeSong: { flow.startWholeSong() },
+                    memo: flow.memo(for: result.song),
+                    onMemo: result.canKeepMemo ? { flow.save(memo: $0, for: result.song) } : nil
                 )
             case .course(let run):
                 CourseResultView(

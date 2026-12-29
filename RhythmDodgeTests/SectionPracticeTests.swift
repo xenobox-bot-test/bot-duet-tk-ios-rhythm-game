@@ -98,6 +98,41 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
+    func testAnyPartOfASongCanBePractised() throws {
+        let song = Song.library[4]
+        let parts = PracticePart.parts(of: song, .hard)
+        XCTAssertEqual(parts.count, PracticePart.count)
+        XCTAssertEqual(parts[0].title, "처음부터")
+        XCTAssertEqual(parts[0].start, 0)
+        XCTAssertTrue(parts[1].title.hasSuffix("부터"))
+        XCTAssertLessThan(parts[5].start, song.length)
+        try withFlow { flow, store in
+            let chosen = flow.song
+            flow.practice(parts[3])
+            let session = try game(in: flow)
+            XCTAssertTrue(session.neverFails)
+            XCTAssertEqual(session.startTime, parts[3].start - session.chart.approachTime, accuracy: 0.001)
+            XCTAssertGreaterThanOrEqual(try XCTUnwrap(session.chart.notes.first).time, parts[3].start)
+            _ = session.frame(at: 0)
+            _ = session.frame(at: session.chart.duration)
+            flow.finish(cleared: true)
+            let practice = try outcome(in: flow)
+            XCTAssertTrue(practice.isSection)
+            XCTAssertEqual(practice.song, song)
+            XCTAssertEqual(practice.difficulty, .hard)
+            XCTAssertEqual(store.best(for: song, difficulty: .hard), 0)
+            XCTAssertEqual(flow.song, chosen)
+        }
+    }
+
+    func testEveryPartHasNotesToPlay() {
+        for song in Song.library {
+            for part in PracticePart.parts(of: song, .easy) {
+                XCTAssertFalse(Chart(song: song, difficulty: .easy).section(from: part.start).notes.isEmpty)
+            }
+        }
+    }
+
     func testAPausedGameCanTurnIntoPractice() throws {
         try withFlow { flow, store in
             flow.start(autoPlays: true)

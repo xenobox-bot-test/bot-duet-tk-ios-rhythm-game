@@ -2,16 +2,26 @@ import SwiftUI
 
 struct CustomCourseView: View {
     @State private var songIDs: [String]
-    private let onSave: ([String]) -> Void
+    @State private var name: String
+    private let onSave: ([String], String) -> Void
     @Environment(\.dismiss) private var dismiss
 
-    init(songIDs: [String], onSave: @escaping ([String]) -> Void) {
+    init(songIDs: [String], name: String, onSave: @escaping ([String], String) -> Void) {
         _songIDs = State(initialValue: songIDs)
+        _name = State(initialValue: name)
         self.onSave = onSave
     }
 
     var body: some View {
         List {
+            Section {
+                TextField(CustomCourse.defaultTitle, text: $name)
+                    .submitLabel(.done)
+                    .accessibilityLabel("코스 이름")
+                    .accessibilityIdentifier("custom-name")
+            } header: {
+                Text("이름")
+            }
             Section {
                 ForEach(Song.library) { song in
                     row(for: song)
@@ -23,12 +33,13 @@ struct CustomCourseView: View {
                 Text("고른 순서대로 이어서 해요. 최고 점수는 곡과 순서마다 따로 남아요.")
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle("나만의 코스")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("저장") {
-                    onSave(songIDs)
+                    onSave(songIDs, name)
                     dismiss()
                 }
                 .disabled(CustomCourse.course(with: songIDs) == nil)

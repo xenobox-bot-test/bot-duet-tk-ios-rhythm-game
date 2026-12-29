@@ -44,6 +44,24 @@ final class PlayCountTests: XCTestCase {
         XCTAssertNil(stats.averageAccuracy(on: .normal))
     }
 
+    func testTheLatestPlaysAreListedFirst() throws {
+        var stats = PlayerStats()
+        XCTAssertEqual(stats.recentPlays, [])
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        for index in 0..<12 {
+            let song = Song.library[index]
+            stats.remember(result(song, cleared: index != 11), on: start.addingTimeInterval(Double(index) * 60))
+        }
+        XCTAssertEqual(stats.recentPlays.count, RecentPlay.limit)
+        let latest = try XCTUnwrap(stats.recentPlays.first)
+        XCTAssertEqual(latest.title, "\(Song.library[11].title) · 쉬움")
+        XCTAssertEqual(latest.rank, "F")
+        XCTAssertEqual(latest.date, start.addingTimeInterval(660))
+        XCTAssertEqual(stats.recentPlays.last?.title, "\(Song.library[2].title) · 쉬움")
+        let saved = try JSONDecoder().decode(PlayerStats.self, from: JSONEncoder().encode(stats))
+        XCTAssertEqual(saved.recentPlays, stats.recentPlays)
+    }
+
     func testTheListCanStartWithTheLatestSong() throws {
         var stats = PlayerStats()
         XCTAssertEqual(stats.recentSongIDs, [])

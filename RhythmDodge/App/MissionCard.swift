@@ -10,7 +10,7 @@ struct MissionCard: View {
                 Text("오늘의 미션")
                     .font(.headline)
                 Spacer()
-                Text("하나에 경험치 \(PlayerLevel.missionReward)")
+                Text("하나에 경험치 \(PlayerLevel.missionReward) · 모두 끝내면 +\(PlayerLevel.missionBonus)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

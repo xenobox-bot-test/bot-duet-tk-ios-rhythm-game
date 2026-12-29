@@ -87,8 +87,10 @@ final class AppFlow {
     private(set) var pinnedSongIDs: Set<String>
     private(set) var recentWords: [String]
     private(set) var customSongIDs: [String]
+    private(set) var customCourseName: String
     private(set) var duelNames: DuelNames
     private(set) var duelLength: DuelLength
+    private var memos: [String: String]
 
     var songOrder: SongOrder {
         didSet {
@@ -169,8 +171,10 @@ final class AppFlow {
         pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
         recentWords = selectionStore?.recentWords ?? []
         customSongIDs = selectionStore?.customSongIDs ?? []
+        customCourseName = selectionStore?.customCourseName ?? ""
         duelNames = selectionStore?.duelNames ?? DuelNames()
         duelLength = selectionStore?.duelLength ?? .two
+        memos = selectionStore?.memos ?? [:]
         songOrder = selectionStore?.songOrder ?? .standard
         self.reminders = reminders
         self.preview = preview
@@ -244,6 +248,15 @@ final class AppFlow {
 
     func rival(for song: Song, difficulty: Difficulty) -> Int? {
         selectionStore?.rival(for: song, difficulty: difficulty)
+    }
+
+    func memo(for song: Song) -> String? {
+        memos[(song.original ?? song).id]
+    }
+
+    func save(memo text: String, for song: Song) {
+        memos[(song.original ?? song).id] = SongMemo.cleaned(text)
+        selectionStore?.save(memos: memos)
     }
 
     func save(rival score: Int?, for song: Song, difficulty: Difficulty) {
@@ -374,7 +387,9 @@ final class AppFlow {
         )
     }
 
-    func makeCustomCourse(of songIDs: [String]) {
+    func makeCustomCourse(of songIDs: [String], name: String = "") {
+        customCourseName = name
+        selectionStore?.save(customCourseName: name)
         customSongIDs = songIDs
         selectionStore?.save(customSongIDs: songIDs)
     }
@@ -414,6 +429,12 @@ final class AppFlow {
         }
         section.sectionStart = start
         section.rate = rate
+        play(section, autoPlays: false)
+    }
+
+    func practice(_ part: PracticePart) {
+        var section = Selection(song: part.song, difficulty: part.difficulty)
+        section.sectionStart = part.start
         play(section, autoPlays: false)
     }
 
@@ -845,10 +866,15 @@ final class AppFlow {
         stats.add(result, seconds: seconds)
         let hadReachedGoal = settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         stats.addPlay(on: date)
+        stats.remember(result, on: date)
         result.reachesWeeklyGoal = !hadReachedGoal
             && settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
         stats.addMissions(result.finishedMissions.count)
+        if !result.finishedMissions.isEmpty, missions(on: date).allSatisfy(\.isDone) {
+            result.finishesAllMissions = true
+            stats.addMissionDay()
+        }
         statsStore.save(stats)
         result.newLevel = level.number > before.number ? level : nil
     }
@@ -900,7 +926,8 @@ final class AppFlow {
                 intro: GameSession.Intro(
                     title: selection.song.title,
                     detail: rules.endsOnMistake ? "한 번 틀리면 끝! 풀콤보에 도전해요" : selection.introDetail,
-                    hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart)
+                    hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart),
+                    memo: selection.isDemo || selection.duel != nil ? nil : memo(for: selection.song)
                 ),
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,

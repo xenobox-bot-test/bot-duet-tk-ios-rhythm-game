@@ -75,6 +75,7 @@ struct GameResult: Equatable, Sendable {
     var newAchievements: [Achievement] = []
     var closeAchievement: AchievementProgress?
     var finishedMissions: [DailyMission] = []
+    var finishesAllMissions = false
     var newLevel: PlayerLevel?
     var usualAccuracy: Double?
     var target: FriendTarget?
@@ -89,6 +90,11 @@ struct GameResult: Equatable, Sendable {
             return "\(Endless.timeText(survivedSeconds)) 버텼어요"
         }
         return cleared ? "클리어" : "실패"
+    }
+
+    var canKeepMemo: Bool {
+        let original = song.original ?? song
+        return Song.library.contains { $0.id == original.id }
     }
 
     var subtitle: String {
@@ -139,7 +145,7 @@ struct GameResult: Equatable, Sendable {
     }
 
     var rewardText: String? {
-        let reward = Achievement.rewardText(for: newAchievements, unlockedSkins, missions: finishedMissions)
+        let reward = Achievement.rewardText(for: newAchievements, unlockedSkins, missions: finishedMissions, finishesAll: finishesAllMissions)
         guard reachesWeeklyGoal else {
             return reward
         }
