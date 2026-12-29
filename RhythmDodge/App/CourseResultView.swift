@@ -2,9 +2,12 @@ import SwiftUI
 
 struct CourseResultView: View {
     let run: CourseRun
+    let onContinue: () -> Void
     let onRetry: () -> Void
     let onPractice: (Song) -> Void
     let onSelectSong: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
+    @Environment(\.calmsMotion) private var calmsMotion
 
     var body: some View {
         ScrollView {
@@ -18,6 +21,11 @@ struct CourseResultView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
                 .background(.black)
+        }
+        .overlay {
+            if run.countsAsClear, !systemReducesMotion, !calmsMotion {
+                ConfettiView(confetti: Confetti(count: 80, seed: UInt64(run.total)))
+            }
         }
     }
 
@@ -38,6 +46,12 @@ struct CourseResultView: View {
             Text(run.recordText)
                 .font(.headline)
                 .foregroundStyle(run.isNewRecord ? Color.accentColor : .secondary)
+            if let accuracy = run.averageAccuracy {
+                Text("평균 정확도 \(accuracy.formatted(.percent.precision(.fractionLength(1))))")
+                    .font(.subheadline.bold())
+                    .monospacedDigit()
+                    .accessibilityIdentifier("course-accuracy")
+            }
             if let level = run.newLevel {
                 Label("레벨 업! \(level.text)", systemImage: "arrow.up.circle.fill")
                     .font(.subheadline.bold())
@@ -94,6 +108,14 @@ struct CourseResultView: View {
                     .font(.subheadline.bold())
             }
             .accessibilityIdentifier("course-share")
+            if run.canContinue {
+                Button(action: onContinue) {
+                    Text("실패한 곡부터 이어서 하기").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityHint("체력을 채우고 이어서 해요. 코스 점수는 남지 않아요")
+                .accessibilityIdentifier("course-continue")
+            }
             Button(action: onRetry) {
                 Text("코스 다시 하기").frame(maxWidth: .infinity)
             }

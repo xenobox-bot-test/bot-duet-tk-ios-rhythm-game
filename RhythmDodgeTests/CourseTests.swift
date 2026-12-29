@@ -152,6 +152,50 @@ final class CourseTests: XCTestCase {
         }
     }
 
+    func testAFailedCourseCanGoOnWithoutARecord() throws {
+        try withFlow { flow, store in
+            let course = Course.library[1]
+            flow.start(course, autoPlays: true)
+            try playToTheEnd(flow)
+            flow.finish(cleared: false)
+            let failed = try outcome(in: flow)
+            XCTAssertTrue(failed.canContinue)
+            flow.continueCourse()
+            let session = try game(in: flow)
+            XCTAssertEqual(session.intro?.title, course.songs[1].title)
+            XCTAssertEqual(session.board.health, ScoreBoard.maximumHealth)
+            flow.finish(cleared: true)
+            flow.finish(cleared: true)
+            let run = try outcome(in: flow)
+            XCTAssertTrue(run.isCleared)
+            XCTAssertEqual(run.continues, 1)
+            XCTAssertFalse(run.countsAsClear)
+            XCTAssertFalse(run.canContinue)
+            XCTAssertFalse(run.isNewRecord)
+            XCTAssertEqual(run.recordText, "1번 이어서 완주 · 기록 안 됨")
+            XCTAssertTrue(run.shareText.hasSuffix("1번 이어 하기"))
+            XCTAssertEqual(store.best(for: course, difficulty: run.difficulty), 0)
+            XCTAssertEqual(flow.stats.courseClears, 0)
+            flow.continueCourse()
+            XCTAssertEqual(try outcome(in: flow), run)
+            flow.restart()
+            XCTAssertEqual(try game(in: flow).intro?.title, course.songs[0].title)
+            flow.showSelection()
+        }
+    }
+
+    func testTheAverageAccuracyCoversEverySong() throws {
+        var run = CourseRun(course: Course.library[0], difficulty: .normal)
+        XCTAssertNil(run.averageAccuracy)
+        for misses in [0, 10] {
+            var board = ScoreBoard()
+            (0..<10).forEach { _ in board.record(.perfect, offset: 0) }
+            (0..<misses).forEach { _ in board.record(.miss) }
+            run.add(GameResult(song: run.course.songs[0], difficulty: .normal, cleared: true, board: board))
+        }
+        XCTAssertEqual(try XCTUnwrap(run.averageAccuracy), 0.75, accuracy: 0.0001)
+    }
+
     func testPlayingWithoutFailingIsNotRecorded() throws {
         try withFlow { flow, store in
             flow.settings.neverFails = true

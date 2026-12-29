@@ -117,7 +117,7 @@ struct HighScoreStore {
     }
 
     func record(_ run: CourseRun) -> Bool {
-        guard run.course.keepsRecord, run.isCleared, !run.isUnranked, run.total > best(for: run.course, difficulty: run.difficulty) else {
+        guard run.course.keepsRecord, run.countsAsClear, run.total > best(for: run.course, difficulty: run.difficulty) else {
             return false
         }
         defaults.set(run.total, forKey: key(run.course, run.difficulty))

@@ -40,6 +40,8 @@ struct CourseRun: Equatable, Sendable {
     let course: Course
     let difficulty: Difficulty
     private(set) var results: [GameResult] = []
+    private(set) var continues = 0
+    private var isRested = false
     var best = 0
     var isNewRecord = false
     var courseAchievements: [Achievement] = []
@@ -59,6 +61,29 @@ struct CourseRun: Equatable, Sendable {
 
     var isUnranked: Bool {
         results.contains(where: \.isUnranked)
+    }
+
+    var countsAsClear: Bool {
+        isCleared && !isUnranked && continues == 0
+    }
+
+    var canContinue: Bool {
+        results.last?.cleared == false
+    }
+
+    func continued() -> CourseRun {
+        guard canContinue else {
+            return self
+        }
+        var run = self
+        run.results.removeLast()
+        run.continues += 1
+        run.isRested = true
+        return run
+    }
+
+    var averageAccuracy: Double? {
+        results.isEmpty ? nil : results.reduce(0) { $0 + $1.board.accuracy } / Double(results.count)
     }
 
     var rewardText: String? {
@@ -82,7 +107,7 @@ struct CourseRun: Equatable, Sendable {
     }
 
     var health: Int {
-        guard let last = results.last else {
+        guard !isRested, let last = results.last else {
             return ScoreBoard.maximumHealth
         }
         return min(last.board.health + Self.restHealing, ScoreBoard.maximumHealth)
@@ -103,6 +128,9 @@ struct CourseRun: Equatable, Sendable {
         if isUnranked {
             return "실패 없이 하기 · 기록 안 됨"
         }
+        if continues > 0 {
+            return isCleared ? "\(continues)번 이어서 완주 · 기록 안 됨" : "이어서 하는 중 · 기록 안 됨"
+        }
         if !course.keepsRecord {
             return isCleared ? "\(course.title) 완주!" : "다음에는 끝까지 가 봐요"
         }
@@ -118,7 +146,10 @@ struct CourseRun: Equatable, Sendable {
             .joined(separator: ", ")
         let outcome = isCleared ? "완주" : "\(results.filter(\.cleared).count)/\(course.songs.count)곡"
         let text = "Rhythm Dodge \(course.title)(\(difficulty.title)) \(outcome) · \(total.formatted())점 · \(songs)"
-        return isUnranked ? "\(text) · 실패 없이 하기" : text
+        if isUnranked {
+            return "\(text) · 실패 없이 하기"
+        }
+        return continues > 0 ? "\(text) · \(continues)번 이어 하기" : text
     }
 
     var weakestSong: Song? {
@@ -132,5 +163,6 @@ struct CourseRun: Equatable, Sendable {
 
     mutating func add(_ result: GameResult) {
         results.append(result)
+        isRested = false
     }
 }

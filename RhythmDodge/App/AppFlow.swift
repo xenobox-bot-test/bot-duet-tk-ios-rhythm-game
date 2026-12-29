@@ -418,6 +418,17 @@ final class AppFlow {
         }
     }
 
+    func continueCourse() {
+        guard case .course(let run) = screen, run.canContinue else {
+            return
+        }
+        let next = run.continued()
+        guard let song = next.nextSong else {
+            return
+        }
+        play(Selection(song: song, difficulty: next.difficulty, course: next), autoPlays: false)
+    }
+
     func restart() {
         guard replayedResult == nil else {
             leaveGame()
@@ -585,6 +596,12 @@ final class AppFlow {
         )
     }
 
+    func adapt(to output: AudioOutput) {
+        if settings.audioOutput != output {
+            settings.use(output)
+        }
+    }
+
     func applyCalibration() {
         guard case .calibration(let calibration) = screen, case .measured(let offset) = calibration.outcome else {
             return
@@ -713,7 +730,7 @@ final class AppFlow {
             return
         }
         run.isNewRecord = store.record(run)
-        if run.isCleared, !run.isUnranked {
+        if run.countsAsClear {
             let earned = achievements
             stats.addCourseClear()
             statsStore.save(stats)

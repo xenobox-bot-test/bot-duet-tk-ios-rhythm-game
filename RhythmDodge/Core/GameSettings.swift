@@ -56,6 +56,8 @@ struct GameSettings: Codable, Equatable, Sendable {
     var reminderHour = 20
     var weeklyGoal = WeeklyGoal.off
     private(set) var inputOffsetMilliseconds = 0
+    private(set) var audioOutput = AudioOutput.phone
+    private var savedOffsets: [String: Int] = [:]
     private(set) var musicPercent = 100
     private(set) var effectsPercent = 100
 
@@ -89,8 +91,19 @@ struct GameSettings: Codable, Equatable, Sendable {
         inputOffsetMilliseconds = min(max(stepped, Self.offsetRange.lowerBound), Self.offsetRange.upperBound)
     }
 
+    mutating func use(_ output: AudioOutput) {
+        guard output != audioOutput else {
+            return
+        }
+        savedOffsets[audioOutput.rawValue] = inputOffsetMilliseconds
+        audioOutput = output
+        setInputOffset(milliseconds: savedOffsets[output.rawValue] ?? inputOffsetMilliseconds)
+    }
+
     var restored: GameSettings {
         var fresh = GameSettings()
+        fresh.audioOutput = audioOutput
+        fresh.savedOffsets = savedOffsets
         fresh.setInputOffset(milliseconds: inputOffsetMilliseconds)
         fresh.remindsDaily = remindsDaily
         fresh.reminderHour = reminderHour
@@ -148,6 +161,8 @@ extension GameSettings {
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily
         reminderHour = try values.decodeIfPresent(Int.self, forKey: .reminderHour) ?? reminderHour
         weeklyGoal = (try? values.decodeIfPresent(WeeklyGoal.self, forKey: .weeklyGoal)) ?? weeklyGoal
+        audioOutput = (try? values.decodeIfPresent(AudioOutput.self, forKey: .audioOutput)) ?? audioOutput
+        savedOffsets = (try? values.decodeIfPresent([String: Int].self, forKey: .savedOffsets)) ?? savedOffsets
         setMusic(percent: try values.decodeIfPresent(Int.self, forKey: .musicPercent) ?? musicPercent)
         setEffects(percent: try values.decodeIfPresent(Int.self, forKey: .effectsPercent) ?? effectsPercent)
         setInputOffset(milliseconds: try values.decodeIfPresent(Int.self, forKey: .inputOffsetMilliseconds) ?? 0)
