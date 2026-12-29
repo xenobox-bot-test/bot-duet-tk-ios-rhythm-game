@@ -109,6 +109,14 @@ struct SettingsView: View {
                     Text("실패 없이 하기를 켜면 체력이 0이 되어도 곡이 끝까지 이어지고, 점수와 등급, 연속 기록은 저장되지 않아요. 풀콤보를 노린다면 한 번 틀리면 끝을 켜 보세요. 노트가 외워졌다면 노트 섞기를 켜 보세요. 곡 목록의 곡을 할 때마다 노트가 새로 나와요. 노트 숨기기는 노트가 판정선에 닿기 전에 사라져서 박자로만 쳐야 해요. 엄격한 판정은 Perfect와 Good으로 봐 주는 시간을 3분의 2쯤으로 줄여요. 이 넷은 기록이 그대로 저장돼요.")
                 }
                 Section {
+                    NavigationLink("한 번에 맞추기") {
+                        SettingsPresetView(settings: $settings)
+                    }
+                    .accessibilityIdentifier("presets")
+                } footer: {
+                    Text("편하게, 집중해서, 기록 노리기 가운데 고르면 여러 설정이 한꺼번에 바뀌어요.")
+                }
+                Section {
                     Picker("목표 등급", selection: $settings.rankTarget) {
                         ForEach(RankTarget.allCases) { target in
                             Text(target.title).tag(target)
