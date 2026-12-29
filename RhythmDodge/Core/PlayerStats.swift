@@ -21,6 +21,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var hiddenCount: Int?
     private var shuffledCount: Int?
     private var songCounts: [String: Int]?
+    private var songAccuracies: [String: [Double]]?
 
     var fevers: Int {
         feverCount ?? 0
@@ -44,6 +45,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     func plays(of song: Song) -> Int {
         songCounts?[song.id] ?? 0
+    }
+
+    func trend(of song: Song, on difficulty: Difficulty) -> SongTrend? {
+        songAccuracies?[Self.trendKey(song, difficulty)].flatMap(SongTrend.init(accuracies:))
+    }
+
+    private static func trendKey(_ song: Song, _ difficulty: Difficulty) -> String {
+        "\(song.id).\(difficulty.rawValue)"
     }
 
     var favorite: (song: Song, plays: Int)? {
@@ -84,6 +93,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
         let song = result.song.original ?? result.song
         if Song.library.contains(where: { $0.id == song.id }) {
             songCounts = (songCounts ?? [:]).merging([song.id: 1], uniquingKeysWith: +)
+            let key = Self.trendKey(result.song, result.difficulty)
+            let accuracies = (songAccuracies?[key] ?? []) + [result.board.accuracy]
+            songAccuracies = (songAccuracies ?? [:]).merging([key: Array(accuracies.suffix(SongTrend.limit))]) { $1 }
         }
         perfects += result.board.count(of: .perfect)
         bestCombo = max(bestCombo, result.board.maxCombo)

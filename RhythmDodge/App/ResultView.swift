@@ -137,13 +137,15 @@ struct ResultView: View {
                 HStack(spacing: 10) {
                     sectionButton("처음부터 도전", icon: "arrow.counterclockwise", action: onPlayWholeSong)
                         .accessibilityIdentifier("whole-song")
-                    if result.sectionRate < 1 {
-                        sectionButton("원래 속도로", icon: "hare.fill") {
-                            onPracticeSection(1)
+                    if let rate = result.suggestedRate {
+                        sectionButton(
+                            PracticeSpeed.title(for: rate),
+                            icon: rate > result.sectionRate ? "hare.fill" : "tortoise.fill"
+                        ) {
+                            onPracticeSection(rate)
                         }
+                        .accessibilityLabel("구간을 \(PracticeSpeed.title(for: rate)) 연습")
                         .accessibilityIdentifier("practice-section")
-                    } else {
-                        slowSectionButton
                     }
                 }
             } else if result.sectionStart != nil {

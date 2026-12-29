@@ -115,7 +115,11 @@ struct StatsView: View {
             Section("곡별 기록") {
                 ForEach(records) { record in
                     NavigationLink {
-                        SongRecordView(record: record, plays: stats.plays(of: record.song))
+                        SongRecordView(
+                            record: record,
+                            plays: stats.plays(of: record.song),
+                            trend: { stats.trend(of: $0, on: $1) }
+                        )
                     } label: {
                         HStack {
                             Text(record.song.title)

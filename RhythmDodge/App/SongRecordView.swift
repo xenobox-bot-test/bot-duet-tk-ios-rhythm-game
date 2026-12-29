@@ -3,6 +3,7 @@ import SwiftUI
 struct SongRecordView: View {
     let record: SongRecord
     let plays: Int
+    let trend: (Song, Difficulty) -> SongTrend?
 
     var body: some View {
         List {
@@ -13,17 +14,17 @@ struct SongRecordView: View {
             Label("멜로디는 \(record.song.instrument.title) 소리예요", systemImage: "music.note")
                 .accessibilityIdentifier("song-instrument")
             ForEach(record.levels) { level in
-                section(level.title, for: level)
+                section(level.title, for: level, of: record.song)
             }
             ForEach(record.turboLevels) { level in
-                section("터보 · \(level.title)", for: level)
+                section("터보 · \(level.title)", for: level, of: record.song.turbo ?? record.song)
             }
         }
         .navigationTitle(record.song.title)
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func section(_ title: String, for level: SongRecord.Level) -> some View {
+    private func section(_ title: String, for level: SongRecord.Level, of song: Song) -> some View {
         Section(title) {
             if level.runs.isEmpty {
                 Text(level.emptyText)
@@ -32,6 +33,14 @@ struct SongRecordView: View {
                 ForEach(Array(level.runs.enumerated()), id: \.offset) { index, run in
                     row(for: run, place: index + 1)
                 }
+            }
+            if let recent = trend(song, level.difficulty) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(recent.text)
+                        .font(.subheadline)
+                    AccuracyChart(accuracies: recent.accuracies)
+                }
+                .padding(.vertical, 6)
             }
         }
     }

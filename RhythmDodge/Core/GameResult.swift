@@ -164,6 +164,10 @@ struct GameResult: Equatable, Sendable {
         return rank == .s ? difficulty.harder : nil
     }
 
+    var suggestedRate: Double? {
+        isSection ? PracticeSpeed.next(after: sectionRate, playedWell: PracticeSpeed.isGood(board)) : nil
+    }
+
     var practiceLane: Lane? {
         isSection || survivedSeconds != nil ? nil : board.weakLane?.lane
     }

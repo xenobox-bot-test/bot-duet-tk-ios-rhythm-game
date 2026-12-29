@@ -199,6 +199,45 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
+    func testPracticeGoesUpOneStepWhenPlayedWellAndDownWhenNot() {
+        XCTAssertEqual(PracticeSpeed.next(after: 0.6, playedWell: true), 0.75)
+        XCTAssertEqual(PracticeSpeed.next(after: 0.75, playedWell: true), 0.9)
+        XCTAssertEqual(PracticeSpeed.next(after: 0.9, playedWell: true), 1)
+        XCTAssertNil(PracticeSpeed.next(after: 1, playedWell: true))
+        XCTAssertEqual(PracticeSpeed.next(after: 1, playedWell: false), 0.9)
+        XCTAssertEqual(PracticeSpeed.next(after: 0.75, playedWell: false), 0.6)
+        XCTAssertNil(PracticeSpeed.next(after: 0.6, playedWell: false))
+        XCTAssertEqual(PracticeSpeed.rates.map(PracticeSpeed.title), ["60% 속도로", "75% 속도로", "90% 속도로", "원래 속도로"])
+    }
+
+    func testTheResultSuggestsTheNextSpeedOnlyForPractice() throws {
+        try withFlow { flow, _ in
+            XCTAssertNil(try fail(flow, at: 20).suggestedRate)
+            flow.startSection(at: Chart.slowRate)
+            let slow = try game(in: flow)
+            _ = slow.frame(at: 0)
+            _ = slow.frame(at: slow.chart.duration)
+            flow.finish(cleared: true)
+            let missed = try outcome(in: flow)
+            XCTAssertEqual(missed.suggestedRate, 0.6)
+            flow.startSection(at: 0.6)
+            XCTAssertEqual(try game(in: flow).intro?.detail.contains("60"), true)
+            var well = GameResult(song: missed.song, difficulty: missed.difficulty, cleared: true, board: perfectBoard)
+            well.isSection = true
+            well.sectionRate = Chart.slowRate
+            XCTAssertEqual(well.suggestedRate, 0.9)
+            flow.showSelection()
+        }
+    }
+
+    private var perfectBoard: ScoreBoard {
+        var board = ScoreBoard()
+        for index in 0..<20 {
+            board.record(.perfect, at: Double(index))
+        }
+        return board
+    }
+
     func testAnEarlyFailureHasNoSection() throws {
         try withFlow { flow, _ in
             XCTAssertNil(try fail(flow, at: 3).sectionStart)
