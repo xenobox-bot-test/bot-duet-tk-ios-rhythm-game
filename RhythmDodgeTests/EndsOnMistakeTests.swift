@@ -55,6 +55,71 @@ final class EndsOnMistakeTests: XCTestCase {
         XCTAssertEqual(game.phase, .cleared)
     }
 
+    func testAMistakeCanStartTheSongAgainAtOnce() throws {
+        let name = "retry-at-once-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let flow = AppFlow(
+            store: HighScoreStore(defaults: defaults),
+            settingsStore: SettingsStore(defaults: defaults),
+            progressStore: PlayerProgressStore(defaults: defaults),
+            statsStore: PlayerStatsStore(defaults: defaults),
+            missionStore: DailyMissionStore(defaults: defaults)
+        )
+        flow.settings.endsOnMistake = true
+        flow.settings.retriesAtOnce = true
+        flow.start()
+        guard case .playing(let first) = flow.screen else {
+            return XCTFail("expected a game")
+        }
+        _ = first.frame(at: 0)
+        _ = first.frame(at: 20)
+        XCTAssertEqual(first.phase, .failed)
+        flow.finish(cleared: false)
+        guard case .playing(let second) = flow.screen else {
+            return XCTFail("expected another try")
+        }
+        XCTAssertFalse(second === first)
+        XCTAssertEqual(second.intro?.detail, "2번째 도전 · 한 번 틀리면 끝!")
+        XCTAssertEqual(flow.stats.plays, 1)
+        flow.settings.retriesAtOnce = false
+        _ = second.frame(at: 0)
+        _ = second.frame(at: 20)
+        flow.finish(cleared: false)
+        guard case .result = flow.screen else {
+            return XCTFail("expected a result")
+        }
+        flow.restart()
+        guard case .playing(let third) = flow.screen else {
+            return XCTFail("expected a game")
+        }
+        XCTAssertEqual(third.intro?.detail, "한 번 틀리면 끝! 풀콤보에 도전해요")
+    }
+
+    func testRetryingAtOnceNeedsTheOneMistakeChallenge() throws {
+        let name = "retry-needs-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let flow = AppFlow(
+            store: HighScoreStore(defaults: defaults),
+            settingsStore: SettingsStore(defaults: defaults),
+            progressStore: PlayerProgressStore(defaults: defaults),
+            statsStore: PlayerStatsStore(defaults: defaults),
+            missionStore: DailyMissionStore(defaults: defaults)
+        )
+        flow.settings.retriesAtOnce = true
+        flow.start()
+        guard case .playing(let session) = flow.screen else {
+            return XCTFail("expected a game")
+        }
+        _ = session.frame(at: 0)
+        _ = session.frame(at: 30)
+        flow.finish(cleared: false)
+        guard case .result = flow.screen else {
+            return XCTFail("expected a result")
+        }
+    }
+
     func testTheSettingReachesTheGameAndTheResultIsKept() throws {
         let name = "ends-on-mistake-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

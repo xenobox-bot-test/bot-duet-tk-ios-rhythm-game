@@ -137,6 +137,7 @@ final class AppFlow {
     @ObservationIgnored private var finishedSession: GameSession?
     @ObservationIgnored private var restTimer = RestTimer()
     @ObservationIgnored private var cleanStreak = CleanStreak()
+    @ObservationIgnored private var attempts = 1
     @ObservationIgnored private var replayedResult: GameResult?
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
@@ -694,6 +695,10 @@ final class AppFlow {
 
     private func show(_ result: GameResult) {
         guard var run = current?.course else {
+            if let current, retriesAtOnce(after: result) {
+                play(current, autoPlays: false, attempt: attempts + 1)
+                return
+            }
             screen = .result(result)
             return
         }
@@ -711,6 +716,15 @@ final class AppFlow {
         }
         run.best = store.best(for: run.course, difficulty: run.difficulty)
         screen = .course(run)
+    }
+
+    private func retriesAtOnce(after result: GameResult) -> Bool {
+        settings.retriesAtOnce
+            && !isAutoPlaying
+            && !result.cleared
+            && !result.hasNews
+            && result.survivedSeconds == nil
+            && result.challenges.contains(.oneMistake)
     }
 
     var canReplay: Bool {
@@ -915,8 +929,9 @@ final class AppFlow {
         return PlayerSkin.allCases.filter { !$0.isUnlocked(by: before) && $0.isUnlocked(by: progress) }
     }
 
-    private func play(_ chosen: Selection, autoPlays: Bool) {
+    private func play(_ chosen: Selection, autoPlays: Bool, attempt: Int = 1) {
         stopCurrentGame()
+        attempts = attempt
         var selection = chosen
         if selection.sectionStart == nil {
             selection.noteSeed = settings.shufflesNotes && selection.canShuffle ? UInt64.random(in: .min ... .max) : nil
@@ -947,7 +962,7 @@ final class AppFlow {
                 rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
                 intro: GameSession.Intro(
                     title: selection.song.title,
-                    detail: rules.endsOnMistake ? "한 번 틀리면 끝! 풀콤보에 도전해요" : selection.introDetail,
+                    detail: rules.endsOnMistake ? oneMistakeText : selection.introDetail,
                     hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart),
                     memo: selection.isDemo || selection.duel != nil ? nil : memo(for: selection.song)
                 ),
@@ -961,6 +976,10 @@ final class AppFlow {
                 reachedBefore: isUnranked || selection.isEndless ? nil : reachedBefore(in: selection)
             )
         )
+    }
+
+    private var oneMistakeText: String {
+        attempts > 1 ? "\(attempts)번째 도전 · 한 번 틀리면 끝!" : "한 번 틀리면 끝! 풀콤보에 도전해요"
     }
 
     private func nextHint(for chart: Chart) -> String? {

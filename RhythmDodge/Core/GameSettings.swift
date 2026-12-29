@@ -47,6 +47,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var shufflesNotes = false
     var neverFails = false
     var endsOnMistake = false
+    var retriesAtOnce = false
     var judgesStrictly = false
     var hidesNotes = false
     var remindsDaily = false
@@ -137,6 +138,7 @@ extension GameSettings {
         shufflesNotes = try values.decodeIfPresent(Bool.self, forKey: .shufflesNotes) ?? shufflesNotes
         neverFails = try values.decodeIfPresent(Bool.self, forKey: .neverFails) ?? neverFails
         endsOnMistake = try values.decodeIfPresent(Bool.self, forKey: .endsOnMistake) ?? endsOnMistake
+        retriesAtOnce = try values.decodeIfPresent(Bool.self, forKey: .retriesAtOnce) ?? retriesAtOnce
         judgesStrictly = try values.decodeIfPresent(Bool.self, forKey: .judgesStrictly) ?? judgesStrictly
         hidesNotes = try values.decodeIfPresent(Bool.self, forKey: .hidesNotes) ?? hidesNotes
         remindsDaily = try values.decodeIfPresent(Bool.self, forKey: .remindsDaily) ?? remindsDaily

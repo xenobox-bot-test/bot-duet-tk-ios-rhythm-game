@@ -128,6 +128,10 @@ struct GameResult: Equatable, Sendable {
         return board.count(of: .good) == 0 ? .allPerfect : .fullCombo
     }
 
+    var hasNews: Bool {
+        rewardText != nil || newLevel != nil || restMinutes != nil
+    }
+
     var deservesCelebration: Bool {
         !newAchievements.isEmpty
             || !finishedMissions.isEmpty
