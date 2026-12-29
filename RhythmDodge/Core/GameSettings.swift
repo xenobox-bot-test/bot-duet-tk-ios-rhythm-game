@@ -31,6 +31,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var showsBeatLines = true
     var countsIn = true
     var slidesToDodge = false
+    var calmsMotion = false
     var hidesScore = false
     var showsBigCombo = false
     var rankTarget = RankTarget.off
@@ -123,6 +124,7 @@ extension GameSettings {
         showsBeatLines = try values.decodeIfPresent(Bool.self, forKey: .showsBeatLines) ?? showsBeatLines
         countsIn = try values.decodeIfPresent(Bool.self, forKey: .countsIn) ?? countsIn
         slidesToDodge = try values.decodeIfPresent(Bool.self, forKey: .slidesToDodge) ?? slidesToDodge
+        calmsMotion = try values.decodeIfPresent(Bool.self, forKey: .calmsMotion) ?? calmsMotion
         hidesScore = try values.decodeIfPresent(Bool.self, forKey: .hidesScore) ?? hidesScore
         showsBigCombo = try values.decodeIfPresent(Bool.self, forKey: .showsBigCombo) ?? showsBigCombo
         rankTarget = (try? values.decodeIfPresent(RankTarget.self, forKey: .rankTarget)) ?? rankTarget

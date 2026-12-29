@@ -23,7 +23,12 @@ struct ResultView: View {
     @State private var isRevealed = false
     @State private var card: Image?
     @AppStorage("result.details") private var showsDetails = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
+    @Environment(\.calmsMotion) private var calmsMotion
+
+    private var reduceMotion: Bool {
+        systemReducesMotion || calmsMotion
+    }
 
     var body: some View {
         ScrollView {

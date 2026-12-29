@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import RhythmDodge
 
@@ -18,6 +19,19 @@ final class GameSettingsTests: XCTestCase {
         var board = ScoreBoard()
         (0..<hits).forEach { _ in board.record(.good, offset: offset) }
         return board
+    }
+
+    func testCalmerMotionIsOffAtFirstAndKept() throws {
+        XCTAssertFalse(GameSettings().calmsMotion)
+        XCTAssertFalse(EnvironmentValues().calmsMotion)
+        var settings = GameSettings()
+        settings.calmsMotion = true
+        let data = try JSONEncoder().encode(settings)
+        XCTAssertTrue(try JSONDecoder().decode(GameSettings.self, from: data).calmsMotion)
+        XCTAssertFalse(settings.restored.calmsMotion)
+        for preset in SettingsPreset.allCases {
+            XCTAssertTrue(preset.applied(to: settings).calmsMotion)
+        }
     }
 
     func testRestoringKeepsWhatBelongsToThePlayer() {

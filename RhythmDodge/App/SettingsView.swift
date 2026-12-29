@@ -180,6 +180,12 @@ struct SettingsView: View {
                     Text("누른 손가락을 떼지 않고 옆 레인으로 밀면 플레이어가 따라 움직여요. 노트는 그대로 눌러서 쳐요. 길게 누르는 노트를 누르는 동안에는 밀어도 그 자리에 있어요.")
                 }
                 Section {
+                    Toggle("움직임 줄이기", isOn: $settings.calmsMotion)
+                        .accessibilityIdentifier("calms-motion")
+                } footer: {
+                    Text("배경의 움직임, 퍼지는 효과, 깜빡임, 색종이를 줄여요. 어지럽거나 눈이 피로할 때 켜 보세요. 옆에서 미끄러져 오는 장애물은 처음부터 제자리에 나와요. 판정은 그대로예요.")
+                }
+                Section {
                     Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
                         .accessibilityIdentifier("timing-bar")
                     Toggle("시작할 때 박자 세기", isOn: $settings.countsIn)

@@ -4,7 +4,12 @@ struct EdgeGlow: View {
     let isVisible: Bool
     let color: Color
     @State private var pulses = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
+    @Environment(\.calmsMotion) private var calmsMotion
+
+    private var reduceMotion: Bool {
+        systemReducesMotion || calmsMotion
+    }
 
     var body: some View {
         ZStack {

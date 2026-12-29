@@ -53,7 +53,8 @@ struct GameView: View {
             showsTimingBar: settings.wrappedValue.showsTimingBar,
             showsBeatLines: settings.wrappedValue.showsBeatLines,
             showsBigCombo: settings.wrappedValue.showsBigCombo && !settings.wrappedValue.hidesScore,
-            slidesToDodge: settings.wrappedValue.slidesToDodge
+            slidesToDodge: settings.wrappedValue.slidesToDodge,
+            reducesMotion: UIAccessibility.isReduceMotionEnabled || settings.wrappedValue.calmsMotion
         )
         scene.onFinish = onFinish
         _scene = State(initialValue: scene)
