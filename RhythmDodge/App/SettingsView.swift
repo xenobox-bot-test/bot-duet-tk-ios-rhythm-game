@@ -147,8 +147,11 @@ struct SettingsView: View {
                     Toggle("박자마다 진동", isOn: $settings.vibratesOnBeats)
                         .disabled(!settings.usesHaptics)
                         .accessibilityIdentifier("beat-haptics")
+                    Toggle("박자마다 똑딱 소리", isOn: $settings.ticksOnBeats)
+                        .disabled(!settings.playsEffects)
+                        .accessibilityIdentifier("beat-ticks")
                 } footer: {
-                    Text("소리를 끄고 할 때 손으로 박자를 느낄 수 있어요. 진동이 켜져 있어야 해요.")
+                    Text("소리를 끄고 할 때는 손으로 박자를 느낄 수 있고, 박자를 놓칠 때는 똑딱 소리를 따라 칠 수 있어요. 진동이나 효과음이 켜져 있어야 해요.")
                 }
                 Section {
                     Toggle("장애물을 소리로 알리기", isOn: $settings.warnsBySound)
@@ -172,6 +175,12 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("backdrop")
+                    Picker("배경 밝기", selection: $settings.backdropLight) {
+                        ForEach(BackdropLight.allCases) { light in
+                            Text(light.title).tag(light)
+                        }
+                    }
+                    .accessibilityIdentifier("backdrop-light")
                     Picker("노트 색", selection: $settings.noteColors) {
                         ForEach(NoteColors.allCases) { colors in
                             Text(colors.title).tag(colors)

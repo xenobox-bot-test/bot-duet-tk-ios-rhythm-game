@@ -7,6 +7,7 @@ struct SelectionStore {
     private static let orderKey = "selection.order"
     private static let courseKey = "selection.course"
     private static let wordsKey = "selection.words"
+    private static let duelLengthKey = "selection.duel-length"
     private static let duelNamesKey = "selection.duel-names"
     private static let rivalsKey = "selection.rivals"
     private static let hintsKey = "selection.hints"
@@ -40,6 +41,14 @@ struct SelectionStore {
 
     var recentWords: [String] {
         defaults.stringArray(forKey: Self.wordsKey) ?? []
+    }
+
+    var duelLength: DuelLength {
+        DuelLength(rawValue: defaults.integer(forKey: Self.duelLengthKey)) ?? .two
+    }
+
+    func save(_ length: DuelLength) {
+        defaults.set(length.rawValue, forKey: Self.duelLengthKey)
     }
 
     var duelNames: DuelNames {

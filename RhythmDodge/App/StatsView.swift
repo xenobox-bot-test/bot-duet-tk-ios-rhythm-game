@@ -10,6 +10,7 @@ struct StatsView: View {
     let onRival: (Song, Difficulty, Int?) -> Void
     @Binding var weeklyGoal: WeeklyGoal
     @State private var card: Image?
+    @State private var pasteResult = "친구가 공유한 결과 글을 복사한 뒤 눌러 보세요"
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -101,6 +102,32 @@ struct StatsView: View {
                         .padding(.vertical, 6)
                 }
             }
+            let averages = Difficulty.allCases.compactMap { difficulty in
+                stats.averageAccuracy(on: difficulty).map { (difficulty: difficulty, accuracy: $0) }
+            }
+            if !averages.isEmpty {
+                Section {
+                    ForEach(averages, id: \.difficulty) { average in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(average.difficulty.title)
+                                Spacer()
+                                Text(average.accuracy, format: .percent.precision(.fractionLength(1)))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                            }
+                            ProgressView(value: average.accuracy)
+                                .accessibilityHidden(true)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("average-\(average.difficulty.rawValue)")
+                    }
+                } header: {
+                    Text("난이도별 평균 정확도")
+                } footer: {
+                    Text("곡마다 최근 \(SongTrend.limit)판까지 넣어 계산해요.")
+                }
+            }
             Section {
                 row("최대 콤보", stats.bestCombo.formatted(), icon: "flame.fill")
                 row("Perfect", "\(stats.perfects.formatted())개", icon: "star.fill")
@@ -115,6 +142,24 @@ struct StatsView: View {
                 row("끝낸 미션", "\(stats.missions.formatted())개", icon: "checklist")
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
+            }
+            Section("친구와 겨루기") {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("친구 결과 붙여넣기")
+                        Text(pasteResult)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    PasteButton(payloadType: String.self) { @Sendable texts in
+                        Task { @MainActor in
+                            save(pasted: texts)
+                        }
+                    }
+                    .labelStyle(.iconOnly)
+                    .accessibilityIdentifier("paste-rival")
+                }
             }
             Section("곡별 기록") {
                 ForEach(records) { record in
@@ -142,6 +187,15 @@ struct StatsView: View {
                 }
             }
         }
+    }
+
+    private func save(pasted texts: [String]) {
+        guard let invite = texts.lazy.compactMap(RivalInvite.init(text:)).first else {
+            pasteResult = "이 글에는 겨룰 수 있는 곡 결과가 없어요"
+            return
+        }
+        onRival(invite.song, invite.difficulty, invite.score)
+        pasteResult = invite.savedText
     }
 
     @ViewBuilder

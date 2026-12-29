@@ -23,6 +23,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var playsEffects = true
     var usesHaptics = true
     var vibratesOnBeats = false
+    var ticksOnBeats = false
     var warnsBySound = false
     var hitSound = HitSound.bell
     var noteSpeed = NoteSpeed.normal
@@ -32,6 +33,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var hidesScore = false
     var rankTarget = RankTarget.off
     var backdrop = Backdrop.automatic
+    var backdropLight = BackdropLight.normal
     var noteSize = NoteSize.normal
     var hitEffect = HitEffect.ring
     var judgementText = JudgementText.all
@@ -108,6 +110,7 @@ extension GameSettings {
         playsEffects = try values.decodeIfPresent(Bool.self, forKey: .playsEffects) ?? playsEffects
         usesHaptics = try values.decodeIfPresent(Bool.self, forKey: .usesHaptics) ?? usesHaptics
         vibratesOnBeats = try values.decodeIfPresent(Bool.self, forKey: .vibratesOnBeats) ?? vibratesOnBeats
+        ticksOnBeats = try values.decodeIfPresent(Bool.self, forKey: .ticksOnBeats) ?? ticksOnBeats
         warnsBySound = try values.decodeIfPresent(Bool.self, forKey: .warnsBySound) ?? warnsBySound
         hitSound = (try? values.decodeIfPresent(HitSound.self, forKey: .hitSound)) ?? hitSound
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
@@ -117,6 +120,7 @@ extension GameSettings {
         hidesScore = try values.decodeIfPresent(Bool.self, forKey: .hidesScore) ?? hidesScore
         rankTarget = (try? values.decodeIfPresent(RankTarget.self, forKey: .rankTarget)) ?? rankTarget
         backdrop = (try? values.decodeIfPresent(Backdrop.self, forKey: .backdrop)) ?? backdrop
+        backdropLight = (try? values.decodeIfPresent(BackdropLight.self, forKey: .backdropLight)) ?? backdropLight
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
         hitEffect = (try? values.decodeIfPresent(HitEffect.self, forKey: .hitEffect)) ?? hitEffect
         judgementText = (try? values.decodeIfPresent(JudgementText.self, forKey: .judgementText)) ?? judgementText

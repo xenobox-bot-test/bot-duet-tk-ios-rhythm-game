@@ -73,6 +73,50 @@ final class DuelTests: XCTestCase {
         XCTAssertEqual(duel.player, 2)
     }
 
+    func testTheLengthDecidesHowManyWinsAreNeeded() {
+        var short = Duel(song: Song.library[0], difficulty: .normal, length: .one)
+        short.add(result(5))
+        short.add(result(3))
+        XCTAssertEqual(short.champion, 1)
+        XCTAssertEqual(short.outcomeText, "1번 최종 승리!")
+        let gap = result(5).board.score - result(3).board.score
+        XCTAssertEqual(short.detailText, "\(gap.formatted())점 차이로 이겼어요")
+        XCTAssertEqual(short.rematch().length, .one)
+
+        var long = Duel(song: Song.library[0], difficulty: .normal)
+        XCTAssertEqual(long.length, .two)
+        long.add(result(5))
+        XCTAssertTrue(long.canChangeLength)
+        long.change(.three)
+        long.add(result(3))
+        XCTAssertFalse(long.canChangeLength)
+        long.change(.one)
+        XCTAssertEqual(long.length, .three)
+        long = long.rematch()
+        long.add(result(2))
+        long.add(result(6))
+        XCTAssertNil(long.champion)
+        long = long.rematch()
+        long.add(result(6))
+        long.add(result(2))
+        XCTAssertEqual(long.champion, 1)
+        XCTAssertEqual(long.detailText, "3 대 0으로 먼저 세 번 이겼어요")
+    }
+
+    func testTheChosenLengthIsKept() throws {
+        let name = "duel-length-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = SelectionStore(defaults: defaults)
+        XCTAssertEqual(store.duelLength, .two)
+        store.save(.three)
+        XCTAssertEqual(store.duelLength, .three)
+        let flow = AppFlow(settingsStore: SettingsStore(defaults: defaults), selectionStore: store)
+        XCTAssertEqual(flow.duelLength, .three)
+        flow.setDuel(.one)
+        XCTAssertEqual(flow.duelLength, .three)
+    }
+
     func testWinningTwiceInARowEndsTheDuelEarly() {
         var duel = Duel(song: Song.library[0], difficulty: .normal)
         duel.add(result(5))

@@ -3,6 +3,7 @@ import SwiftUI
 struct DuelView: View {
     let duel: Duel
     let onName: (Int, String) -> Void
+    let onLength: (DuelLength) -> Void
     let onContinue: (Bool) -> Void
     let onSelectSong: () -> Void
     @State private var boostsLoser = false
@@ -69,7 +70,16 @@ struct DuelView: View {
                     .monospacedDigit()
                     .accessibilityIdentifier("duel-series")
             }
-            Text("먼저 두 번 이기면 최종 승리예요. 기록에는 남지 않아요")
+            if duel.canChangeLength {
+                Picker("겨루는 길이", selection: Binding { duel.length } set: { onLength($0) }) {
+                    ForEach(DuelLength.allCases) { length in
+                        Text(length.title).tag(length)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("duel-length")
+            }
+            Text("먼저 \(duel.length.winsText) 이기면 최종 승리예요. 기록에는 남지 않아요")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

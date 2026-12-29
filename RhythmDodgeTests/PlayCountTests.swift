@@ -26,6 +26,42 @@ final class PlayCountTests: XCTestCase {
         XCTAssertEqual(saved.plays(of: song), 3)
     }
 
+    func testAccuracyIsAveragedForEachDifficulty() throws {
+        var stats = PlayerStats()
+        XCTAssertNil(stats.averageAccuracy(on: .easy))
+        var perfect = ScoreBoard()
+        perfect.record(.perfect)
+        var missed = ScoreBoard()
+        missed.record(.miss)
+        for board in [perfect, missed] {
+            let easy = GameResult(song: Song.library[0], difficulty: .easy, cleared: true, board: board)
+            stats.add(easy, seconds: 1)
+        }
+        stats.add(GameResult(song: Song.library[1], difficulty: .hard, cleared: true, board: perfect), seconds: 1)
+        let average = try XCTUnwrap(stats.averageAccuracy(on: .easy))
+        XCTAssertEqual(average, (perfect.accuracy + missed.accuracy) / 2, accuracy: 0.001)
+        XCTAssertEqual(stats.averageAccuracy(on: .hard), perfect.accuracy)
+        XCTAssertNil(stats.averageAccuracy(on: .normal))
+    }
+
+    func testTheListCanStartWithTheLatestSong() throws {
+        var stats = PlayerStats()
+        XCTAssertEqual(stats.recentSongIDs, [])
+        let songs = Song.library
+        stats.add(result(songs[4]), seconds: 10)
+        stats.add(result(songs[2], cleared: false), seconds: 10)
+        stats.add(result(songs[4]), seconds: 10)
+        stats.add(result(try XCTUnwrap(songs[1].turbo)), seconds: 10)
+        stats.add(result(try XCTUnwrap(WordSong.song(for: "바다"))), seconds: 10)
+        XCTAssertEqual(stats.recentSongIDs, [songs[1].id, songs[4].id, songs[2].id])
+        let sorted = SongOrder.recent.sorted(songs, isCleared: { _ in false }, recent: stats.recentSongIDs)
+        XCTAssertEqual(Array(sorted.prefix(4)), [songs[1], songs[4], songs[2], songs[0]])
+        XCTAssertEqual(Set(sorted).count, songs.count)
+        XCTAssertEqual(SongOrder.recent.sorted(songs, isCleared: { _ in false }), songs)
+        let saved = try JSONDecoder().decode(PlayerStats.self, from: JSONEncoder().encode(stats))
+        XCTAssertEqual(saved.recentSongIDs, stats.recentSongIDs)
+    }
+
     func testTheListCanStartWithTheMostPlayedSong() {
         let counts = [Song.library[3].id: 5, Song.library[1].id: 2]
         let songs = SongOrder.mostPlayed.sorted(

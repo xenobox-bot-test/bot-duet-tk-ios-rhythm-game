@@ -6,6 +6,7 @@ enum SongOrder: String, CaseIterable, Identifiable, Sendable {
     case slowest
     case fastest
     case mostPlayed
+    case recent
 
     var id: Self { self }
 
@@ -18,6 +19,7 @@ enum SongOrder: String, CaseIterable, Identifiable, Sendable {
         case .slowest: "느린 곡부터"
         case .fastest: "빠른 곡부터"
         case .mostPlayed: "많이 한 곡부터"
+        case .recent: "최근에 한 곡부터"
         }
     }
 
@@ -25,7 +27,8 @@ enum SongOrder: String, CaseIterable, Identifiable, Sendable {
         _ songs: [Song],
         isCleared: (Song) -> Bool,
         level: (Song) -> Int = { _ in 0 },
-        plays: (Song) -> Int = { _ in 0 }
+        plays: (Song) -> Int = { _ in 0 },
+        recent: [String] = []
     ) -> [Song] {
         switch self {
         case .standard:
@@ -42,6 +45,8 @@ enum SongOrder: String, CaseIterable, Identifiable, Sendable {
             songs.sorted { $0.beatsPerMinute > $1.beatsPerMinute }
         case .mostPlayed:
             songs.sorted { plays($0) > plays($1) }
+        case .recent:
+            recent.compactMap { id in songs.first { $0.id == id } } + songs.filter { !recent.contains($0.id) }
         }
     }
 
