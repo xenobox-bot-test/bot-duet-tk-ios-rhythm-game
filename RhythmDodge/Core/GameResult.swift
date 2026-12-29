@@ -91,6 +91,11 @@ struct GameResult: Equatable, Sendable {
         return cleared ? "클리어" : "실패"
     }
 
+    var canKeepMemo: Bool {
+        let original = song.original ?? song
+        return Song.library.contains { $0.id == original.id }
+    }
+
     var subtitle: String {
         survivedSeconds == nil ? "\(song.title) · \(difficulty.title)" : song.title
     }

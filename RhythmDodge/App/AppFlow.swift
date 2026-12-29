@@ -89,6 +89,7 @@ final class AppFlow {
     private(set) var customSongIDs: [String]
     private(set) var duelNames: DuelNames
     private(set) var duelLength: DuelLength
+    private var memos: [String: String]
 
     var songOrder: SongOrder {
         didSet {
@@ -171,6 +172,7 @@ final class AppFlow {
         customSongIDs = selectionStore?.customSongIDs ?? []
         duelNames = selectionStore?.duelNames ?? DuelNames()
         duelLength = selectionStore?.duelLength ?? .two
+        memos = selectionStore?.memos ?? [:]
         songOrder = selectionStore?.songOrder ?? .standard
         self.reminders = reminders
         self.preview = preview
@@ -247,11 +249,12 @@ final class AppFlow {
     }
 
     func memo(for song: Song) -> String? {
-        selectionStore?.memo(for: song)
+        memos[(song.original ?? song).id]
     }
 
     func save(memo text: String, for song: Song) {
-        selectionStore?.save(memo: text, for: song)
+        memos[(song.original ?? song).id] = SongMemo.cleaned(text)
+        selectionStore?.save(memos: memos)
     }
 
     func save(rival score: Int?, for song: Song, difficulty: Difficulty) {

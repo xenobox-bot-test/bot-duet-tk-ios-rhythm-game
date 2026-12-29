@@ -48,6 +48,16 @@ final class SongMemoTests: XCTestCase {
         }
     }
 
+    func testOnlySongsInTheListKeepMemos() throws {
+        func result(_ song: Song) -> GameResult {
+            GameResult(song: song, difficulty: .easy, cleared: true, board: ScoreBoard())
+        }
+        XCTAssertTrue(result(Song.library[0]).canKeepMemo)
+        XCTAssertTrue(result(try XCTUnwrap(Song.library[0].turbo)).canKeepMemo)
+        XCTAssertFalse(result(try XCTUnwrap(WordSong.song(for: "바다"))).canKeepMemo)
+        XCTAssertFalse(result(LaunchOptions.demoSong).canKeepMemo)
+    }
+
     func testLongMemosAreCut() {
         XCTAssertEqual(SongMemo.cleaned(String(repeating: "가", count: 90))?.count, SongMemo.longest)
         XCTAssertNil(SongMemo.cleaned("\n"))

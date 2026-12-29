@@ -44,18 +44,12 @@ struct SelectionStore {
         defaults.stringArray(forKey: Self.wordsKey) ?? []
     }
 
-    func memo(for song: Song) -> String? {
-        memos[(song.original ?? song).id]
-    }
-
-    func save(memo text: String, for song: Song) {
-        var changed = memos
-        changed[(song.original ?? song).id] = SongMemo.cleaned(text)
-        defaults.set(changed, forKey: Self.memosKey)
-    }
-
-    private var memos: [String: String] {
+    var memos: [String: String] {
         defaults.dictionary(forKey: Self.memosKey) as? [String: String] ?? [:]
+    }
+
+    func save(memos: [String: String]) {
+        defaults.set(memos, forKey: Self.memosKey)
     }
 
     var duelLength: DuelLength {

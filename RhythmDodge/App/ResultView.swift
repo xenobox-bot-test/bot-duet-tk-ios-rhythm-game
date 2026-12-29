@@ -15,6 +15,10 @@ struct ResultView: View {
     let onPracticeSection: (Double) -> Void
     let onPracticeLane: () -> Void
     let onPlayWholeSong: () -> Void
+    let memo: String?
+    let onMemo: ((String) -> Void)?
+    @State private var memoText = ""
+    @State private var writesMemo = false
     @State private var appliedOffset: Int?
     @State private var isRevealed = false
     @State private var card: Image?
@@ -223,22 +227,55 @@ struct ResultView: View {
             if result.topRuns.count > 1 {
                 TopRunsView(runs: result.topRuns, place: result.place, showsTime: result.survivedSeconds != nil)
             }
-            Button {
-                withAnimation(reduceMotion ? nil : .default) {
-                    showsDetails.toggle()
-                }
-            } label: {
-                Label(showsDetails ? "간단히 보기" : "자세히 보기", systemImage: showsDetails ? "chevron.up" : "chevron.down")
-                    .font(.subheadline.bold())
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
+            if let memo {
+                Label(memo, systemImage: "note.text")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("result-memo")
             }
-            .accessibilityIdentifier("details")
+            HStack(spacing: 24) {
+                Button {
+                    withAnimation(reduceMotion ? nil : .default) {
+                        showsDetails.toggle()
+                    }
+                } label: {
+                    Label(showsDetails ? "간단히 보기" : "자세히 보기", systemImage: showsDetails ? "chevron.up" : "chevron.down")
+                        .font(.subheadline.bold())
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .accessibilityIdentifier("details")
+                if let onMemo {
+                    memoButton(onSave: onMemo)
+                }
+            }
             if showsDetails {
                 details
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func memoButton(onSave: @escaping (String) -> Void) -> some View {
+        Button {
+            memoText = memo ?? ""
+            writesMemo = true
+        } label: {
+            Label(memo == nil ? "메모 남기기" : "메모 고치기", systemImage: "square.and.pencil")
+                .font(.subheadline.bold())
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+        }
+        .accessibilityIdentifier("write-memo")
+        .alert("이 곡의 메모", isPresented: $writesMemo) {
+            TextField("예: 후반에 왼쪽 조심", text: $memoText)
+            Button("저장") {
+                onSave(memoText)
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("다음에 이 곡을 시작할 때 보여 줘요.")
+        }
     }
 
     private var details: some View {
