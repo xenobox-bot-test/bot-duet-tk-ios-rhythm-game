@@ -18,6 +18,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
     case cat
     case rocket
     case fish
+    case butterfly
+    case snowman
 
     var id: String { rawValue }
 
@@ -33,6 +35,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .cat: "고양이"
         case .rocket: "로켓"
         case .fish: "물고기"
+        case .butterfly: "나비"
+        case .snowman: "눈사람"
         }
     }
 
@@ -48,6 +52,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .cat: "곡 50번 클리어"
         case .rocket: "S등급 30번"
         case .fish: "오늘의 도전 14일 연속"
+        case .butterfly: "곡 100번 클리어"
+        case .snowman: "S등급 60번"
         }
     }
 
@@ -62,14 +68,16 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .cat: 50
         case .rocket: 30
         case .fish: 14
+        case .butterfly: 100
+        case .snowman: 60
         }
     }
 
     func count(in progress: PlayerProgress) -> Int {
         let count = switch self {
         case .arrow: 0
-        case .diamond, .heart, .cat: progress.clears
-        case .bolt, .crown, .rocket: progress.topRanks
+        case .diamond, .heart, .cat, .butterfly: progress.clears
+        case .bolt, .crown, .rocket, .snowman: progress.topRanks
         case .star, .moon, .fish: progress.bestStreak
         }
         return min(count, target)
@@ -135,15 +143,24 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
                 CGPoint(x: 14, y: -24), CGPoint(x: 0, y: -18), CGPoint(x: -14, y: -24), CGPoint(x: -4, y: -12),
                 CGPoint(x: -14, y: 2), CGPoint(x: -10, y: 14)
             ]
+        case .butterfly:
+            [
+                CGPoint(x: 0, y: 10), CGPoint(x: 8, y: 20), CGPoint(x: 21, y: 21), CGPoint(x: 24, y: 9),
+                CGPoint(x: 12, y: 0), CGPoint(x: 18, y: -10), CGPoint(x: 12, y: -20), CGPoint(x: 3, y: -12),
+                CGPoint(x: 0, y: -17), CGPoint(x: -3, y: -12), CGPoint(x: -12, y: -20), CGPoint(x: -18, y: -10),
+                CGPoint(x: -12, y: 0), CGPoint(x: -24, y: 9), CGPoint(x: -21, y: 21), CGPoint(x: -8, y: 20)
+            ]
+        case .snowman:
+            Self.arc(height: 12, radius: 10, from: -49, to: 229) + Self.arc(height: -9, radius: 15, from: 116, to: 424)
         }
     }
 
-    private static func arc(center: CGFloat, radius: CGFloat, from start: CGFloat, to end: CGFloat) -> [CGPoint] {
+    private static func arc(center: CGFloat = 0, height: CGFloat = 0, radius: CGFloat, from start: CGFloat, to end: CGFloat) -> [CGPoint] {
         let steps = 16
         return (0...steps).map { index in
             let degrees = start + (end - start) * CGFloat(index) / CGFloat(steps)
             let angle = degrees * .pi / 180
-            return CGPoint(x: center + cos(angle) * radius, y: sin(angle) * radius)
+            return CGPoint(x: center + cos(angle) * radius, y: height + sin(angle) * radius)
         }
     }
 }
