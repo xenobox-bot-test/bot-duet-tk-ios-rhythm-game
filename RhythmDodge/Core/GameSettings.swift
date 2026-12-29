@@ -80,6 +80,15 @@ struct GameSettings: Codable, Equatable, Sendable {
         inputOffsetMilliseconds = min(max(stepped, Self.offsetRange.lowerBound), Self.offsetRange.upperBound)
     }
 
+    var restored: GameSettings {
+        var fresh = GameSettings()
+        fresh.setInputOffset(milliseconds: inputOffsetMilliseconds)
+        fresh.remindsDaily = remindsDaily
+        fresh.reminderHour = reminderHour
+        fresh.weeklyGoal = weeklyGoal
+        return fresh
+    }
+
     func suggestedOffset(for board: ScoreBoard) -> Int? {
         guard board.hitCount >= 10, let average = board.averageOffset, abs(average) >= 0.015 else {
             return nil
