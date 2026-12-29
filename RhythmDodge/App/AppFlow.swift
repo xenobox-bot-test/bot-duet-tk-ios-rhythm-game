@@ -596,6 +596,12 @@ final class AppFlow {
         )
     }
 
+    func adapt(to output: AudioOutput) {
+        if settings.audioOutput != output {
+            settings.use(output)
+        }
+    }
+
     func applyCalibration() {
         guard case .calibration(let calibration) = screen, case .measured(let offset) = calibration.outcome else {
             return

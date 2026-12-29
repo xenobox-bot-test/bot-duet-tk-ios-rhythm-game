@@ -286,9 +286,9 @@ struct SettingsView: View {
                     }
                     .disabled(settings.inputOffsetMilliseconds == 0)
                 } header: {
-                    Text("타이밍 보정")
+                    Text("타이밍 보정 · \(settings.audioOutput.title)")
                 } footer: {
-                    Text("느림이 자주 나오면 값을 올리고, 빠름이 자주 나오면 내리세요. 블루투스 이어폰을 쓰면 느림이 늘 수 있어요.")
+                    Text("느림이 자주 나오면 값을 올리고, 빠름이 자주 나오면 내리세요. 무선 이어폰은 소리가 늦게 나와서 값을 따로 기억해요. 연결하면 알아서 바뀌고, 처음 연결했을 때 한 번 재 두면 좋아요.")
                 }
                 Section {
                     Button("설정을 처음으로 되돌리기", role: .destructive) {

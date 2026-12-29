@@ -21,6 +21,42 @@ final class GameSettingsTests: XCTestCase {
         return board
     }
 
+    func testEachOutputKeepsItsOwnOffset() throws {
+        XCTAssertEqual(AudioOutput(ports: [.builtInSpeaker]), .phone)
+        XCTAssertEqual(AudioOutput(ports: [.headphones]), .phone)
+        XCTAssertEqual(AudioOutput(ports: []), .phone)
+        XCTAssertEqual(AudioOutput(ports: [.bluetoothA2DP]), .wireless)
+        var settings = GameSettings()
+        settings.setInputOffset(milliseconds: 20)
+        settings.use(.wireless)
+        XCTAssertEqual(settings.inputOffsetMilliseconds, 20)
+        settings.setInputOffset(milliseconds: 150)
+        settings.use(.phone)
+        XCTAssertEqual(settings.inputOffsetMilliseconds, 20)
+        let data = try JSONEncoder().encode(settings)
+        var loaded = try JSONDecoder().decode(GameSettings.self, from: data)
+        XCTAssertEqual(loaded, settings)
+        XCTAssertEqual(loaded.restored, loaded)
+        loaded.use(.wireless)
+        XCTAssertEqual(loaded.inputOffsetMilliseconds, 150)
+        XCTAssertEqual(loaded.audioOutput, .wireless)
+    }
+
+    func testTheFlowSavesTheOffsetOfTheConnectedOutput() throws {
+        let name = "output-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = SettingsStore(defaults: defaults)
+        let flow = AppFlow(store: HighScoreStore(defaults: defaults), settingsStore: store)
+        flow.adapt(to: .wireless)
+        flow.settings.setInputOffset(milliseconds: 120)
+        flow.adapt(to: .phone)
+        XCTAssertEqual(flow.settings.inputOffsetMilliseconds, 0)
+        XCTAssertEqual(store.load().audioOutput, .phone)
+        flow.adapt(to: .wireless)
+        XCTAssertEqual(store.load().inputOffsetMilliseconds, 120)
+    }
+
     func testCalmerMotionIsOffAtFirstAndKept() throws {
         XCTAssertFalse(GameSettings().calmsMotion)
         XCTAssertFalse(EnvironmentValues().calmsMotion)

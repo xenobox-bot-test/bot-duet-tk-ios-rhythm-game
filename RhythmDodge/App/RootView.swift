@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 struct RootView: View {
@@ -102,7 +103,15 @@ struct RootView: View {
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
         .environment(\.calmsMotion, flow.settings.calmsMotion)
+        .onReceive(
+            NotificationCenter.default
+                .publisher(for: AVAudioSession.routeChangeNotification)
+                .receive(on: RunLoop.main)
+        ) { _ in
+            flow.adapt(to: .current)
+        }
         .onAppear {
+            flow.adapt(to: .current)
             flow.refreshReminders()
             if LaunchOptions.showsPractice {
                 flow.startPractice(autoPlays: true)
