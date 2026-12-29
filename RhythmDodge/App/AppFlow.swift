@@ -87,6 +87,7 @@ final class AppFlow {
     private(set) var pinnedSongIDs: Set<String>
     private(set) var recentWords: [String]
     private(set) var customSongIDs: [String]
+    private(set) var duelNames: DuelNames
 
     var songOrder: SongOrder {
         didSet {
@@ -167,6 +168,7 @@ final class AppFlow {
         pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
         recentWords = selectionStore?.recentWords ?? []
         customSongIDs = selectionStore?.customSongIDs ?? []
+        duelNames = selectionStore?.duelNames ?? DuelNames()
         songOrder = selectionStore?.songOrder ?? .standard
         self.reminders = reminders
         self.preview = preview
@@ -303,7 +305,17 @@ final class AppFlow {
     }
 
     func startDuel(autoPlays: Bool = false) {
-        playTurn(of: Duel(song: song, difficulty: difficulty), autoPlays: autoPlays)
+        playTurn(of: Duel(song: song, difficulty: difficulty, names: duelNames), autoPlays: autoPlays)
+    }
+
+    func nameDuelist(_ player: Int, _ text: String) {
+        guard case .duel(var duel) = screen else {
+            return
+        }
+        duelNames.name(player, text)
+        selectionStore?.save(duelNames)
+        duel.names = duelNames
+        screen = .duel(duel)
     }
 
     var isDueling: Bool {

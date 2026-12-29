@@ -152,11 +152,66 @@ final class DuelTests: XCTestCase {
     }
 
     func testTheChaseNamesTheOtherPlayer() {
-        let target = FriendTarget(score: 1500, player: 1)
+        let target = FriendTarget(score: 1500, rival: "1번")
         XCTAssertEqual(target.chaseText(for: 500), "1번까지 \(1000.formatted())")
-        XCTAssertEqual(target.chaseText(for: 1501), "1번을 앞섰어요!")
+        XCTAssertEqual(target.chaseText(for: 1501), "1번보다 앞섰어요!")
         XCTAssertEqual(FriendTarget(score: 1500).chaseText(for: 1501), "친구를 앞섰어요!")
-        XCTAssertNil(FriendTarget(text: "1500")?.player)
+        XCTAssertNil(FriendTarget(text: "1500")?.rival)
+    }
+
+    func testNamesReplaceTheNumbersEverywhere() {
+        var names = DuelNames()
+        names.name(1, " 민준 ")
+        names.name(2, "아주아주긴이름이에요")
+        XCTAssertEqual(names[1], "민준")
+        XCTAssertEqual(names[2], "아주아주긴이름이")
+        XCTAssertEqual(DuelNames(typed: ["  "])[1], "1번")
+        names.name(2, "서연")
+        var duel = Duel(song: Song.library[0], difficulty: .normal, names: names)
+        XCTAssertEqual(duel.introText, "민준 차례 · 보통")
+        duel.add(result(3))
+        XCTAssertEqual(duel.outcomeText, "이제 서연 차례예요")
+        XCTAssertEqual(duel.target?.rival, "민준")
+        duel.add(result(5))
+        XCTAssertEqual(duel.outcomeText, "서연 승리!")
+        duel = duel.rematch()
+        duel.add(result(6))
+        duel.add(result(1))
+        XCTAssertEqual(duel.seriesText, "민준 0승 · 서연 2승")
+        XCTAssertEqual(duel.outcomeText, "서연 최종 승리!")
+    }
+
+    func testNamesAreKeptForTheNextDuel() throws {
+        let name = "duel-names-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        func makeFlow() -> AppFlow {
+            AppFlow(
+                store: HighScoreStore(defaults: defaults),
+                settingsStore: SettingsStore(defaults: defaults),
+                progressStore: PlayerProgressStore(defaults: defaults),
+                statsStore: PlayerStatsStore(defaults: defaults),
+                missionStore: DailyMissionStore(defaults: defaults),
+                selectionStore: SelectionStore(defaults: defaults)
+            )
+        }
+        let flow = makeFlow()
+        flow.nameDuelist(1, "민준")
+        XCTAssertEqual(flow.duelNames, DuelNames())
+        flow.startDuel()
+        flow.finish(cleared: true)
+        flow.nameDuelist(1, "민준")
+        guard case .duel(let duel) = flow.screen else {
+            return XCTFail("duel")
+        }
+        XCTAssertEqual(duel.names[1], "민준")
+        XCTAssertEqual(duel.results.count, 1)
+        let next = makeFlow()
+        next.startDuel()
+        guard case .playing(let session) = next.screen else {
+            return XCTFail("playing")
+        }
+        XCTAssertEqual(session.intro?.detail, "민준 차례 · \(next.difficulty.title)")
     }
 
     func testBothPlayersGetTheSameNotesAndNothingIsRecorded() throws {
@@ -202,7 +257,7 @@ final class DuelTests: XCTestCase {
         flow.continueDuel(autoPlays: true)
         let second = try play()
         XCTAssertEqual(second.chart, first.chart)
-        XCTAssertEqual(second.target, FriendTarget(score: first.board.score, player: 1))
+        XCTAssertEqual(second.target, FriendTarget(score: first.board.score, rival: "1번"))
         XCTAssertEqual(try duel().winner, 2)
 
         XCTAssertEqual(flow.stats, PlayerStats())

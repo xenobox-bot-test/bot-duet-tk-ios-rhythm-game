@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DuelView: View {
     let duel: Duel
+    let onName: (Int, String) -> Void
     let onContinue: (Bool) -> Void
     let onSelectSong: () -> Void
     @State private var boostsLoser = false
@@ -52,8 +53,11 @@ struct DuelView: View {
                     card(for: player)
                 }
             }
+            Text("번호나 이름을 누르면 바꿀 수 있어요")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             if let loser = duel.loser {
-                Toggle("다음 판에 \(loser)번에게 점수 \(Duel.boostPercent)% 더 주기", isOn: $boostsLoser)
+                Toggle("다음 판에 \(duel.names[loser])에게 점수 \(Duel.boostPercent)% 더 주기", isOn: $boostsLoser)
                     .font(.subheadline)
                     .padding(14)
                     .background(.white.opacity(0.08), in: .rect(cornerRadius: 14))
@@ -73,8 +77,32 @@ struct DuelView: View {
 
     private func card(for player: Int) -> some View {
         VStack(spacing: 8) {
-            Text("\(player)번")
-                .font(.headline)
+            TextField(
+                DuelNames.number(of: player),
+                text: Binding { duel.names.text(for: player) } set: { onName(player, $0) },
+                prompt: Text(DuelNames.number(of: player)).foregroundStyle(.white)
+            )
+            .font(.headline)
+            .multilineTextAlignment(.center)
+            .autocorrectionDisabled()
+            .submitLabel(.done)
+            .accessibilityLabel("\(DuelNames.number(of: player)) 이름")
+            .accessibilityIdentifier("duel-name-\(player)")
+            score(of: player)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(16)
+        .background(.white.opacity(duel.winner == player ? 0.18 : 0.08), in: .rect(cornerRadius: 14))
+        .overlay {
+            if duel.winner == player {
+                RoundedRectangle(cornerRadius: 14).stroke(.yellow, lineWidth: 2)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+
+    private func score(of player: Int) -> some View {
+        VStack(spacing: 8) {
             if let result = duel.result(of: player), let points = duel.points(of: player) {
                 Text(points, format: .number)
                     .font(.system(.title, design: .rounded, weight: .bold))
@@ -98,14 +126,6 @@ struct DuelView: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(16)
-        .background(.white.opacity(duel.winner == player ? 0.18 : 0.08), in: .rect(cornerRadius: 14))
-        .overlay {
-            if duel.winner == player {
-                RoundedRectangle(cornerRadius: 14).stroke(.yellow, lineWidth: 2)
-            }
-        }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("duel-player-\(player)")
     }
@@ -115,7 +135,7 @@ struct DuelView: View {
             Button {
                 onContinue(boostsLoser)
             } label: {
-                Text(duel.champion != nil ? "새로 겨루기" : duel.isFinished ? "한 판 더" : "\(duel.player)번 시작").frame(maxWidth: .infinity)
+                Text(duel.champion != nil ? "새로 겨루기" : duel.isFinished ? "한 판 더" : "\(duel.names[duel.player]) 시작").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .foregroundStyle(.black)
