@@ -16,6 +16,8 @@ final class DailyMissionTests: XCTestCase {
         var board = ScoreBoard()
         (0..<20).forEach { _ in board.record(.perfect, offset: 0) }
         (0..<closeDodges).forEach { _ in board.recordCloseDodge() }
+        board.recordHold(completed: true)
+        board.recordBonusNote()
         return GameResult(song: Song.library[0], difficulty: .normal, cleared: true, board: board)
     }
 
@@ -49,6 +51,38 @@ final class DailyMissionTests: XCTestCase {
             XCTAssertTrue(tomorrow.allSatisfy { $0.count == 0 })
             XCTAssertEqual(MissionStatus.progressText(for: tomorrow), "오늘의 미션 0/3")
         }
+    }
+
+    func testHoldsAndBonusNotesAreCountedFromRealPlay() {
+        let chart = Chart(
+            notes: [
+                Note(id: 0, kind: .heart, lane: .left, time: 1),
+                Note(id: 1, kind: .shield, lane: .left, time: 2),
+                Note(id: 2, kind: .bolt, lane: .left, time: 3),
+                Note(id: 3, kind: .beat, lane: .left, time: 4, hold: 1)
+            ],
+            approachTime: 1,
+            duration: 7
+        )
+        let session = GameSession(chart: chart, autoPlays: true)
+        _ = session.frame(at: 0)
+        _ = session.frame(at: 7)
+        XCTAssertEqual(session.board.bonusNotes, 3)
+        XCTAssertEqual(session.board.completedHolds, 1)
+        var stats = PlayerStats()
+        for _ in 0..<2 {
+            stats.add(
+                GameResult(song: Song.library[0], difficulty: .easy, cleared: true, board: session.board),
+                seconds: 1
+            )
+        }
+        XCTAssertEqual(DailyMission.Kind.bonusNotes.count(in: stats), 6)
+        XCTAssertEqual(DailyMission.Kind.holds.count(in: stats), 2)
+    }
+
+    func testEveryKindOfMissionAppearsInAYear() {
+        let kinds = Set((1...365).flatMap { DailyMission.missions(on: 20_260_000 + $0).map(\.kind) })
+        XCTAssertEqual(kinds, Set(DailyMission.Kind.allCases))
     }
 
     func testAFinishedMissionIsReportedOnce() throws {

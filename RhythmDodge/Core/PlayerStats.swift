@@ -20,6 +20,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var turboCount: Int?
     private var hiddenCount: Int?
     private var shuffledCount: Int?
+    private var holdCount: Int?
+    private var bonusCount: Int?
+    private var perfectStreak: Int?
     private var songCounts: [String: Int]?
     private var songAccuracies: [String: [Double]]?
 
@@ -41,6 +44,18 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var shuffledClears: Int {
         shuffledCount ?? 0
+    }
+
+    var bestPerfectStreak: Int {
+        perfectStreak ?? 0
+    }
+
+    var holds: Int {
+        holdCount ?? 0
+    }
+
+    var bonusNotes: Int {
+        bonusCount ?? 0
     }
 
     func plays(of song: Song) -> Int {
@@ -101,6 +116,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
         bestCombo = max(bestCombo, result.board.maxCombo)
         closeDodges += result.board.closeDodges
         feverCount = fevers + result.board.fevers
+        perfectStreak = max(bestPerfectStreak, result.board.bestPerfectStreak)
+        holdCount = holds + result.board.completedHolds
+        bonusCount = bonusNotes + result.board.bonusNotes
         self.seconds += max(seconds, 0)
         recentAccuracies = Array((accuracyTrend + [result.board.accuracy]).suffix(Self.trendLimit))
         guard !result.isUnranked else {

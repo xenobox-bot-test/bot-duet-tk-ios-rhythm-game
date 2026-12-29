@@ -273,6 +273,10 @@ struct ResultView: View {
                     ("빠름 · 느림", "\(result.board.earlyCount) · \(result.board.lateCount)"),
                     ("보호막 · 아슬", "\(result.board.blockedObstacles) · \(result.board.closeDodges)")
                 )
+                row(
+                    ("연속 Perfect", "\(result.board.bestPerfectStreak)"),
+                    ("길게 누름", "\(result.board.completedHolds)")
+                )
             }
             .font(.subheadline)
             LaneAccuracyView(board: result.board)
