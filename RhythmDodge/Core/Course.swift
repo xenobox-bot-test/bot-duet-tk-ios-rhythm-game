@@ -15,7 +15,8 @@ struct Course: Identifiable, Hashable, Sendable {
         Course(id: "storm", title: "폭풍 코스", songIDs: ["last-train", "red-wave", "star-storm"]),
         Course(id: "weather", title: "날씨 코스", songIDs: ["seaside", "summer-rain", "thunder"]),
         Course(id: "waltz", title: "왈츠 코스", songIDs: ["moon-waltz", "seaside", "carousel"]),
-        Course(id: "night", title: "밤하늘 코스", songIDs: ["firefly", "midnight-drive", "fireworks"])
+        Course(id: "night", title: "밤하늘 코스", songIDs: ["firefly", "midnight-drive", "fireworks"]),
+        Course(id: "instruments", title: "악기 코스", songIDs: ["firefly", "market", "cathedral"])
     ]
 }
 

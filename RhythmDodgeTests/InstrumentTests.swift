@@ -38,6 +38,12 @@ final class InstrumentTests: XCTestCase {
         XCTAssertEqual(Set(Song.library.map(\.instrument)), Set(Instrument.allCases))
     }
 
+    func testTheInstrumentCourseHasThreeDifferentInstruments() throws {
+        let course = try XCTUnwrap(Course.library.first { $0.id == "instruments" })
+        XCTAssertEqual(course.songs.map(\.title), ["반딧불 숲", "골목 시장", "오래된 성당"])
+        XCTAssertEqual(course.songs.map(\.instrument), [.musicBox, .guitar, .organ])
+    }
+
     func testOnlyTheMelodyChangesWithTheInstrument() {
         var song = Song.library[0]
         let first = SongSynthesizer(song: song, sampleRate: sampleRate).loop()

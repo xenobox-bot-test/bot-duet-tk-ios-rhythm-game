@@ -1,6 +1,7 @@
 enum FirstHint: String, CaseIterable, Sendable {
     case heart
     case shield
+    case bolt
     case slide
     case doubleWall
 
@@ -10,6 +11,7 @@ enum FirstHint: String, CaseIterable, Sendable {
         switch self {
         case .heart: "하트를 치면 체력이 돌아와요"
         case .shield: "방패를 치면 장애물을 한 번 막아요"
+        case .bolt: "번개를 치면 피버가 빨리 차요"
         case .slide: "옆에서 미끄러져 오는 장애물이 있어요"
         case .doubleWall: "두 레인이 한꺼번에 막히기도 해요"
         }
@@ -23,6 +25,7 @@ enum FirstHint: String, CaseIterable, Sendable {
         switch self {
         case .heart: chart.notes.contains { $0.kind == .heart }
         case .shield: chart.notes.contains { $0.kind == .shield }
+        case .bolt: chart.notes.contains { $0.kind == .bolt }
         case .slide: chart.notes.contains { $0.origin != nil }
         case .doubleWall:
             Dictionary(grouping: chart.notes.filter { $0.kind == .obstacle }, by: \.time)

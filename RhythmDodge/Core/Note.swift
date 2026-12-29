@@ -6,6 +6,7 @@ struct Note: Identifiable, Hashable, Codable, Sendable {
         case obstacle
         case shield
         case heart
+        case bolt
 
         var isHittable: Bool {
             self != .obstacle

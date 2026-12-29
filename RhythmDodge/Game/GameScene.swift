@@ -217,6 +217,10 @@ final class GameScene: SKScene {
         (field.childNode(withName: "heart") as? SKLabelNode)?.text
     }
 
+    var shownBolt: String? {
+        (field.childNode(withName: "bolt") as? SKLabelNode)?.text
+    }
+
     var shownMoment: String? {
         (field.childNode(withName: "moment") as? SKLabelNode)?.text
     }
@@ -584,7 +588,7 @@ private extension GameScene {
     func addNode(for note: Note) {
         let node: SKShapeNode
         switch note.kind {
-        case .beat, .shield, .heart:
+        case .beat, .shield, .heart, .bolt:
             let radius = min(layout.laneWidth * 0.24, 30) * noteScale
             let color = noteColors.tone(for: note.kind).skColor
             node = SKShapeNode(circleOfRadius: radius)
@@ -602,6 +606,9 @@ private extension GameScene {
             }
             if note.kind == .heart {
                 node.addChild(mark(NoteMark.heart(radius: radius * 0.55), fill: color))
+            }
+            if note.kind == .bolt {
+                node.addChild(mark(NoteMark.bolt(radius: radius * 0.65), fill: color))
             }
         case .obstacle:
             let height = layout.height(
@@ -732,7 +739,10 @@ private extension GameScene {
             }
             addHit(judgement, at: position, color: style.color)
             if note.kind == .heart {
-                showHeart()
+                showBonus("체력 +\(ScoreBoard.heartHealing)", named: "heart", color: noteColors.heart.skColor)
+            }
+            if note.kind == .bolt {
+                showBonus("번개!", named: "bolt", color: noteColors.bolt.skColor)
             }
             let hit = session.board.timeline.last { $0.time == note.time && $0.lane == note.lane }
             if let offset = hit?.offset {
@@ -779,15 +789,15 @@ private extension GameScene {
         ]))
     }
 
-    func showHeart() {
-        let label = SKLabelNode(text: "체력 +\(ScoreBoard.heartHealing)")
-        label.name = "heart"
+    func showBonus(_ text: String, named name: String, color: SKColor) {
+        let label = SKLabelNode(text: text)
+        label.name = name
         label.fontName = "AppleSDGothicNeo-Bold"
         label.fontSize = 18
-        label.fontColor = noteColors.heart.skColor
+        label.fontColor = color
         label.position = CGPoint(x: layout.midX, y: layout.hitLineY - 88)
         label.zPosition = 4
-        field.childNode(withName: "heart")?.removeFromParent()
+        field.childNode(withName: name)?.removeFromParent()
         field.addChild(label)
         label.run(.sequence([.wait(forDuration: 0.4), .fadeOut(withDuration: 0.4), .removeFromParent()]))
     }

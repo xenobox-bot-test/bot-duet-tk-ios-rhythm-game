@@ -135,8 +135,8 @@ final class LiveFeedback: GameFeedback {
 
     func play(_ event: GameEvent) {
         switch event {
-        case .judged(let note, .perfect, _) where note.kind == .shield || note.kind == .heart,
-             .judged(let note, .good, _) where note.kind == .shield || note.kind == .heart:
+        case .judged(let note, .perfect, _) where note.kind != .beat,
+             .judged(let note, .good, _) where note.kind != .beat:
             play(.shield)
             vibrate(lightImpact)
         case .judged(let note, .perfect, _):
