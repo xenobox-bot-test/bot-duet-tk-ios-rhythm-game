@@ -425,6 +425,12 @@ final class AppFlow {
         play(section, autoPlays: false)
     }
 
+    func practice(_ part: PracticePart) {
+        var section = Selection(song: part.song, difficulty: part.difficulty)
+        section.sectionStart = part.start
+        play(section, autoPlays: false)
+    }
+
     func practiceWeakLane() {
         guard case .result(let result) = screen, let lane = result.practiceLane, var practice = current else {
             return

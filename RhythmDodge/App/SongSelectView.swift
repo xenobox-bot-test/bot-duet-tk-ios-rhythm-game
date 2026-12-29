@@ -6,6 +6,7 @@ struct SongSelectView: View {
     @State private var showsSettings = false
     @State private var showsSkins = false
     @State private var showsStats = false
+    @State private var chosenPart: PracticePart?
     @State private var wantsCalibration = false
     @State private var chosenGuide: NoteGuide?
     @State private var chosenBackup: Data?
@@ -63,7 +64,7 @@ struct SongSelectView: View {
                 chosenDaily = $0
             }
         }
-        .sheet(isPresented: $showsStats) {
+        .sheet(isPresented: $showsStats, onDismiss: startChosenPart) {
             StatsView(
                 stats: flow.stats,
                 progress: flow.progress,
@@ -74,6 +75,7 @@ struct SongSelectView: View {
                 onRival: { flow.save(rival: $2, for: $0, difficulty: $1) },
                 memo: { flow.memo(for: $0) },
                 onMemo: { flow.save(memo: $1, for: $0) },
+                onPractice: { chosenPart = $0 },
                 weeklyGoal: $flow.settings.weeklyGoal
             )
         }
@@ -115,6 +117,13 @@ struct SongSelectView: View {
         }
         chosenWordSong = nil
         flow.startWordSong(song, target: friendTarget)
+    }
+
+    private func startChosenPart() {
+        if let part = chosenPart {
+            chosenPart = nil
+            flow.practice(part)
+        }
     }
 
     private func startChosenPractice() {

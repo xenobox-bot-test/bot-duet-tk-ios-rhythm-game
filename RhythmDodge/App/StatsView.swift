@@ -10,6 +10,7 @@ struct StatsView: View {
     let onRival: (Song, Difficulty, Int?) -> Void
     let memo: (Song) -> String?
     let onMemo: (Song, String) -> Void
+    let onPractice: (PracticePart) -> Void
     @Binding var weeklyGoal: WeeklyGoal
     @State private var card: Image?
     @State private var pasteResult = "친구가 공유한 결과 글을 복사한 뒤 눌러 보세요"
@@ -182,7 +183,11 @@ struct StatsView: View {
                             rival: rival,
                             onRival: onRival,
                             memo: memo(record.song) ?? "",
-                            onMemo: { onMemo(record.song, $0) }
+                            onMemo: { onMemo(record.song, $0) },
+                            onPractice: {
+                                onPractice($0)
+                                dismiss()
+                            }
                         )
                     } label: {
                         HStack {
