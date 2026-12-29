@@ -42,6 +42,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var noteShape = NoteShape.circle
     var playerSize = PlayerSize.normal
     var hitEffect = HitEffect.ring
+    var moveTrail = MoveTrail.shadow
     var judgementText = JudgementText.all
     var hitLine = HitLineHeight.normal
     var playSide = PlaySide.full
@@ -148,6 +149,7 @@ extension GameSettings {
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
         noteShape = (try? values.decodeIfPresent(NoteShape.self, forKey: .noteShape)) ?? noteShape
         playerSize = (try? values.decodeIfPresent(PlayerSize.self, forKey: .playerSize)) ?? playerSize
+        moveTrail = (try? values.decodeIfPresent(MoveTrail.self, forKey: .moveTrail)) ?? moveTrail
         hitEffect = (try? values.decodeIfPresent(HitEffect.self, forKey: .hitEffect)) ?? hitEffect
         judgementText = (try? values.decodeIfPresent(JudgementText.self, forKey: .judgementText)) ?? judgementText
         hitLine = (try? values.decodeIfPresent(HitLineHeight.self, forKey: .hitLine)) ?? hitLine

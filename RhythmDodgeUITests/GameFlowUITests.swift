@@ -207,7 +207,7 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertTrue(fast.isSelected)
 
         let calibrate = app.buttons["calibrate"]
-        for _ in 0..<5 where !calibrate.isHittable {
+        for _ in 0..<8 where !calibrate.isHittable {
             app.swipeUp(velocity: .fast)
         }
         XCTAssertTrue(calibrate.waitForExistence(timeout: 10))

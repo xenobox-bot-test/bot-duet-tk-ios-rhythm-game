@@ -21,6 +21,7 @@ final class GameScene: SKScene {
     private let noteScale: CGFloat
     private let noteShape: NoteShape
     private let hitEffect: HitEffect
+    private let moveTrail: MoveTrail
     private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
     private let reducesMotion: Bool
@@ -60,6 +61,7 @@ final class GameScene: SKScene {
         noteShape: NoteShape = .circle,
         playerSize: PlayerSize = .normal,
         hitEffect: HitEffect = .ring,
+        moveTrail: MoveTrail = .shadow,
         judgementText: JudgementText = .all,
         hitLine lineHeight: HitLineHeight = .normal,
         side: PlaySide = .full,
@@ -76,6 +78,7 @@ final class GameScene: SKScene {
         noteScale = noteSize.scale
         self.noteShape = noteShape
         self.hitEffect = hitEffect
+        self.moveTrail = moveTrail
         self.slidesToDodge = slidesToDodge
         self.judgementText = judgementText
         self.noteColors = noteColors
@@ -183,6 +186,10 @@ final class GameScene: SKScene {
 
     var hitPieces: Int {
         field.children.filter { $0.name == "hit-piece" }.count
+    }
+
+    var trailPieces: Int {
+        field.children.filter { $0.name == "trail" }.count
     }
 
     var bursts: Int {
@@ -520,18 +527,21 @@ private extension GameScene {
         guard !reducesMotion, let path = player.path else {
             return
         }
-        for index in 0..<3 {
-            let ghost = SKShapeNode(path: path)
+        let count = moveTrail.pieceCount
+        for index in 0..<count {
+            let ghost = SKShapeNode(path: moveTrail == .star ? HitEffect.starPath(radius: 11) : path)
             ghost.setScale(player.xScale)
-            let part = CGFloat(index) / 3
+            let part = CGFloat(index) / CGFloat(count)
             ghost.name = "trail"
             ghost.position = CGPoint(x: start.x + (layout.x(of: shownLane) - start.x) * part, y: start.y)
-            ghost.fillColor = baseColor
+            ghost.fillColor = moveTrail.hue(at: index).map {
+                SKColor(hue: CGFloat($0), saturation: 0.8, brightness: 1, alpha: 1)
+            } ?? baseColor
             ghost.strokeColor = .clear
-            ghost.alpha = 0.25 + 0.15 * part
+            ghost.alpha = (moveTrail == .shadow ? 0.25 : 0.45) + 0.15 * part
             ghost.zPosition = 1
             field.addChild(ghost)
-            ghost.run(.sequence([.fadeOut(withDuration: 0.22), .removeFromParent()]))
+            ghost.run(.sequence([.fadeOut(withDuration: moveTrail.duration), .removeFromParent()]))
         }
     }
 

@@ -47,6 +47,7 @@ struct GameView: View {
             noteShape: settings.wrappedValue.noteShape,
             playerSize: settings.wrappedValue.playerSize,
             hitEffect: settings.wrappedValue.hitEffect,
+            moveTrail: settings.wrappedValue.moveTrail,
             judgementText: settings.wrappedValue.judgementText,
             hitLine: settings.wrappedValue.hitLine,
             side: settings.wrappedValue.playSide,

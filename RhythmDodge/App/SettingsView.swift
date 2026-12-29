@@ -246,6 +246,12 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("hit-effect")
+                    Picker("움직일 때 흔적", selection: $settings.moveTrail) {
+                        ForEach(MoveTrail.allCases) { trail in
+                            Text(trail.title).tag(trail)
+                        }
+                    }
+                    .accessibilityIdentifier("move-trail")
                     Picker("판정 글자", selection: $settings.judgementText) {
                         ForEach(JudgementText.allCases) { text in
                             Text(text.title).tag(text)
