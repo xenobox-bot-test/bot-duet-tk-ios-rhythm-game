@@ -75,6 +75,7 @@ struct GameResult: Equatable, Sendable {
     var newAchievements: [Achievement] = []
     var closeAchievement: AchievementProgress?
     var finishedMissions: [DailyMission] = []
+    var finishesAllMissions = false
     var newLevel: PlayerLevel?
     var usualAccuracy: Double?
     var target: FriendTarget?
@@ -144,7 +145,7 @@ struct GameResult: Equatable, Sendable {
     }
 
     var rewardText: String? {
-        let reward = Achievement.rewardText(for: newAchievements, unlockedSkins, missions: finishedMissions)
+        let reward = Achievement.rewardText(for: newAchievements, unlockedSkins, missions: finishedMissions, finishesAll: finishesAllMissions)
         guard reachesWeeklyGoal else {
             return reward
         }

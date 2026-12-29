@@ -18,6 +18,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var playsByDay: [Int: Int]?
     private var playsByMonth: [Int: Int]?
     private var missionCount: Int?
+    private var missionDayCount: Int?
     private var turboCount: Int?
     private var hiddenCount: Int?
     private var shuffledCount: Int?
@@ -182,6 +183,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
     mutating func addPlay(on date: Date, calendar: Calendar = DailyChallenge.calendar) {
         playsByMonth = MonthlyPlays.adding(date, to: playsByMonth, days: playsByDay ?? [:], calendar: calendar)
         playsByDay = PlayCalendar.adding(date, to: playsByDay ?? [:], calendar: calendar)
+    }
+
+    var missionDays: Int {
+        missionDayCount ?? 0
+    }
+
+    mutating func addMissionDay() {
+        missionDayCount = missionDays + 1
     }
 
     mutating func addMissions(_ count: Int) {

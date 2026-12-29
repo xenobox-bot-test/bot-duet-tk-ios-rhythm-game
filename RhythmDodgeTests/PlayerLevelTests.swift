@@ -42,6 +42,8 @@ final class PlayerLevelTests: XCTestCase {
         stats.addMissions(-1)
         XCTAssertEqual(stats.missions, 2)
         XCTAssertEqual(PlayerLevel(stats: stats).experience, 83 + 2 * PlayerLevel.missionReward)
+        stats.addMissionDay()
+        XCTAssertEqual(PlayerLevel(stats: stats).experience, 83 + 2 * PlayerLevel.missionReward + PlayerLevel.missionBonus)
     }
 
     func testAResultSaysWhenTheLevelGoesUp() throws {
@@ -66,6 +68,7 @@ final class PlayerLevelTests: XCTestCase {
                 return XCTFail("\(flow.screen)")
             }
             experience += 30 + PlayerLevel.missionReward * result.finishedMissions.count
+            experience += result.finishesAllMissions ? PlayerLevel.missionBonus : 0
             let after = PlayerLevel(experience: experience).number
             XCTAssertEqual(flow.level.experience, experience)
             XCTAssertEqual(result.newLevel?.number, after > before ? after : nil)

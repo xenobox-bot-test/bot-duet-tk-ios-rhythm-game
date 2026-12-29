@@ -3,6 +3,7 @@ import Foundation
 struct PlayerLevel: Equatable, Sendable {
     static let step = 100
     static let missionReward = 40
+    static let missionBonus = 60
 
     let experience: Int
     let number: Int
@@ -24,6 +25,7 @@ struct PlayerLevel: Equatable, Sendable {
                 + 20 * stats.fevers
                 + 2 * stats.closeDodges
                 + Self.missionReward * stats.missions
+                + Self.missionBonus * stats.missionDays
         )
     }
 

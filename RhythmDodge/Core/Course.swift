@@ -61,7 +61,8 @@ struct CourseRun: Equatable, Sendable {
         Achievement.rewardText(
             for: results.flatMap(\.newAchievements) + courseAchievements,
             results.flatMap(\.unlockedSkins),
-            missions: results.flatMap(\.finishedMissions)
+            missions: results.flatMap(\.finishedMissions),
+            finishesAll: results.contains(where: \.finishesAllMissions)
         )
     }
 

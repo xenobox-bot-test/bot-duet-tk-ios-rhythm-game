@@ -61,7 +61,7 @@ struct StatsView: View {
                 .accessibilityIdentifier("stats-level")
                 shareLink
             } footer: {
-                Text("Perfect 1, 클리어 30, 풀콤보 50, 피버 20, 미션 \(PlayerLevel.missionReward), 아슬아슬하게 피하기 2씩 경험치가 쌓여요.")
+                Text("Perfect 1, 클리어 30, 풀콤보 50, 피버 20, 미션 \(PlayerLevel.missionReward)(하루 미션을 모두 끝내면 \(PlayerLevel.missionBonus) 더), 아슬아슬하게 피하기 2씩 경험치가 쌓여요.")
             }
             Section {
                 row("플레이한 판", "\(stats.plays.formatted())판", icon: "play.fill")
@@ -151,6 +151,7 @@ struct StatsView: View {
                 row("노트 숨기고 클리어", "\(stats.hiddenClears.formatted())번", icon: "eye.slash.fill")
                 row("엄격한 판정으로 클리어", "\(stats.strictClears.formatted())번", icon: "ruler.fill")
                 row("노트 섞고 클리어", "\(stats.shuffledClears.formatted())번", icon: "shuffle")
+                row("미션을 모두 끝낸 날", "\(stats.missionDays.formatted())일", icon: "checklist.checked")
                 row("끝낸 미션", "\(stats.missions.formatted())개", icon: "checklist")
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")

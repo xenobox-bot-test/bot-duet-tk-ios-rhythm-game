@@ -160,9 +160,11 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     static func rewardText(
         for achievements: [Achievement],
         _ skins: [PlayerSkin],
-        missions: [DailyMission] = []
+        missions: [DailyMission] = [],
+        finishesAll: Bool = false
     ) -> String? {
-        let missionText = missions.isEmpty ? nil : "미션 \(missions.count)개 완료"
+        let bonus = finishesAll ? ", 오늘 미션 끝! 경험치 +\(PlayerLevel.missionBonus)" : ""
+        let missionText = missions.isEmpty ? nil : "미션 \(missions.count)개 완료\(bonus)"
         let achievementText: String? = switch achievements.count {
         case 0: nil
         case 1: "새 업적: \(achievements[0].title)"
