@@ -1,3 +1,4 @@
+import GameController
 import SpriteKit
 import SwiftUI
 
@@ -120,6 +121,14 @@ struct GameView: View {
             }
         }
         .animation(.easeOut(duration: 0.3), value: session.intro)
+        .onAppear {
+            KeyboardPlay.connect(to: scene)
+        }
+        .onReceive(
+            NotificationCenter.default.publisher(for: .GCKeyboardDidConnect).receive(on: RunLoop.main)
+        ) { _ in
+            KeyboardPlay.connect(to: scene)
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active {
                 session.pause()

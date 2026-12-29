@@ -17,6 +17,11 @@ struct NoteGuideView: View {
             Section("피하는 것") {
                 rows(NoteGuide.allCases.filter { !$0.kind.isHittable })
             }
+            Section("키보드로 하기") {
+                Label(KeyboardPlay.guideText, systemImage: "keyboard")
+                    .font(.subheadline)
+                    .accessibilityIdentifier("keyboard-guide")
+            }
         }
         .navigationTitle("노트와 장애물")
         .navigationBarTitleDisplayMode(.inline)

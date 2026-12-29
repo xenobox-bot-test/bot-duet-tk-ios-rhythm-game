@@ -223,9 +223,14 @@ final class AppFlow {
             isCleared: { isCleared($0) },
             level: { level(of: $0) },
             plays: { stats.plays(of: $0) },
-            recent: stats.recentSongIDs
+            recent: stats.recentSongIDs,
+            gap: { rankGap(for: $0)?.accuracy }
         )
         return sorted.filter { isPinned($0) } + sorted.filter { !isPinned($0) }
+    }
+
+    func rankGap(for song: Song) -> RankGap? {
+        RankGap(rank: bestRank(for: song), bestAccuracy: stats.bestAccuracy(of: song, on: difficulty))
     }
 
     func isPinned(_ song: Song) -> Bool {

@@ -87,6 +87,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
         songAccuracies?[Self.trendKey(song, difficulty)].flatMap(SongTrend.init(accuracies:))
     }
 
+    func bestAccuracy(of song: Song, on difficulty: Difficulty) -> Double? {
+        songAccuracies?[Self.trendKey(song, difficulty)]?.max()
+    }
+
     func averageAccuracy(of song: Song, on difficulty: Difficulty) -> Double? {
         guard let accuracies = songAccuracies?[Self.trendKey(song, difficulty)], !accuracies.isEmpty else {
             return nil
