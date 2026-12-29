@@ -189,6 +189,14 @@ struct ResultView: View {
                     .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
                     .accessibilityIdentifier("tip")
             }
+            if let minutes = result.restMinutes {
+                Label(RestTimer.text(minutes: minutes), systemImage: "cup.and.saucer.fill")
+                    .font(.subheadline)
+                    .frame(maxWidth: 320, alignment: .leading)
+                    .padding(14)
+                    .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
+                    .accessibilityIdentifier("rest")
+            }
             if let lane = result.practiceLane {
                 sectionButton("\(lane.title) 레인 집중 연습", icon: "scope", action: onPracticeLane)
                     .accessibilityHint("이 레인에 노트가 많이 나와요. 기록되지 않아요")

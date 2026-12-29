@@ -186,7 +186,14 @@ final class GameFlowUITests: XCTestCase {
         neverFails.switches.firstMatch.tap()
         XCTAssertEqual(neverFails.value as? String, original)
         capture("5-settings", of: app)
-        app.buttons["settings-done"].tap()
+        app.buttons["note-guide"].tap()
+        let heart = app.descendants(matching: .any).matching(identifier: "guide-heart").firstMatch
+        XCTAssertTrue(heart.waitForExistence(timeout: 10))
+        capture("17-note-guide", of: app)
+        app.navigationBars["노트와 장애물"].buttons.firstMatch.tap()
+        let settingsDone = app.buttons["settings-done"]
+        XCTAssertTrue(settingsDone.waitForExistence(timeout: 10))
+        settingsDone.tap()
 
         app.launch()
         XCTAssertTrue(settings.waitForExistence(timeout: 20))
