@@ -30,6 +30,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var closeDodges = 0
     private(set) var completedHolds = 0
     private(set) var brokenHolds = 0
+    private(set) var bonusNotes = 0
     private(set) var counts: [Judgement: Int] = [:]
     private(set) var earlyCount = 0
     private(set) var lateCount = 0
@@ -160,6 +161,10 @@ struct ScoreBoard: Equatable, Sendable {
             health = max(health - 8, 0)
             loseFeverCharge()
         }
+    }
+
+    mutating func recordBonusNote() {
+        bonusNotes += 1
     }
 
     mutating func recordHeart() {

@@ -7,6 +7,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
         case perfects
         case fevers
         case closeDodges
+        case holds
+        case bonusNotes
 
         var targets: [Int] {
             switch self {
@@ -15,6 +17,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
             case .perfects: [100, 200]
             case .fevers: [2, 4]
             case .closeDodges: [5, 10]
+            case .holds: [10, 20]
+            case .bonusNotes: [10, 20]
             }
         }
 
@@ -25,6 +29,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
             case .perfects: "star.fill"
             case .fevers: "bolt.fill"
             case .closeDodges: "wind"
+            case .holds: "hand.tap.fill"
+            case .bonusNotes: "gift.fill"
             }
         }
 
@@ -35,6 +41,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
             case .perfects: stats.perfects
             case .fevers: stats.fevers
             case .closeDodges: stats.closeDodges
+            case .holds: stats.holds
+            case .bonusNotes: stats.bonusNotes
             }
         }
     }
@@ -55,6 +63,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
         case .perfects: "Perfect \(target)개"
         case .fevers: "피버 \(target)번"
         case .closeDodges: "아슬아슬하게 \(target)번 피하기"
+        case .holds: "길게 \(target)번 누르기"
+        case .bonusNotes: "하트·방패·번개 \(target)개 치기"
         }
     }
 
