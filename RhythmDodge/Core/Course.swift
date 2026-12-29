@@ -15,7 +15,7 @@ struct Course: Identifiable, Hashable, Sendable {
     }
 
     var keepsRecord: Bool {
-        !id.hasPrefix(TimeCourse.idPrefix)
+        !id.hasPrefix(TimeCourse.idPrefix) && !id.hasPrefix(WeakCourse.idPrefix)
     }
 
     static let library: [Course] = [
