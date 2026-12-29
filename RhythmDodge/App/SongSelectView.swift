@@ -45,8 +45,9 @@ struct SongSelectView: View {
                 weekly: WeeklyCourse(date: .now),
                 difficulty: flow.difficulty,
                 customSongIDs: flow.customSongIDs,
+                customName: flow.customCourseName,
                 best: { flow.best(for: $0) },
-                onMakeCustom: { flow.makeCustomCourse(of: $0) }
+                onMakeCustom: { flow.makeCustomCourse(of: $0, name: $1) }
             ) {
                 chosenCourse = $0
             }

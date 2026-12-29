@@ -87,6 +87,7 @@ final class AppFlow {
     private(set) var pinnedSongIDs: Set<String>
     private(set) var recentWords: [String]
     private(set) var customSongIDs: [String]
+    private(set) var customCourseName: String
     private(set) var duelNames: DuelNames
     private(set) var duelLength: DuelLength
     private var memos: [String: String]
@@ -170,6 +171,7 @@ final class AppFlow {
         pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
         recentWords = selectionStore?.recentWords ?? []
         customSongIDs = selectionStore?.customSongIDs ?? []
+        customCourseName = selectionStore?.customCourseName ?? ""
         duelNames = selectionStore?.duelNames ?? DuelNames()
         duelLength = selectionStore?.duelLength ?? .two
         memos = selectionStore?.memos ?? [:]
@@ -385,7 +387,9 @@ final class AppFlow {
         )
     }
 
-    func makeCustomCourse(of songIDs: [String]) {
+    func makeCustomCourse(of songIDs: [String], name: String = "") {
+        customCourseName = name
+        selectionStore?.save(customCourseName: name)
         customSongIDs = songIDs
         selectionStore?.save(customSongIDs: songIDs)
     }

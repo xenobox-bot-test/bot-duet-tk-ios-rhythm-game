@@ -1,13 +1,22 @@
+import Foundation
+
 enum CustomCourse {
+    static let defaultTitle = "나만의 코스"
+    static let longestTitle = 12
     static let idPrefix = "custom-"
     static let sizes = 3...7
 
-    static func course(with songIDs: [String]) -> Course? {
+    static func title(from name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(longestTitle)
+        return trimmed.isEmpty ? defaultTitle : String(trimmed)
+    }
+
+    static func course(with songIDs: [String], name: String = "") -> Course? {
         let known = songIDs.filter { id in Song.library.contains { $0.id == id } }
         guard sizes.contains(known.count), Set(known).count == known.count else {
             return nil
         }
-        return Course(id: idPrefix + known.joined(separator: "+"), title: "나만의 코스", songIDs: known)
+        return Course(id: idPrefix + known.joined(separator: "+"), title: title(from: name), songIDs: known)
     }
 
     static func toggling(_ songID: String, in songIDs: [String]) -> [String] {

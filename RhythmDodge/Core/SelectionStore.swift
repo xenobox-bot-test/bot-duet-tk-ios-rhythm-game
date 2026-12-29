@@ -6,6 +6,7 @@ struct SelectionStore {
     private static let pinnedKey = "selection.pinned"
     private static let orderKey = "selection.order"
     private static let courseKey = "selection.course"
+    private static let courseNameKey = "selection.course-name"
     private static let wordsKey = "selection.words"
     private static let duelLengthKey = "selection.duel-length"
     private static let duelNamesKey = "selection.duel-names"
@@ -90,6 +91,14 @@ struct SelectionStore {
         var hints = shownHints
         hints[hint.rawValue, default: 0] += 1
         defaults.set(hints, forKey: Self.hintsKey)
+    }
+
+    var customCourseName: String {
+        defaults.string(forKey: Self.courseNameKey) ?? ""
+    }
+
+    func save(customCourseName: String) {
+        defaults.set(customCourseName, forKey: Self.courseNameKey)
     }
 
     func save(customSongIDs: [String]) {

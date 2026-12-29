@@ -4,8 +4,9 @@ struct CourseListView: View {
     let weekly: WeeklyCourse
     let difficulty: Difficulty
     let customSongIDs: [String]
+    let customName: String
     let best: (Course) -> Int
-    let onMakeCustom: ([String]) -> Void
+    let onMakeCustom: ([String], String) -> Void
     let onChoose: (Course) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -27,15 +28,15 @@ struct CourseListView: View {
                     Text("난이도: \(difficulty.title)")
                 }
                 Section {
-                    let custom = CustomCourse.course(with: customSongIDs)
+                    let custom = CustomCourse.course(with: customSongIDs, name: customName)
                     if let custom {
                         button(for: custom)
                             .accessibilityIdentifier("course-custom")
                     }
                     NavigationLink {
-                        CustomCourseView(songIDs: custom?.songIDs ?? [], onSave: onMakeCustom)
+                        CustomCourseView(songIDs: custom?.songIDs ?? [], name: customName, onSave: onMakeCustom)
                     } label: {
-                        Label(custom == nil ? "나만의 코스 만들기" : "곡 바꾸기", systemImage: "slider.horizontal.3")
+                        Label(custom == nil ? "나만의 코스 만들기" : "곡과 이름 바꾸기", systemImage: "slider.horizontal.3")
                     }
                     .accessibilityIdentifier("make-course")
                 } footer: {
