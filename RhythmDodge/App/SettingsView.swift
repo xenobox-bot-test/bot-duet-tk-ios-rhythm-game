@@ -5,6 +5,7 @@ struct SettingsView: View {
     let isReminderDenied: Bool
     let onCalibrate: () -> Void
     let onPractice: (NoteGuide) -> Void
+    let onRestore: (Data) -> Void
     @State private var asksToRestore = false
     @Environment(\.dismiss) private var dismiss
 
@@ -169,6 +170,9 @@ struct SettingsView: View {
                         .accessibilityIdentifier("beat-lines")
                     Toggle("점수 숨기기", isOn: $settings.hidesScore)
                         .accessibilityIdentifier("hides-score")
+                    Toggle("콤보를 크게 보기", isOn: $settings.showsBigCombo)
+                        .disabled(settings.hidesScore)
+                        .accessibilityIdentifier("big-combo")
                     Picker("배경", selection: $settings.backdrop) {
                         ForEach(Backdrop.allCases) { backdrop in
                             Text(backdrop.title).tag(backdrop)
@@ -269,6 +273,17 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text("타이밍 보정, 오늘의 도전 알림, 한 주 목표와 기록은 그대로 남아요.")
+                }
+                Section {
+                    NavigationLink("기록 옮기기") {
+                        BackupView {
+                            onRestore($0)
+                            dismiss()
+                        }
+                    }
+                    .accessibilityIdentifier("backup")
+                } footer: {
+                    Text("휴대폰을 바꿀 때 점수와 업적, 설정을 파일로 옮길 수 있어요.")
                 }
             }
             .navigationTitle("설정")

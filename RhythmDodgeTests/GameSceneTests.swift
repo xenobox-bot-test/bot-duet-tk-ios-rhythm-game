@@ -29,6 +29,31 @@ final class GameSceneTests: XCTestCase {
         XCTAssertTrue(scene.visibleNoteIDs.isEmpty)
     }
 
+    func testTheBigComboAppearsOnlyWhenAsked() throws {
+        let notes = (0..<8).map { Note(id: $0, kind: .beat, lane: .left, time: 1 + Double($0) * 0.5) }
+        let chart = Chart(notes: notes, approachTime: 1, duration: 8)
+        for isShown in [true, false] {
+            let session = GameSession(chart: chart, autoPlays: true)
+            let scene = GameScene(session: session, size: size, showsBigCombo: isShown)
+            scene.update(100)
+            for step in 1...150 {
+                scene.update(100 + Double(step) / 60)
+            }
+            XCTAssertLessThan(session.board.combo, ScoreBoard.shownCombo)
+            XCTAssertGreaterThan(session.board.combo, 0)
+            XCTAssertNil(scene.bigComboText)
+            for step in 151...330 {
+                scene.update(100 + Double(step) / 60)
+            }
+            XCTAssertEqual(session.board.combo, 8)
+            XCTAssertEqual(scene.bigComboText, isShown ? "8" : nil)
+        }
+        var settings = GameSettings()
+        XCTAssertFalse(settings.showsBigCombo)
+        settings.showsBigCombo = true
+        XCTAssertEqual(try JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(settings)), settings)
+    }
+
     func testRingsSpreadOnlyWhileANoteIsHeld() {
         for reducesMotion in [false, true] {
             let chart = Chart(notes: [Note(id: 3, kind: .beat, lane: .right, time: 1, hold: 1)], approachTime: 1, duration: 5)

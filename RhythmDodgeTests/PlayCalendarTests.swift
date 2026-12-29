@@ -63,6 +63,34 @@ final class PlayCalendarTests: XCTestCase {
         XCTAssertEqual(old.playCalendar(endingOn: day, calendar: calendar).activeDays, 0)
     }
 
+    func testMonthsAreCountedAcrossTheNewYear() throws {
+        let january = try date(2027, 1, 6)
+        XCTAssertNil(MonthlyPlays(plays: [202_701: 5], endingOn: january, calendar: calendar))
+        let plays = [202_701: 5, 202_612: 9, 202_608: 2, 202_607: 40]
+        let monthly = try XCTUnwrap(MonthlyPlays(plays: plays, endingOn: january, calendar: calendar))
+        XCTAssertEqual(monthly.months.map(\.title), ["8월", "9월", "10월", "11월", "12월", "1월"])
+        XCTAssertEqual(monthly.months.map(\.plays), [2, 0, 0, 0, 9, 5])
+        XCTAssertEqual(monthly.text, "이번 달 5판 · 지난달 9판")
+    }
+
+    func testMonthsStartFromTheDaysAlreadySaved() throws {
+        let january = try date(2027, 1, 6)
+        let days = [20_261_230: 3, 20_261_231: 1, 20_270_102: 2]
+        let started = MonthlyPlays.adding(january, to: nil, days: days, calendar: calendar)
+        XCTAssertEqual(started, [202_612: 4, 202_701: 3])
+        let next = MonthlyPlays.adding(january, to: started, days: days, calendar: calendar)
+        XCTAssertEqual(next, [202_612: 4, 202_701: 4])
+        let year = Dictionary(uniqueKeysWithValues: (1...12).map { (202_600 + $0, 1) })
+        let kept = MonthlyPlays.adding(january, to: year, days: [:], calendar: calendar)
+        XCTAssertEqual(kept.count, MonthlyPlays.keptCount)
+        XCTAssertNil(kept[202_601])
+        var stats = PlayerStats()
+        stats.addPlay(on: try date(2026, 12, 31), calendar: calendar)
+        XCTAssertNil(stats.monthlyPlays(endingOn: january, calendar: calendar))
+        stats.addPlay(on: january, calendar: calendar)
+        XCTAssertEqual(stats.monthlyPlays(endingOn: january, calendar: calendar)?.text, "이번 달 1판 · 지난달 1판")
+    }
+
     func testAFinishedGameCountsForItsDay() throws {
         let name = "play-calendar-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

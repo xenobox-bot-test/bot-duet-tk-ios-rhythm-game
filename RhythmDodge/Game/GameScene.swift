@@ -32,6 +32,7 @@ final class GameScene: SKScene {
     private var starField: StarField
     private let backdrop: Backdrop
     private let backdropLight: Double
+    private let bigCombo: SKLabelNode?
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
     private let tint: PlayerTint
@@ -58,6 +59,7 @@ final class GameScene: SKScene {
         noteColors: NoteColors = .standard,
         showsTimingBar: Bool = true,
         showsBeatLines: Bool = true,
+        showsBigCombo: Bool = false,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
@@ -73,6 +75,7 @@ final class GameScene: SKScene {
         timingBar = showsTimingBar ? TimingBar(window: session.rules.window) : nil
         self.backdrop = backdrop
         backdropLight = light.level
+        bigCombo = showsBigCombo ? SKLabelNode(fontNamed: "AvenirNext-Heavy") : nil
         let stars = StarField(
             count: backdrop.count,
             seed: 7,
@@ -127,6 +130,14 @@ final class GameScene: SKScene {
             field.addChild(node)
         }
         field.addChild(glow)
+        if let bigCombo {
+            bigCombo.fontSize = 120
+            bigCombo.verticalAlignmentMode = .center
+            bigCombo.alpha = 0.22
+            bigCombo.zPosition = -0.5
+            bigCombo.isHidden = true
+            field.addChild(bigCombo)
+        }
         for light in laneLights {
             light.anchorPoint = .zero
             light.blendMode = .add
@@ -213,6 +224,10 @@ final class GameScene: SKScene {
 
     var backdropSizes: [CGSize] {
         starNodes.compactMap { $0.path?.boundingBox.size }
+    }
+
+    var bigComboText: String? {
+        bigCombo.flatMap { $0.isHidden ? nil : $0.text }
     }
 
     var backdropAlphas: [CGFloat] {
@@ -518,6 +533,21 @@ private extension GameScene {
             showLostCombo(lost)
         }
         shownCombo = session.board.combo
+        updateBigCombo(color: session.isFever ? Palette.fever : color)
+    }
+
+    func updateBigCombo(color: SKColor) {
+        guard let bigCombo else {
+            return
+        }
+        let text = "\(shownCombo)"
+        if bigCombo.text != text {
+            bigCombo.text = text
+        }
+        bigCombo.isHidden = shownCombo < ScoreBoard.shownCombo
+        bigCombo.fontColor = color
+        bigCombo.position = CGPoint(x: layout.midX, y: (layout.hitLineY + size.height) / 2)
+        bigCombo.setScale(min(1, layout.width / 390))
     }
 
     func updateAura(color: SKColor, beat: Double) {
