@@ -336,6 +336,10 @@ final class AppFlow {
         )
     }
 
+    func timeCourse(minutes: Int, seed: UInt64 = .random(in: .min ... .max)) -> Course {
+        TimeCourse.course(minutes: minutes, recent: Array(stats.recentSongIDs.prefix(3)), seed: seed)
+    }
+
     func start(_ course: Course, autoPlays: Bool = false) {
         if course.id.hasPrefix(WeeklyCourse.idPrefix) {
             store.forgetWeeklies(except: course)

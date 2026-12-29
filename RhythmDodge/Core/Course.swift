@@ -14,6 +14,10 @@ struct Course: Identifiable, Hashable, Sendable {
         return "\(songs.count)곡 · 약 \(max(Int((seconds / 60).rounded()), 1))분"
     }
 
+    var keepsRecord: Bool {
+        !id.hasPrefix(TimeCourse.idPrefix)
+    }
+
     static let library: [Course] = [
         Course(id: "stroll", title: "산책 코스", songIDs: ["dawn-walk", "neon-run", "summer-rain"]),
         Course(id: "sprint", title: "질주 코스", songIDs: ["midnight-drive", "last-train", "red-wave"]),
@@ -98,6 +102,9 @@ struct CourseRun: Equatable, Sendable {
     var recordText: String {
         if isUnranked {
             return "실패 없이 하기 · 기록 안 됨"
+        }
+        if !course.keepsRecord {
+            return isCleared ? "\(course.title) 완주!" : "다음에는 끝까지 가 봐요"
         }
         if !isCleared {
             return "\(course.songs.count)곡을 모두 깨야 기록돼요"

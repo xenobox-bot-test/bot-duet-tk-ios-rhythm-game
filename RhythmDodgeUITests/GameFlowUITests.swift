@@ -69,7 +69,7 @@ final class GameFlowUITests: XCTestCase {
         app.buttons["courses"].tap()
         let close = app.buttons["courses-close"]
         XCTAssertTrue(close.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["course-stroll"].exists)
+        XCTAssertTrue(app.buttons["course-minutes-5"].exists)
         capture("14-courses", of: app)
         let make = app.buttons["make-course"]
         for _ in 0..<4 where !make.exists {

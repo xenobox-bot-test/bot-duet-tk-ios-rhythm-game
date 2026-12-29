@@ -47,6 +47,7 @@ struct SongSelectView: View {
                 customSongIDs: flow.customSongIDs,
                 customName: flow.customCourseName,
                 best: { flow.best(for: $0) },
+                timeCourse: { flow.timeCourse(minutes: $0) },
                 onMakeCustom: { flow.makeCustomCourse(of: $0, name: $1) }
             ) {
                 chosenCourse = $0
