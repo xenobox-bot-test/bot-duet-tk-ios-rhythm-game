@@ -172,6 +172,12 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("backdrop")
+                    Picker("배경 밝기", selection: $settings.backdropLight) {
+                        ForEach(BackdropLight.allCases) { light in
+                            Text(light.title).tag(light)
+                        }
+                    }
+                    .accessibilityIdentifier("backdrop-light")
                     Picker("노트 색", selection: $settings.noteColors) {
                         ForEach(NoteColors.allCases) { colors in
                             Text(colors.title).tag(colors)

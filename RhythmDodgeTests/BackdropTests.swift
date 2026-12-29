@@ -99,6 +99,29 @@ final class BackdropTests: XCTestCase {
         flow.showSelection()
     }
 
+    func testADarkerBackdropFadesEverythingBehindTheNotes() throws {
+        let scenes = BackdropLight.allCases.map { light in
+            GameScene(
+                session: GameSession(chart: Chart(notes: [], approachTime: 1, duration: 5)),
+                size: CGSize(width: 300, height: 600),
+                backdropLight: light
+            )
+        }
+        for scene in scenes {
+            scene.update(100)
+            scene.update(100.5)
+        }
+        let alphas = try scenes.map { try XCTUnwrap($0.backdropAlphas.max()) }
+        XCTAssertGreaterThan(alphas[0], alphas[1])
+        XCTAssertGreaterThan(alphas[1], alphas[2])
+        XCTAssertGreaterThan(alphas[2], 0)
+        XCTAssertEqual(GameSettings().backdropLight, .normal)
+        var settings = GameSettings()
+        settings.backdropLight = .dark
+        let copy = try JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(copy, settings)
+    }
+
     func testTheChoiceIsSavedAndUnknownOnesFallBack() throws {
         var settings = GameSettings()
         settings.backdrop = .rain

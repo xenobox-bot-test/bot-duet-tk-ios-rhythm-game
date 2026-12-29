@@ -31,6 +31,7 @@ final class GameScene: SKScene {
     private let noteLayer = SKNode()
     private var starField: StarField
     private let backdrop: Backdrop
+    private let backdropLight: Double
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
     private let tint: PlayerTint
@@ -48,6 +49,7 @@ final class GameScene: SKScene {
         skin: PlayerSkin = .arrow,
         tint: PlayerTint = .white,
         backdrop: Backdrop = .stars,
+        backdropLight light: BackdropLight = .normal,
         noteSize: NoteSize = .normal,
         hitEffect: HitEffect = .ring,
         judgementText: JudgementText = .all,
@@ -70,6 +72,7 @@ final class GameScene: SKScene {
         self.tint = tint
         timingBar = showsTimingBar ? TimingBar(window: session.rules.window) : nil
         self.backdrop = backdrop
+        backdropLight = light.level
         let stars = StarField(
             count: backdrop.count,
             seed: 7,
@@ -87,7 +90,7 @@ final class GameScene: SKScene {
         layout = FieldLayout(size: size, hitLine: lineHeight, side: side)
         super.init(size: size)
         scaleMode = .resizeFill
-        backgroundColor = SKColor(hue: session.hue, saturation: 0.6, brightness: 0.1, alpha: 1)
+        backgroundColor = SKColor(hue: session.hue, saturation: 0.6, brightness: 0.1 * light.level, alpha: 1)
         player.fillColor = tint.fillColor
         player.strokeColor = tint.strokeColor
         player.lineWidth = 3
@@ -119,7 +122,7 @@ final class GameScene: SKScene {
             node.fillColor = backdrop.isHollow ? color.withAlphaComponent(0.15) : color
             node.strokeColor = backdrop.isHollow ? color : .clear
             node.lineWidth = 1.5
-            node.alpha = 0.15 + 0.35 * star.depth
+            node.alpha = (0.15 + 0.35 * star.depth) * light.level
             node.zPosition = -2
             field.addChild(node)
         }
@@ -210,6 +213,10 @@ final class GameScene: SKScene {
 
     var backdropSizes: [CGSize] {
         starNodes.compactMap { $0.path?.boundingBox.size }
+    }
+
+    var backdropAlphas: [CGFloat] {
+        starNodes.map(\.alpha)
     }
 
     var starTravel: Double {
@@ -478,7 +485,7 @@ private extension GameScene {
             let fall = starField.fall(of: star)
             node.position = starField.position(of: star, in: size)
             node.zRotation = backdrop.turn(at: fall)
-            node.alpha = (0.15 + 0.35 * star.depth) * backdrop.brightness(at: fall)
+            node.alpha = (0.15 + 0.35 * star.depth) * backdrop.brightness(at: fall) * backdropLight
         }
     }
 
@@ -496,7 +503,7 @@ private extension GameScene {
         let color = multiplier == 1 ? baseColor : Palette.tiers[min(multiplier - 1, Palette.tiers.count) - 1]
         let strength = reducesMotion ? 0.3 : pulse.strength(at: session.time)
         glow.color = color
-        glow.alpha = (0.05 + 0.05 * CGFloat(multiplier)) * CGFloat(0.4 + 0.6 * strength)
+        glow.alpha = (0.05 + 0.05 * CGFloat(multiplier)) * CGFloat((0.4 + 0.6 * strength) * backdropLight)
         hitLine.strokeColor = color
         hitLine.alpha = 0.5 + 0.5 * CGFloat(strength)
         updateAura(color: session.isFever ? Palette.fever : color, beat: strength)
