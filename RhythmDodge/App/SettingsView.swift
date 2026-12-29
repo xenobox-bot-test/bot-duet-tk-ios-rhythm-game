@@ -222,6 +222,12 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("note-size")
+                    Picker("노트 모양", selection: $settings.noteShape) {
+                        ForEach(NoteShape.allCases) { shape in
+                            Text(shape.title).tag(shape)
+                        }
+                    }
+                    .accessibilityIdentifier("note-shape")
                     Picker("치는 효과", selection: $settings.hitEffect) {
                         ForEach(HitEffect.allCases) { effect in
                             Text(effect.title).tag(effect)
@@ -309,7 +315,7 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink {
-                        NoteGuideView(colors: settings.noteColors) {
+                        NoteGuideView(colors: settings.noteColors, shape: settings.noteShape) {
                             onPractice($0)
                             dismiss()
                         }

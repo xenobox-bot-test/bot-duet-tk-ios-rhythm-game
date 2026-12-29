@@ -37,6 +37,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var backdrop = Backdrop.automatic
     var backdropLight = BackdropLight.normal
     var noteSize = NoteSize.normal
+    var noteShape = NoteShape.circle
     var playerSize = PlayerSize.normal
     var hitEffect = HitEffect.ring
     var judgementText = JudgementText.all
@@ -128,6 +129,7 @@ extension GameSettings {
         backdrop = (try? values.decodeIfPresent(Backdrop.self, forKey: .backdrop)) ?? backdrop
         backdropLight = (try? values.decodeIfPresent(BackdropLight.self, forKey: .backdropLight)) ?? backdropLight
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
+        noteShape = (try? values.decodeIfPresent(NoteShape.self, forKey: .noteShape)) ?? noteShape
         playerSize = (try? values.decodeIfPresent(PlayerSize.self, forKey: .playerSize)) ?? playerSize
         hitEffect = (try? values.decodeIfPresent(HitEffect.self, forKey: .hitEffect)) ?? hitEffect
         judgementText = (try? values.decodeIfPresent(JudgementText.self, forKey: .judgementText)) ?? judgementText

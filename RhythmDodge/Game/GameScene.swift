@@ -16,6 +16,7 @@ final class GameScene: SKScene {
     private let cheersMoments: Bool
     private let slidesToDodge: Bool
     private let noteScale: CGFloat
+    private let noteShape: NoteShape
     private let hitEffect: HitEffect
     private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
@@ -53,6 +54,7 @@ final class GameScene: SKScene {
         backdrop: Backdrop = .stars,
         backdropLight light: BackdropLight = .normal,
         noteSize: NoteSize = .normal,
+        noteShape: NoteShape = .circle,
         playerSize: PlayerSize = .normal,
         hitEffect: HitEffect = .ring,
         judgementText: JudgementText = .all,
@@ -69,6 +71,7 @@ final class GameScene: SKScene {
         self.reducesMotion = reducesMotion
         self.showsBeatLines = showsBeatLines
         noteScale = noteSize.scale
+        self.noteShape = noteShape
         self.hitEffect = hitEffect
         self.slidesToDodge = slidesToDodge
         self.judgementText = judgementText
@@ -684,7 +687,7 @@ private extension GameScene {
         case .beat, .shield, .heart, .bolt:
             let radius = min(layout.laneWidth * 0.24, 30) * noteScale
             let color = noteColors.tone(for: note.kind).skColor
-            node = SKShapeNode(circleOfRadius: radius)
+            node = SKShapeNode(path: noteShape.path(radius: radius))
             node.fillColor = color.withAlphaComponent(0.35)
             node.strokeColor = color
             if note.isHold {
