@@ -5,6 +5,7 @@ struct GameRules: Equatable, Sendable {
     var startingHealth = ScoreBoard.maximumHealth
     var endsOnMistake = false
     var isStrict = false
+    var savesFever = false
 
     var window: JudgementWindow {
         isStrict ? .strict : .standard

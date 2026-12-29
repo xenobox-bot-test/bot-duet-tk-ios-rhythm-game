@@ -77,6 +77,13 @@ struct HUDView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("rank-target")
                 }
+                if board.isFeverReady, !isFever, watching == nil {
+                    Label("위로 밀면 피버!", systemImage: "bolt.fill")
+                        .font(.subheadline.weight(.black))
+                        .foregroundStyle(.orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("fever-ready")
+                }
                 if let survival {
                     Text(survival)
                         .font(.caption.bold())

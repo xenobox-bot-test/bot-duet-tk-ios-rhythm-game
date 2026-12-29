@@ -64,6 +64,10 @@ struct ScoreBoard: Equatable, Sendable {
         Double(feverCharge) / Double(Self.feverTarget)
     }
 
+    var isFeverReady: Bool {
+        rules.savesFever && feverCharge >= Self.feverTarget
+    }
+
     func isFever(at time: TimeInterval) -> Bool {
         feverEnd.map { time < $0 } ?? false
     }
@@ -226,11 +230,28 @@ struct ScoreBoard: Equatable, Sendable {
             return
         }
         feverCharge += amount * rules.feverGain
-        if feverCharge >= Self.feverTarget {
-            feverCharge = 0
-            fevers += 1
-            feverEnd = time + Self.feverDuration
+        guard feverCharge >= Self.feverTarget else {
+            return
         }
+        if rules.savesFever {
+            feverCharge = Self.feverTarget
+        } else {
+            beginFever(at: time)
+        }
+    }
+
+    mutating func startFever(at time: TimeInterval) -> Bool {
+        guard isFeverReady, !isFever(at: time) else {
+            return false
+        }
+        beginFever(at: time)
+        return true
+    }
+
+    private mutating func beginFever(at time: TimeInterval) {
+        feverCharge = 0
+        fevers += 1
+        feverEnd = time + Self.feverDuration
     }
 
     private mutating func loseFeverCharge() {

@@ -24,6 +24,7 @@ final class KeyboardPlayTests: XCTestCase {
             )
         }
         XCTAssertEqual(KeyboardPlay.action(for: .spacebar), .pause)
+        XCTAssertEqual(KeyboardPlay.action(for: .upArrow), .fever)
         XCTAssertNil(KeyboardPlay.action(for: .keyQ))
     }
 

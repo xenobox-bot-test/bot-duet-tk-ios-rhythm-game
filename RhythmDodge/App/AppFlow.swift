@@ -980,6 +980,7 @@ final class AppFlow {
         rules.endsOnMistake = settings.endsOnMistake && !isUnranked
         rules.hidesNotes = rules.hidesNotes || settings.hidesNotes && selection.followsPlayerRules
         rules.isStrict = settings.judgesStrictly && selection.followsPlayerRules
+        rules.savesFever = settings.savesFever && selection.followsPlayerRules && !autoPlays
         screen = .playing(
             makeSession(
                 chart: chart,
