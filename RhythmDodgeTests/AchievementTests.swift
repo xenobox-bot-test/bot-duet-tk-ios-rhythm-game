@@ -56,6 +56,40 @@ final class AchievementTests: XCTestCase {
         )
     }
 
+    private func closest(from old: PlayerProgress, to new: PlayerProgress) -> AchievementProgress? {
+        Achievement.closest(before: (PlayerStats(), old), after: (PlayerStats(), new))
+    }
+
+    func testTheClosestAchievementIsOneThatMovedAndIsNearlyDone() {
+        XCTAssertNil(closest(from: PlayerProgress(clears: 33), to: PlayerProgress(clears: 34)))
+        XCTAssertEqual(
+            closest(from: PlayerProgress(clears: 34), to: PlayerProgress(clears: 35)),
+            AchievementProgress(achievement: .regular, count: 35)
+        )
+        XCTAssertNil(closest(from: PlayerProgress(clears: 35), to: PlayerProgress(clears: 35)))
+        XCTAssertNil(closest(from: PlayerProgress(clears: 49), to: PlayerProgress(clears: 50)))
+        XCTAssertEqual(
+            closest(from: PlayerProgress(clears: 35, topRanks: 3), to: PlayerProgress(clears: 36, topRanks: 4)),
+            AchievementProgress(achievement: .topRanks, count: 4)
+        )
+        XCTAssertEqual(
+            AchievementProgress(achievement: .regular, count: 47).text,
+            "단골손님 47/50 · 곡 50번 클리어"
+        )
+    }
+
+    func testTheResultNamesTheClosestAchievement() throws {
+        try withFlow { flow in
+            var closest: [AchievementProgress] = []
+            for _ in 0..<4 {
+                if let close = try finishPerfectly(flow).closeAchievement {
+                    closest.append(close)
+                }
+            }
+            XCTAssertEqual(closest.last, AchievementProgress(achievement: .topRanks, count: 4))
+        }
+    }
+
     func testTheFirstPerfectClearEarnsAchievementsOnlyOnce() throws {
         try withFlow { flow in
             let first = try finishPerfectly(flow)

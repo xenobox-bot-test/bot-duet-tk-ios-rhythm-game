@@ -73,6 +73,7 @@ struct GameResult: Equatable, Sendable {
     var bestSeconds = 0
     var unlockedSkins: [PlayerSkin] = []
     var newAchievements: [Achievement] = []
+    var closeAchievement: AchievementProgress?
     var finishedMissions: [DailyMission] = []
     var newLevel: PlayerLevel?
     var usualAccuracy: Double?

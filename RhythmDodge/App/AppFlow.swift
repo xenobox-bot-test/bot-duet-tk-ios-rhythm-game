@@ -543,11 +543,11 @@ final class AppFlow {
         } else if !cleared {
             result.sectionStart = session.chart.sectionStart(before: session.time)
         }
-        let earned = achievements
+        let before = (stats: stats, progress: progress)
         guard !session.neverFails else {
             result.isUnranked = true
             recordStats(&result, seconds: session.time, on: date)
-            result.newAchievements = achievements.filter { !earned.contains($0) }
+            markAchievements(in: &result, since: before)
             show(result)
             return
         }
@@ -557,7 +557,7 @@ final class AppFlow {
             result.isNewRecord = store.recordEndless(seconds: seconds)
             result.bestSeconds = store.bestEndlessSeconds
             recordStats(&result, seconds: session.time, on: date)
-            result.newAchievements = achievements.filter { !earned.contains($0) }
+            markAchievements(in: &result, since: before)
             show(result)
             return
         }
@@ -575,7 +575,7 @@ final class AppFlow {
         }
         recordStats(&result, seconds: session.time, on: date)
         result.unlockedSkins = recordProgress(result, dailyDate: current.streakDate)
-        result.newAchievements = achievements.filter { !earned.contains($0) }
+        markAchievements(in: &result, since: before)
         show(result)
     }
 
@@ -761,6 +761,15 @@ final class AppFlow {
                 settings.remindsDaily = false
             }
         }
+    }
+
+    private func markAchievements(
+        in result: inout GameResult,
+        since before: (stats: PlayerStats, progress: PlayerProgress)
+    ) {
+        let earned = Achievement.earned(with: before.stats, before.progress)
+        result.newAchievements = achievements.filter { !earned.contains($0) }
+        result.closeAchievement = Achievement.closest(before: before, after: (stats: stats, progress: progress))
     }
 
     private func recordStats(_ result: inout GameResult, seconds: TimeInterval, on date: Date) {
