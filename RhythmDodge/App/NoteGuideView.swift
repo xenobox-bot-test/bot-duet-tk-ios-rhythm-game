@@ -1,0 +1,116 @@
+import SwiftUI
+
+struct NoteGuideView: View {
+    let colors: NoteColors
+
+    var body: some View {
+        List {
+            Section("치는 것") {
+                rows(NoteGuide.allCases.filter(\.kind.isHittable))
+            }
+            Section("피하는 것") {
+                rows(NoteGuide.allCases.filter { !$0.kind.isHittable })
+            }
+        }
+        .navigationTitle("노트와 장애물")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func rows(_ guides: [NoteGuide]) -> some View {
+        ForEach(guides) { guide in
+            HStack(spacing: 14) {
+                NoteGuideIcon(guide: guide, color: colors.tone(for: guide.kind).color)
+                    .frame(width: 60, height: 52)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text(guide.title)
+                            .font(.headline)
+                        if let difficulty = guide.difficultyText {
+                            Text(difficulty)
+                                .font(.caption.bold())
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                    Text(guide.text)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("guide-\(guide.rawValue)")
+        }
+    }
+}
+
+private struct NoteGuideIcon: View {
+    let guide: NoteGuide
+    let color: Color
+
+    private static let radius: CGFloat = 14
+    private static let block = CGSize(width: 36, height: 28)
+
+    var body: some View {
+        Canvas { context, size in
+            context.translateBy(x: size.width / 2, y: size.height / 2)
+            context.scaleBy(x: 1, y: -1)
+            draw(in: &context)
+        }
+    }
+
+    private func draw(in context: inout GraphicsContext) {
+        switch guide {
+        case .beat:
+            drawNote(at: .zero, in: &context)
+        case .hold:
+            let bottom = CGPoint(x: 0, y: -10)
+            let tail = Path(CGRect(x: -Self.radius / 2, y: bottom.y, width: Self.radius, height: 34))
+            context.fill(tail, with: .color(color.opacity(0.3)))
+            context.stroke(tail, with: .color(color), lineWidth: 1.5)
+            drawNote(at: bottom, in: &context)
+        case .heart:
+            drawNote(at: .zero, in: &context)
+            context.fill(Path(NoteMark.heart(radius: Self.radius * 0.55)), with: .color(color))
+        case .shield:
+            drawNote(at: .zero, in: &context)
+            context.stroke(circle(at: .zero, radius: Self.radius * 1.3), with: .color(color), lineWidth: 1.5)
+            context.fill(Path(NoteMark.shield(radius: Self.radius * 0.55)), with: .color(color))
+        case .bolt:
+            drawNote(at: .zero, in: &context)
+            context.fill(Path(NoteMark.bolt(radius: Self.radius * 0.65)), with: .color(color))
+        case .wall:
+            drawBlock(at: 0, width: Self.block.width, in: &context)
+        case .slide:
+            context.fill(blockPath(at: -11, width: Self.block.width), with: .color(color.opacity(0.25)))
+            drawBlock(at: 11, width: Self.block.width, in: &context)
+        case .doubleWall:
+            drawBlock(at: -15, width: 26, in: &context)
+            drawBlock(at: 15, width: 26, in: &context)
+        }
+    }
+
+    private func circle(at center: CGPoint, radius: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+    }
+
+    private func drawNote(at center: CGPoint, in context: inout GraphicsContext) {
+        let path = circle(at: center, radius: Self.radius)
+        context.fill(path, with: .color(color.opacity(0.35)))
+        context.stroke(path, with: .color(color), lineWidth: 2)
+    }
+
+    private func blockPath(at x: CGFloat, width: CGFloat) -> Path {
+        Path(
+            roundedRect: CGRect(x: x - width / 2, y: -Self.block.height / 2, width: width, height: Self.block.height),
+            cornerRadius: 6
+        )
+    }
+
+    private func drawBlock(at x: CGFloat, width: CGFloat, in context: inout GraphicsContext) {
+        let path = blockPath(at: x, width: width)
+        context.fill(path, with: .color(color.opacity(0.55)))
+        context.stroke(path, with: .color(color), lineWidth: 2)
+        let cross = Path(NoteMark.cross(reach: 6)).applying(CGAffineTransform(translationX: x, y: 0))
+        context.stroke(cross, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+    }
+}

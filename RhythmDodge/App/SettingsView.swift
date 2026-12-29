@@ -239,6 +239,15 @@ struct SettingsView: View {
             .navigationTitle("설정")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink {
+                        NoteGuideView(colors: settings.noteColors)
+                    } label: {
+                        Image(systemName: "questionmark.circle")
+                    }
+                    .accessibilityLabel("노트와 장애물 알아보기")
+                    .accessibilityIdentifier("note-guide")
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("완료") {
                         dismiss()
