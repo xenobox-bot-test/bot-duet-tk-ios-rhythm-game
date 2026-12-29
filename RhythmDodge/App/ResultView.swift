@@ -170,6 +170,21 @@ struct ResultView: View {
                     .minimumScaleFactor(0.7)
                     .accessibilityIdentifier("unlocked")
             }
+            if let close = result.closeAchievement {
+                VStack(spacing: 6) {
+                    Label(close.text, systemImage: close.achievement.icon)
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    ProgressView(value: close.ratio)
+                        .tint(.yellow)
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: 260)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("close-achievement")
+            }
 
             Text(result.summaryText)
                 .font(.subheadline.bold())

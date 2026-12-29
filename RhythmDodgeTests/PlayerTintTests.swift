@@ -54,6 +54,35 @@ final class PlayerTintTests: XCTestCase {
         XCTAssertEqual(PlayerTint.hint(for: Achievement.allCases.count), "모든 색을 열었어요")
     }
 
+    func testOnlyTheRainbowChangesWithTheBeat() throws {
+        for tint in PlayerTint.allCases {
+            XCTAssertEqual(tint.hue(atBeat: 0), tint.hue, tint.title)
+            XCTAssertEqual(tint.hue(atBeat: 4) != tint.hue, tint == .rainbow, tint.title)
+        }
+        XCTAssertEqual(try XCTUnwrap(PlayerTint.rainbow.hue(atBeat: 4)), 0.25, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(PlayerTint.rainbow.hue(atBeat: 20)), 0.25, accuracy: 0.001)
+        XCTAssertEqual(PlayerTint.hint(for: 12), "업적 3개를 더 모으면 무지개 색이 열려요")
+    }
+
+    func testTheRainbowPlayerChangesColorUnlessMotionIsReduced() {
+        for reducesMotion in [false, true] {
+            let session = GameSession(chart: Chart(notes: [], approachTime: 1, duration: 9, beatDuration: 0.5))
+            let scene = GameScene(
+                session: session,
+                size: CGSize(width: 300, height: 600),
+                tint: .rainbow,
+                reducesMotion: reducesMotion
+            )
+            scene.update(0)
+            let first = components(of: scene.playerColor)
+            for step in 1...30 {
+                scene.update(Double(step) * 0.1)
+            }
+            let change = zip(first, components(of: scene.playerColor)).map { abs($0 - $1) }.max() ?? 0
+            XCTAssertEqual(change > 0.1, !reducesMotion)
+        }
+    }
+
     func testTheSceneDrawsThePlayerInTheChosenColor() {
         let session = GameSession(chart: Chart(notes: [], approachTime: 1, duration: 5))
         for tint in PlayerTint.allCases {

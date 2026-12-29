@@ -150,7 +150,45 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
+    static func closest(
+        before: (stats: PlayerStats, progress: PlayerProgress),
+        after: (stats: PlayerStats, progress: PlayerProgress)
+    ) -> AchievementProgress? {
+        allCases
+            .map { achievement in
+                (
+                    old: achievement.count(in: before.stats, before.progress),
+                    new: AchievementProgress(
+                        achievement: achievement,
+                        count: achievement.count(in: after.stats, after.progress)
+                    )
+                )
+            }
+            .filter { $0.new.count > $0.old && $0.new.isClose }
+            .map(\.new)
+            .max { $0.ratio < $1.ratio }
+    }
+
     static func earned(with stats: PlayerStats, _ progress: PlayerProgress) -> [Achievement] {
         allCases.filter { $0.count(in: stats, progress) >= $0.target }
+    }
+}
+
+struct AchievementProgress: Equatable, Sendable {
+    static let closeRatio = 0.7
+
+    let achievement: Achievement
+    let count: Int
+
+    var ratio: Double {
+        Double(count) / Double(achievement.target)
+    }
+
+    var isClose: Bool {
+        count < achievement.target && ratio >= Self.closeRatio
+    }
+
+    var text: String {
+        "\(achievement.title) \(count.formatted())/\(achievement.target.formatted()) · \(achievement.requirement)"
     }
 }
