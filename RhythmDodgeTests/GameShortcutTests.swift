@@ -42,6 +42,19 @@ final class GameShortcutTests: XCTestCase {
         }
     }
 
+    func testTheHomeScreenActionsAskForTheirGame() {
+        let inbox = ShortcutInbox()
+        XCTAssertFalse(QuickAction.ask(for: "gone", in: inbox))
+        XCTAssertNil(inbox.take())
+        for action in QuickAction.allCases {
+            XCTAssertEqual(action.item.type, action.rawValue)
+            XCTAssertEqual(action.item.localizedTitle, action.title)
+            XCTAssertTrue(QuickAction.ask(for: action.item.type, in: inbox))
+            XCTAssertEqual(inbox.take(), action.shortcut)
+        }
+        XCTAssertLessThanOrEqual(QuickAction.allCases.count, 4)
+    }
+
     func testThePhrasesCoverEveryShortcut() {
         XCTAssertEqual(GameShortcuts.appShortcuts.count, 4)
         XCTAssertEqual(CourseTime.caseDisplayRepresentations.keys.map(\.rawValue).sorted(), TimeCourse.choices)
