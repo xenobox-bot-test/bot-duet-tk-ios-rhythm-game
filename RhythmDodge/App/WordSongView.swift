@@ -5,6 +5,7 @@ struct WordSongView: View {
     let difficulty: Difficulty
     let best: (Song) -> Int
     let onStart: (Song, FriendTarget?) -> Void
+    let onDuel: (Song) -> Void
     @State private var word = ""
     @State private var friendScore = ""
     @FocusState private var isTyping: Bool
@@ -52,6 +53,13 @@ struct WordSongView: View {
                         }
                         .font(.headline)
                         .accessibilityIdentifier("word-start")
+                        Button {
+                            onDuel(song)
+                            dismiss()
+                        } label: {
+                            Label("이 곡으로 둘이서 겨루기", systemImage: "person.2.fill")
+                        }
+                        .accessibilityIdentifier("word-duel")
                     } footer: {
                         Text("친구 점수를 넣으면 플레이하는 동안 얼마나 남았는지 보여 줘요. 난이도도 친구와 똑같이 맞추세요.")
                     }
