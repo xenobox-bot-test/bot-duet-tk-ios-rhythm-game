@@ -154,6 +154,45 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
+    private func playPerfectly(_ flow: AppFlow) throws -> GameResult {
+        let session = try game(in: flow)
+        _ = session.frame(at: 0)
+        for move in AutoPlayer(chart: session.chart).moves {
+            _ = session.tap(move.lane, at: move.time - session.startTime)
+        }
+        _ = session.frame(at: session.chart.duration)
+        flow.finish(cleared: true)
+        return try outcome(in: flow)
+    }
+
+    func testCleanRunsOfTheSamePartAreCounted() throws {
+        try withFlow { flow, _ in
+            let parts = PracticePart.parts(of: Song.library[0], .easy)
+            flow.practice(parts[2].only)
+            XCTAssertEqual(try playPerfectly(flow).cleanRuns, 1)
+            flow.restart()
+            XCTAssertEqual(try playPerfectly(flow).cleanRuns, 2)
+            flow.startSection(at: 0.75)
+            XCTAssertEqual(try playPerfectly(flow).cleanRuns, 1)
+            flow.restart()
+            let session = try game(in: flow)
+            _ = session.frame(at: 0)
+            _ = session.frame(at: session.chart.duration)
+            flow.finish(cleared: true)
+            XCTAssertEqual(try outcome(in: flow).cleanRuns, 0)
+            flow.practice(parts[3].only)
+            XCTAssertEqual(try playPerfectly(flow).cleanRuns, 1)
+        }
+    }
+
+    func testTheCleanRunTextSuggestsTheNextStep() {
+        XCTAssertNil(CleanStreak.text(for: 0, rate: 1))
+        XCTAssertNotNil(CleanStreak.text(for: 1, rate: 1))
+        XCTAssertEqual(CleanStreak.text(for: 2, rate: 1), "실수 없이 2번 연속")
+        XCTAssertTrue(CleanStreak.text(for: 3, rate: 0.75)?.contains("더 빠르게") == true)
+        XCTAssertTrue(CleanStreak.text(for: 4, rate: 1)?.contains("처음부터") == true)
+    }
+
     func testEveryPartHasNotesToPlay() {
         for song in Song.library {
             for part in PracticePart.parts(of: song, .easy) {

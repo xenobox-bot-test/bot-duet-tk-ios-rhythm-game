@@ -136,6 +136,7 @@ final class AppFlow {
     @ObservationIgnored private var levels: [String: Int] = [:]
     @ObservationIgnored private var finishedSession: GameSession?
     @ObservationIgnored private var restTimer = RestTimer()
+    @ObservationIgnored private var cleanStreak = CleanStreak()
     @ObservationIgnored private var replayedResult: GameResult?
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
@@ -614,11 +615,23 @@ final class AppFlow {
             screen = .duel(duel)
             return
         }
-        guard current.sectionStart == nil else {
+        if let start = current.sectionStart {
             result.isUnranked = true
             result.isSection = true
-            result.sectionStart = current.sectionStart
+            result.sectionStart = start
             result.sectionRate = current.rate
+            cleanStreak.add(
+                session.board,
+                on: CleanStreak.Part(
+                    song: current.song.id,
+                    difficulty: current.difficulty,
+                    start: start,
+                    end: current.sectionEnd,
+                    lane: current.focusLane,
+                    rate: current.rate
+                )
+            )
+            result.cleanRuns = cleanStreak.count
             show(result)
             return
         }
