@@ -76,6 +76,13 @@ struct PlayerStats: Codable, Equatable, Sendable {
         songAccuracies?[Self.trendKey(song, difficulty)].flatMap(SongTrend.init(accuracies:))
     }
 
+    func averageAccuracy(on difficulty: Difficulty) -> Double? {
+        let accuracies = (songAccuracies ?? [:])
+            .filter { $0.key.hasSuffix(".\(difficulty.rawValue)") }
+            .flatMap(\.value)
+        return accuracies.isEmpty ? nil : accuracies.reduce(0, +) / Double(accuracies.count)
+    }
+
     private static func trendKey(_ song: Song, _ difficulty: Difficulty) -> String {
         "\(song.id).\(difficulty.rawValue)"
     }

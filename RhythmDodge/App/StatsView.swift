@@ -101,6 +101,32 @@ struct StatsView: View {
                         .padding(.vertical, 6)
                 }
             }
+            let averages = Difficulty.allCases.compactMap { difficulty in
+                stats.averageAccuracy(on: difficulty).map { (difficulty: difficulty, accuracy: $0) }
+            }
+            if !averages.isEmpty {
+                Section {
+                    ForEach(averages, id: \.difficulty) { average in
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(average.difficulty.title)
+                                Spacer()
+                                Text(average.accuracy, format: .percent.precision(.fractionLength(1)))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                            }
+                            ProgressView(value: average.accuracy)
+                                .accessibilityHidden(true)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("average-\(average.difficulty.rawValue)")
+                    }
+                } header: {
+                    Text("난이도별 평균 정확도")
+                } footer: {
+                    Text("곡마다 최근 \(SongTrend.limit)판까지 넣어 계산해요.")
+                }
+            }
             Section {
                 row("최대 콤보", stats.bestCombo.formatted(), icon: "flame.fill")
                 row("Perfect", "\(stats.perfects.formatted())개", icon: "star.fill")

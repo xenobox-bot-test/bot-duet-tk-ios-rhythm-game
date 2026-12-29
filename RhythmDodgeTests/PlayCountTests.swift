@@ -26,6 +26,24 @@ final class PlayCountTests: XCTestCase {
         XCTAssertEqual(saved.plays(of: song), 3)
     }
 
+    func testAccuracyIsAveragedForEachDifficulty() throws {
+        var stats = PlayerStats()
+        XCTAssertNil(stats.averageAccuracy(on: .easy))
+        var perfect = ScoreBoard()
+        perfect.record(.perfect)
+        var missed = ScoreBoard()
+        missed.record(.miss)
+        for board in [perfect, missed] {
+            let easy = GameResult(song: Song.library[0], difficulty: .easy, cleared: true, board: board)
+            stats.add(easy, seconds: 1)
+        }
+        stats.add(GameResult(song: Song.library[1], difficulty: .hard, cleared: true, board: perfect), seconds: 1)
+        let average = try XCTUnwrap(stats.averageAccuracy(on: .easy))
+        XCTAssertEqual(average, (perfect.accuracy + missed.accuracy) / 2, accuracy: 0.001)
+        XCTAssertEqual(stats.averageAccuracy(on: .hard), perfect.accuracy)
+        XCTAssertNil(stats.averageAccuracy(on: .normal))
+    }
+
     func testTheListCanStartWithTheLatestSong() throws {
         var stats = PlayerStats()
         XCTAssertEqual(stats.recentSongIDs, [])
