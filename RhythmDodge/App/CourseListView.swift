@@ -69,8 +69,13 @@ struct CourseListView: View {
     private func row(for course: Course) -> some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(course.title)
-                    .font(.headline)
+                HStack(spacing: 8) {
+                    Text(course.title)
+                        .font(.headline)
+                    Text(course.lengthText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Text(course.songs.map(\.title).joined(separator: " → "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
