@@ -191,6 +191,12 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("hit-effect")
+                    Picker("판정 글자", selection: $settings.judgementText) {
+                        ForEach(JudgementText.allCases) { text in
+                            Text(text.title).tag(text)
+                        }
+                    }
+                    .accessibilityIdentifier("judgement-text")
                     Picker("판정선 높이", selection: $settings.hitLine) {
                         ForEach(HitLineHeight.allCases) { height in
                             Text(height.title).tag(height)
@@ -206,7 +212,7 @@ struct SettingsView: View {
                 } header: {
                     Text("플레이 화면")
                 } footer: {
-                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 박자 선은 음악의 박자에 맞춰 내려오고, 마디가 시작하는 선은 더 밝아요. 점수 숨기기를 켜면 플레이 중에 점수, 등급, 콤보가 안 보여서 노트에만 집중할 수 있고, 결과에는 그대로 나와요. 치는 효과는 노트를 칠 때 퍼지는 모양이에요. 손가락이 노트를 가리면 판정선을 높여 보세요. 한 손으로 할 때는 레인 위치를 엄지 쪽으로 모아 보세요. 빨강과 초록이 비슷해 보이면 파랑·주황을 골라 보세요. 여기서 무엇을 바꿔도 판정은 그대로예요.")
+                    Text("타이밍 막대는 화면 아래에서 방금 친 노트가 빨랐는지(왼쪽) 느렸는지(오른쪽) 보여 줘요. 박자 선은 음악의 박자에 맞춰 내려오고, 마디가 시작하는 선은 더 밝아요. 점수 숨기기를 켜면 플레이 중에 점수, 등급, 콤보가 안 보여서 노트에만 집중할 수 있고, 결과에는 그대로 나와요. 치는 효과는 노트를 칠 때 퍼지는 모양이에요. PERFECT 글자가 노트를 가리면 판정 글자를 줄여 보세요. 손가락이 노트를 가리면 판정선을 높여 보세요. 한 손으로 할 때는 레인 위치를 엄지 쪽으로 모아 보세요. 빨강과 초록이 비슷해 보이면 파랑·주황을 골라 보세요. 여기서 무엇을 바꿔도 판정은 그대로예요.")
                 }
                 Section {
                     LabeledContent("보정") {
