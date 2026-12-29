@@ -23,7 +23,11 @@ struct Note: Identifiable, Hashable, Codable, Sendable {
     var origin: Lane?
 
     var isHold: Bool {
-        hold > 0
+        hold > 0 && kind.isHittable
+    }
+
+    var isLongWall: Bool {
+        hold > 0 && !kind.isHittable
     }
 
     var endTime: TimeInterval {

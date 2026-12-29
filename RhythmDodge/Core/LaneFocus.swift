@@ -10,7 +10,7 @@ extension Chart {
         var lastHit = Lane.center
         var wallTimes: Set<TimeInterval> = []
         var focused: [Note] = []
-        for note in notes {
+        for note in notes where !note.isLongWall {
             let newLane: Lane
             if note.kind.isHittable {
                 if pattern.isEmpty {

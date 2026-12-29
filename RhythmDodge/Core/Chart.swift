@@ -21,6 +21,10 @@ struct Chart: Equatable, Sendable {
     static let beatsPerHold = 2.0
     static let sectionLead: TimeInterval = 4
     static let slowRate = 0.75
+    static let longWallNotes = 3
+    static let longWallStart: TimeInterval = 0.2
+    static let longWallEnd: TimeInterval = 0.1
+    static let shortestLongWall: TimeInterval = 0.5
 
     let notes: [Note]
     let approachTime: TimeInterval
@@ -74,8 +78,14 @@ struct Chart: Equatable, Sendable {
         }
 
         let lastTime = notes.last?.time ?? 0
-        notes += Self.secondWalls(for: notes, rate: difficulty.doubleWallRate, seed: song.seed)
-        notes = Self.sliding(notes, rate: difficulty.slideRate, seed: song.seed)
+        let secondWalls = Self.secondWalls(for: notes, rate: difficulty.doubleWallRate, seed: song.seed)
+        notes = Self.sliding(notes + secondWalls, rate: difficulty.slideRate, seed: song.seed)
+        notes = Self.addingLongWalls(
+            to: notes,
+            replacing: Set(secondWalls.map(\.id)),
+            rate: difficulty.longWallRate,
+            seed: song.seed
+        )
         self.init(
             notes: notes,
             approachTime: difficulty.approachTime,
@@ -230,6 +240,70 @@ struct Chart: Equatable, Sendable {
         }
     }
 
+    private static func addingLongWalls(
+        to notes: [Note],
+        replacing secondWalls: Set<Int>,
+        rate: Double,
+        seed: UInt64
+    ) -> [Note] {
+        guard rate > 0 else {
+            return notes
+        }
+        var generator = SeededGenerator(seed: seed ^ 0x7A11)
+        let hits = notes.filter(\.kind.isHittable)
+        var changed = notes
+        var nextID = notes.count
+        var index = 0
+        while index + longWallNotes <= hits.count {
+            let span = hits[index..<(index + longWallNotes)]
+            guard let wall = longWall(along: span, in: notes, replacing: secondWalls),
+                  Double.random(in: 0..<1, using: &generator) < rate else {
+                index += 1
+                continue
+            }
+            changed.removeAll { wall.replaced.contains($0.id) }
+            for position in changed.indices
+            where changed[position].origin == wall.lane && wall.span.contains(changed[position].time) {
+                changed[position].origin = nil
+            }
+            changed.append(
+                Note(
+                    id: wall.replaced.min() ?? nextID,
+                    kind: .obstacle,
+                    lane: wall.lane,
+                    time: wall.span.lowerBound + longWallStart,
+                    hold: wall.span.upperBound - wall.span.lowerBound - longWallStart - longWallEnd
+                )
+            )
+            nextID += wall.replaced.isEmpty ? 1 : 0
+            index += longWallNotes + 1
+        }
+        return changed
+    }
+
+    private static func longWall(
+        along hits: ArraySlice<Note>,
+        in notes: [Note],
+        replacing secondWalls: Set<Int>
+    ) -> (lane: Lane, span: ClosedRange<TimeInterval>, replaced: Set<Int>)? {
+        guard let first = hits.first, let last = hits.last, !hits.contains(where: \.isHold),
+              last.time - first.time - longWallStart - longWallEnd >= shortestLongWall else {
+            return nil
+        }
+        let span = first.time...last.time
+        let walls = notes.filter { $0.kind == .obstacle && span.contains($0.time) }
+        let used = Set(hits.map(\.lane)).union(walls.filter { !secondWalls.contains($0.id) }.map(\.lane))
+        let free = Lane.allCases.filter { !used.contains($0) }
+        guard free.count == 1, let lane = free.first else {
+            return nil
+        }
+        let replaced = Set(walls.filter { $0.lane == lane }.map(\.id))
+        guard secondWalls.isEmpty || !replaced.isEmpty else {
+            return nil
+        }
+        return (lane: lane, span: span, replaced: replaced)
+    }
+
     private static func kind(at index: Int) -> Note.Kind {
         if (index + 1).isMultiple(of: shieldInterval) {
             return .shield
@@ -272,6 +346,15 @@ private extension Difficulty {
         case .easy, .normal: 0
         case .hard: 0.25
         case .master: 0.4
+        }
+    }
+
+    var longWallRate: Double {
+        switch self {
+        case .easy: 0
+        case .normal: 0.4
+        case .hard: 0.6
+        case .master: 0.7
         }
     }
 

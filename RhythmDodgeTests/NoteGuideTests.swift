@@ -7,6 +7,7 @@ final class NoteGuideTests: XCTestCase {
         return switch guide {
         case .beat, .heart, .shield, .bolt, .wall: chart.notes.contains { $0.kind == guide.kind }
         case .hold: chart.notes.contains { $0.isHold }
+        case .longWall: chart.notes.contains { $0.isLongWall }
         case .slide: chart.notes.contains { $0.origin != nil }
         case .doubleWall: walls.contains { $0.value.count > 1 }
         }

@@ -4,6 +4,7 @@ struct SettingsView: View {
     @Binding var settings: GameSettings
     let isReminderDenied: Bool
     let onCalibrate: () -> Void
+    let onPractice: (NoteGuide) -> Void
     @Environment(\.dismiss) private var dismiss
 
     private var offset: Binding<Double> {
@@ -249,7 +250,10 @@ struct SettingsView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink {
-                        NoteGuideView(colors: settings.noteColors)
+                        NoteGuideView(colors: settings.noteColors) {
+                            onPractice($0)
+                            dismiss()
+                        }
                     } label: {
                         Image(systemName: "questionmark.circle")
                     }

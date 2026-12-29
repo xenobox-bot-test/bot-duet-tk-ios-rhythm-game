@@ -636,14 +636,21 @@ private extension GameScene {
                 duration: GameEngine.obstacleHalfWidth * 2,
                 approachTime: spawner.approachTime
             )
+            let width = layout.laneWidth * 0.8
+            let length = tailLength(of: note)
             node = SKShapeNode(
-                rectOf: CGSize(width: layout.laneWidth * 0.8, height: height),
+                rect: CGRect(x: -width / 2, y: -height / 2, width: width, height: height + length),
                 cornerRadius: 8
             )
             node.fillColor = noteColors.obstacle.skColor.withAlphaComponent(0.55)
             node.strokeColor = noteColors.obstacle.skColor
             let reach = min(layout.laneWidth * 0.14 * noteScale, height * 0.28)
             node.addChild(mark(NoteMark.cross(reach: reach), stroke: .white))
+            if note.isLongWall {
+                let end = mark(NoteMark.cross(reach: reach), stroke: .white)
+                end.position.y = length
+                node.addChild(end)
+            }
         }
         node.lineWidth = 3
         noteLayer.addChild(node)

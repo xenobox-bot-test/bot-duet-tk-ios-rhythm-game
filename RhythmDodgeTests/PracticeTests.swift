@@ -48,6 +48,30 @@ final class PracticeTests: XCTestCase {
         XCTAssertEqual(practice.session.board, ScoreBoard())
     }
 
+    func testEachGuideCanBePractisedOnItsOwn() {
+        for guide in NoteGuide.allCases {
+            let practice = Practice(guide: guide) { GameSession(chart: $0, autoPlays: true) }
+            XCTAssertEqual(practice.title, "연습 · \(guide.title)")
+            XCTAssertEqual(practice.text, guide.text)
+            XCTAssertTrue(practice.session.chart.notes.contains { $0.kind == guide.kind }, guide.title)
+            play(practice.session)
+            practice.finishStage()
+            XCTAssertEqual(practice.status, .completed, guide.title)
+            practice.restartStage()
+            XCTAssertEqual(practice.status, .playing, guide.title)
+            XCTAssertEqual(practice.session.board, ScoreBoard(), guide.title)
+        }
+    }
+
+    func testDoingNothingDoesNotPassAGuide() {
+        for guide in NoteGuide.allCases {
+            let practice = Practice(guide: guide) { GameSession(chart: $0) }
+            play(practice.session)
+            practice.finishStage()
+            XCTAssertEqual(practice.status, .retrying, guide.title)
+        }
+    }
+
     func testFlowMovesFromPracticeToAnEasySong() {
         let flow = AppFlow()
         flow.startPractice()

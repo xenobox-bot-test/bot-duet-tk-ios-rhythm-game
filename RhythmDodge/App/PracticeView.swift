@@ -30,11 +30,11 @@ struct PracticeView: View {
 
     private var guide: some View {
         VStack(spacing: 8) {
-            Text("연습 \(practice.stage.rawValue + 1)/\(PracticeStage.allCases.count) · \(practice.stage.title)")
+            Text(practice.title)
                 .font(.caption.bold())
                 .foregroundStyle(Color.accentColor)
                 .accessibilityIdentifier("practice-stage")
-            Text(practice.stage.guide)
+            Text(practice.text)
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("practice-guide")
@@ -60,14 +60,20 @@ struct PracticeView: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 72))
                 .foregroundStyle(Color.accentColor)
-            Text("준비 끝!")
+            Text(practice.guide == nil ? "준비 끝!" : "잘했어요!")
                 .font(.largeTitle.bold())
                 .accessibilityIdentifier("practice-done")
-            Text("이제 진짜 곡에 도전해 보세요")
+            Text(practice.guide.map { "\($0.title) 연습을 마쳤어요" } ?? "이제 진짜 곡에 도전해 보세요")
                 .foregroundStyle(.secondary)
             Spacer()
-            Button(action: onStart) {
-                Text("첫 곡 시작").frame(maxWidth: .infinity)
+            Button {
+                if practice.guide == nil {
+                    onStart()
+                } else {
+                    practice.restartStage()
+                }
+            } label: {
+                Text(practice.guide == nil ? "첫 곡 시작" : "한 번 더").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .foregroundStyle(.black)
