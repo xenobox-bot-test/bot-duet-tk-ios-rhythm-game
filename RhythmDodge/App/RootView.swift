@@ -84,6 +84,7 @@ struct RootView: View {
             case .course(let run):
                 CourseResultView(
                     run: run,
+                    onContinue: { flow.continueCourse() },
                     onRetry: { flow.restart() },
                     onPractice: { flow.startAlone($0) },
                     onSelectSong: { flow.showSelection() }
