@@ -39,6 +39,11 @@ struct Song: Identifiable, Hashable, Sendable {
         return Double(leadIn + beatCount) * beatDuration
     }
 
+    var lengthText: String {
+        let seconds = Int(length.rounded())
+        return seconds < 60 ? "\(seconds)초" : "\(seconds / 60)분 \(seconds % 60)초"
+    }
+
     var isWaltz: Bool {
         beatsPerBar == 3
     }

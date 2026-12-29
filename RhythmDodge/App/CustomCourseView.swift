@@ -17,7 +17,7 @@ struct CustomCourseView: View {
                     row(for: song)
                 }
             } header: {
-                Text(CustomCourse.guideText(for: songIDs.count))
+                Text(CustomCourse.guideText(for: songIDs))
                     .accessibilityIdentifier("custom-guide")
             } footer: {
                 Text("고른 순서대로 이어서 해요. 최고 점수는 곡과 순서마다 따로 남아요.")
@@ -48,7 +48,7 @@ struct CustomCourseView: View {
                     .foregroundStyle(position == nil ? Color.secondary : Color.accentColor)
                 Text(song.title)
                 Spacer()
-                Text(song.tempoText)
+                Text("\(song.tempoText) · \(song.lengthText)")
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)

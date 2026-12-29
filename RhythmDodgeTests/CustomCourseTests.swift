@@ -22,11 +22,11 @@ final class CustomCourseTests: XCTestCase {
         )
     }
 
-    func testACourseNeedsThreeToFiveDifferentSongs() throws {
+    func testACourseNeedsThreeToSevenDifferentSongs() throws {
         let ids = Song.library.map(\.id)
         XCTAssertNil(CustomCourse.course(with: []))
         XCTAssertNil(CustomCourse.course(with: Array(ids.prefix(2))))
-        XCTAssertNil(CustomCourse.course(with: Array(ids.prefix(6))))
+        XCTAssertNil(CustomCourse.course(with: Array(ids.prefix(8))))
         XCTAssertNil(CustomCourse.course(with: [ids[0], ids[1], ids[0]]))
         XCTAssertNil(CustomCourse.course(with: [ids[0], ids[1], "gone"]))
         let course = try XCTUnwrap(CustomCourse.course(with: [ids[4], ids[0], ids[2]]))
@@ -36,20 +36,23 @@ final class CustomCourseTests: XCTestCase {
     func testSongsAreAddedInOrderAndTakenOutAgain() {
         let ids = Song.library.map(\.id)
         var picked: [String] = []
-        for id in ids.prefix(7) {
+        for id in ids.prefix(9) {
             picked = CustomCourse.toggling(id, in: picked)
         }
-        XCTAssertEqual(picked, Array(ids.prefix(5)))
+        XCTAssertEqual(picked, Array(ids.prefix(7)))
         picked = CustomCourse.toggling(ids[1], in: picked)
         picked = CustomCourse.toggling(ids[1], in: picked)
-        XCTAssertEqual(picked, [ids[0], ids[2], ids[3], ids[4], ids[1]])
+        XCTAssertEqual(picked, [ids[0]] + ids[2...6] + [ids[1]])
     }
 
     func testTheGuideCountsTheSongs() {
+        let ids = Song.library.map(\.id)
         XCTAssertEqual(
-            [0, 2, 3, 5].map(CustomCourse.guideText),
-            ["3곡 더 골라 주세요", "1곡 더 골라 주세요", "3곡 · 2곡 더 고를 수 있어요", "5곡을 모두 골랐어요"]
+            [0, 2, 3, 7].map { CustomCourse.guideText(for: Array(ids.prefix($0))) },
+            ["3곡 더 골라 주세요", "1곡 더 골라 주세요", "3곡 · 약 2분 · 4곡 더 고를 수 있어요", "7곡 · 약 5분 · 모두 골랐어요"]
         )
+        XCTAssertEqual(Song.library[0].lengthText, "42초")
+        XCTAssertEqual(Song.library.first { $0.id == "thunder" }?.lengthText, "56초")
     }
 
     func testAnotherOrderHasItsOwnRecord() throws {
