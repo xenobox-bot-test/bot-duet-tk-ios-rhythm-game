@@ -18,12 +18,15 @@ struct ScoreBoard: Equatable, Sendable {
     static let feverDuration: TimeInterval = 8
     static let feverBonus = 2
     static let boltCharge = 20
+    static let shownPerfectStreak = 5
     static let boltExtension: TimeInterval = 2
 
     let rules: GameRules
     private(set) var score = 0
     private(set) var combo = 0
     private(set) var maxCombo = 0
+    private(set) var perfectStreak = 0
+    private(set) var bestPerfectStreak = 0
     private(set) var health: Int
     private(set) var obstacleHits = 0
     private(set) var blockedObstacles = 0
@@ -75,6 +78,10 @@ struct ScoreBoard: Equatable, Sendable {
     static func milestone(from old: Int, to new: Int) -> Int? {
         let reached = new / milestoneInterval
         return new > old && reached > old / milestoneInterval ? reached * milestoneInterval : nil
+    }
+
+    var perfectStreakText: String? {
+        perfectStreak >= Self.shownPerfectStreak ? "Perfect \(perfectStreak)번 연속" : nil
     }
 
     var multiplier: Int {
@@ -149,6 +156,8 @@ struct ScoreBoard: Equatable, Sendable {
                 lateCount += offset < 0 ? 0 : 1
             }
         }
+        perfectStreak = judgement == .perfect ? perfectStreak + 1 : 0
+        bestPerfectStreak = max(bestPerfectStreak, perfectStreak)
         switch judgement {
         case .perfect:
             extendCombo(points: 1000, healing: 2, at: time)
@@ -190,6 +199,7 @@ struct ScoreBoard: Equatable, Sendable {
         } else {
             brokenHolds += 1
             combo = 0
+            perfectStreak = 0
         }
     }
 
@@ -201,6 +211,7 @@ struct ScoreBoard: Equatable, Sendable {
     mutating func recordObstacleHit() {
         obstacleHits += 1
         combo = 0
+        perfectStreak = 0
         health = max(health - rules.obstacleDamage, 0)
         loseFeverCharge()
     }

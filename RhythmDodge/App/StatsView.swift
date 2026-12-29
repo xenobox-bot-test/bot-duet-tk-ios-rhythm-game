@@ -102,6 +102,7 @@ struct StatsView: View {
             Section {
                 row("최대 콤보", stats.bestCombo.formatted(), icon: "flame.fill")
                 row("Perfect", "\(stats.perfects.formatted())개", icon: "star.fill")
+                row("가장 긴 연속 Perfect", "\(stats.bestPerfectStreak.formatted())번", icon: "sparkles")
                 row("풀콤보", "\(stats.fullCombos.formatted())번", icon: "crown.fill")
                 row("피버", "\(stats.fevers.formatted())번", icon: "bolt.fill")
                 row("코스 완주", "\(stats.courseClears.formatted())번", icon: "flag.checkered")

@@ -130,6 +130,14 @@ struct HUDView: View {
                 .monospacedDigit()
             Text("COMBO")
                 .font(.caption.bold())
+            if let streak = board.perfectStreakText {
+                Text(streak)
+                    .font(.caption.bold())
+                    .monospacedDigit()
+                    .foregroundStyle(.yellow)
+                    .padding(.top, 4)
+                    .accessibilityIdentifier("perfect-streak")
+            }
         }
         .opacity(0.8)
         .scaleEffect(pops ? 1.15 : 1)
