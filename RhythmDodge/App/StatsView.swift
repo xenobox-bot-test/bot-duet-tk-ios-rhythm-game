@@ -96,6 +96,15 @@ struct StatsView: View {
                     }
                 }
             }
+            if let monthly = stats.monthlyPlays(endingOn: .now) {
+                Section("달마다 플레이한 판") {
+                    MonthlyPlaysView(monthly: monthly)
+                        .padding(.vertical, 6)
+                    Text(monthly.text)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
             if stats.accuracyTrend.count > 1 {
                 Section("최근 \(stats.accuracyTrend.count)판 정확도") {
                     AccuracyChart(accuracies: stats.accuracyTrend)
