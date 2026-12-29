@@ -70,9 +70,19 @@ struct SongRecordView: View {
                 farthestPercent: level.runs.isEmpty ? level.farthestPercent : nil
             )
             Menu {
-                ForEach(PracticePart.parts(of: song, level.difficulty)) { part in
-                    Button(part.title) {
-                        onPractice(part)
+                let parts = PracticePart.parts(of: song, level.difficulty)
+                Section("여기부터 끝까지") {
+                    ForEach(parts) { part in
+                        Button(part.title) {
+                            onPractice(part)
+                        }
+                    }
+                }
+                Section("이 부분만") {
+                    ForEach(parts) { part in
+                        Button(part.onlyTitle) {
+                            onPractice(part.only)
+                        }
                     }
                 }
             } label: {

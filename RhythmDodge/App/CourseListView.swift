@@ -6,6 +6,7 @@ struct CourseListView: View {
     let customSongIDs: [String]
     let customName: String
     let best: (Course) -> Int
+    let timeCourse: (Int) -> Course
     let onMakeCustom: ([String], String) -> Void
     let onChoose: (Course) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -18,6 +19,24 @@ struct CourseListView: View {
                         .accessibilityIdentifier("course-weekly")
                 } header: {
                     Text("월요일마다 바뀌어요 · \(weekly.deadlineText)")
+                }
+                Section {
+                    HStack(spacing: 10) {
+                        ForEach(TimeCourse.choices, id: \.self) { minutes in
+                            Button {
+                                onChoose(timeCourse(minutes))
+                                dismiss()
+                            } label: {
+                                Text("\(minutes)분")
+                                    .frame(maxWidth: .infinity, minHeight: 32)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityLabel("\(minutes)분 코스")
+                            .accessibilityIdentifier("course-minutes-\(minutes)")
+                        }
+                    }
+                } header: {
+                    Text("시간에 맞춰 하기")
                 }
                 Section {
                     ForEach(Course.library) { course in
@@ -40,7 +59,7 @@ struct CourseListView: View {
                     }
                     .accessibilityIdentifier("make-course")
                 } footer: {
-                    Text("곡을 쉬지 않고 이어서 해요. 체력도 이어지고, 곡 사이에 \(CourseRun.restHealing)만큼 회복돼요.")
+                    Text("곡을 쉬지 않고 이어서 해요. 체력도 이어지고, 곡 사이에 \(CourseRun.restHealing)만큼 회복돼요. 시간에 맞춰 하기는 할 때마다 곡이 달라서 코스 점수는 남지 않고, 곡마다의 기록은 그대로 저장돼요.")
                 }
             }
             .navigationTitle("코스")

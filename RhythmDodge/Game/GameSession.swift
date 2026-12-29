@@ -230,6 +230,21 @@ final class GameSession {
         return events
     }
 
+    var isHolding: Bool {
+        engine.holding != nil
+    }
+
+    func slide(to lane: Lane, at now: TimeInterval) -> [GameEvent] {
+        guard state.acceptsInput, autoPlayer == nil, watching == nil else {
+            return []
+        }
+        let time = clock.elapsed(at: now)
+        remember(.slide, lane, at: time)
+        let events = engine.slide(to: lane, at: time)
+        publish(events)
+        return events
+    }
+
     func release(_ lane: Lane, at now: TimeInterval) -> [GameEvent] {
         guard state.acceptsInput, autoPlayer == nil, watching == nil else {
             return []
@@ -296,6 +311,7 @@ final class GameSession {
             switch input.action {
             case .tap: return events + engine.tap(input.lane, at: input.inputTime)
             case .release: return events + engine.release(input.lane, at: input.inputTime)
+            case .slide: return events + engine.slide(to: input.lane, at: input.inputTime)
             }
         }
     }

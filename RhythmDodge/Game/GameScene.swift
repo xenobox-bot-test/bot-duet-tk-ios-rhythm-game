@@ -14,6 +14,7 @@ final class GameScene: SKScene {
     private var shownCombo = 0
     private var shownTime: TimeInterval?
     private let cheersMoments: Bool
+    private let slidesToDodge: Bool
     private let noteScale: CGFloat
     private let hitEffect: HitEffect
     private var shownStage = Endless.stages[0].difficulty
@@ -61,6 +62,7 @@ final class GameScene: SKScene {
         showsTimingBar: Bool = true,
         showsBeatLines: Bool = true,
         showsBigCombo: Bool = false,
+        slidesToDodge: Bool = false,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
@@ -68,6 +70,7 @@ final class GameScene: SKScene {
         self.showsBeatLines = showsBeatLines
         noteScale = noteSize.scale
         self.hitEffect = hitEffect
+        self.slidesToDodge = slidesToDodge
         self.judgementText = judgementText
         self.noteColors = noteColors
         cheersMoments = session.intro != nil && !session.isEndless
@@ -347,6 +350,24 @@ final class GameScene: SKScene {
         }
     }
 
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard slidesToDodge, !session.isHolding else {
+            return
+        }
+        for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
+            let id = ObjectIdentifier(touch)
+            guard let from = touchLanes[id],
+                  let lane = layout.slideLane(from: from, toX: touch.location(in: self).x) else {
+                continue
+            }
+            touchLanes[id] = lane
+            if !touchLanes.values.contains(from) {
+                fadeLight(of: from)
+            }
+            slide(to: lane, at: touch.timestamp)
+        }
+    }
+
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         endTouches(touches)
     }
@@ -360,6 +381,13 @@ final class GameScene: SKScene {
             lightUp(lane)
         }
         render(session.tap(lane, at: timestamp))
+    }
+
+    func slide(to lane: Lane, at timestamp: TimeInterval) {
+        if session.state.acceptsInput {
+            lightUp(lane)
+        }
+        render(session.slide(to: lane, at: timestamp))
     }
 
     func release(_ lane: Lane, at timestamp: TimeInterval) {

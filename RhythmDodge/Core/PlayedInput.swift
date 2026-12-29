@@ -4,6 +4,7 @@ struct PlayedInput: Equatable, Sendable {
     enum Action: Equatable, Sendable {
         case tap
         case release
+        case slide
     }
 
     let action: Action

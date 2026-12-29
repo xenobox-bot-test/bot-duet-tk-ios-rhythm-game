@@ -20,6 +20,7 @@ final class AppFlow {
         var dailyDate: Date?
         var isPastDaily = false
         var sectionStart: TimeInterval?
+        var sectionEnd: TimeInterval?
         var focusLane: Lane?
         var rate = 1.0
         var course: CourseRun?
@@ -135,6 +136,7 @@ final class AppFlow {
     @ObservationIgnored private var levels: [String: Int] = [:]
     @ObservationIgnored private var finishedSession: GameSession?
     @ObservationIgnored private var restTimer = RestTimer()
+    @ObservationIgnored private var cleanStreak = CleanStreak()
     @ObservationIgnored private var replayedResult: GameResult?
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
@@ -334,6 +336,10 @@ final class AppFlow {
         )
     }
 
+    func timeCourse(minutes: Int, seed: UInt64 = .random(in: .min ... .max)) -> Course {
+        TimeCourse.course(minutes: minutes, recent: Array(stats.recentSongIDs.prefix(3)), seed: seed)
+    }
+
     func start(_ course: Course, autoPlays: Bool = false) {
         if course.id.hasPrefix(WeeklyCourse.idPrefix) {
             store.forgetWeeklies(except: course)
@@ -403,6 +409,7 @@ final class AppFlow {
         case .daily: startDaily(on: date)
         case .endless: startEndless()
         case .lastSong: start()
+        case .timeCourse(let minutes): start(timeCourse(minutes: minutes))
         }
     }
 
@@ -435,6 +442,7 @@ final class AppFlow {
     func practice(_ part: PracticePart) {
         var section = Selection(song: part.song, difficulty: part.difficulty)
         section.sectionStart = part.start
+        section.sectionEnd = part.end
         play(section, autoPlays: false)
     }
 
@@ -443,6 +451,7 @@ final class AppFlow {
             return
         }
         practice.sectionStart = 0
+        practice.sectionEnd = nil
         practice.focusLane = lane
         play(practice, autoPlays: false)
     }
@@ -458,6 +467,7 @@ final class AppFlow {
 
     func startWholeSong() {
         current?.sectionStart = nil
+        current?.sectionEnd = nil
         current?.focusLane = nil
         current?.rate = 1
         restart()
@@ -610,11 +620,23 @@ final class AppFlow {
             screen = .duel(duel)
             return
         }
-        guard current.sectionStart == nil else {
+        if let start = current.sectionStart {
             result.isUnranked = true
             result.isSection = true
-            result.sectionStart = current.sectionStart
+            result.sectionStart = start
             result.sectionRate = current.rate
+            cleanStreak.add(
+                session.board,
+                on: CleanStreak.Part(
+                    song: current.song.id,
+                    difficulty: current.difficulty,
+                    start: start,
+                    end: current.sectionEnd,
+                    lane: current.focusLane,
+                    rate: current.rate
+                )
+            )
+            result.cleanRuns = cleanStreak.count
             show(result)
             return
         }
@@ -908,7 +930,7 @@ final class AppFlow {
             : Chart(playing: selection.song, difficulty: selection.difficulty, noteSeed: selection.noteSeed)
         let placed = settings.mirrorsLanes ? original.mirrored() : original
         let whole = (selection.focusLane.map(placed.focused) ?? placed).paced(by: settings.noteSpeed)
-        let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
+        let chart = (selection.sectionStart.map { whole.section(from: $0, to: selection.sectionEnd) } ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil || selection.isDemo
             || selection.duel != nil
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)

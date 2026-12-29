@@ -137,6 +137,15 @@ struct ResultView: View {
                 .minimumScaleFactor(0.8)
             }
 
+            if let clean = CleanStreak.text(for: result.cleanRuns, rate: result.sectionRate) {
+                Label(clean, systemImage: "checkmark.seal.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.yellow)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("clean-runs")
+            }
+
             if result.isSection {
                 HStack(spacing: 10) {
                     sectionButton("처음부터 도전", icon: "arrow.counterclockwise", action: onPlayWholeSong)

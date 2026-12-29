@@ -4,6 +4,7 @@ enum GameShortcut: Equatable, Sendable {
     case daily
     case endless
     case lastSong
+    case timeCourse(minutes: Int)
 }
 
 @MainActor
