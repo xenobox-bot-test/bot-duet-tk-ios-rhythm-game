@@ -28,8 +28,8 @@ extension RivalInvite {
         for song in Song.library {
             for difficulty in Difficulty.allCases {
                 if let head = line.range(of: "Rhythm Dodge \(song.title)(\(difficulty.title)"),
-                   let score = score(in: line[head.upperBound...]) {
-                    return RivalInvite(song: song, difficulty: difficulty, score: score)
+                   let points = score(in: line[head.upperBound...]) {
+                    return RivalInvite(song: song, difficulty: difficulty, score: points)
                 }
             }
         }
