@@ -56,7 +56,9 @@ struct DailyStreakStore {
     private static let historyKey = "daily.history"
     private static let keepersKey = "daily.keepers"
     private static let keptDaysKey = "daily.kept-days"
+    private static let monthsKey = "daily.months"
     static let historyLength = 7
+    static let monthLimit = 12
     static let clearsPerKeeper = 7
     static let keeperLimit = 2
 
@@ -76,6 +78,8 @@ struct DailyStreakStore {
         let recent = recentDays(endingOn: date).filter(\.isCleared).map(\.day)
         let day = DailyChallenge(date: date, calendar: calendar).day
         defaults.set(recent + [day], forKey: Self.historyKey)
+        let months = savedMonths ?? Dictionary(recent.map { ($0 / 100, 1) }, uniquingKeysWith: +)
+        save(months.merging([day / 100: 1], uniquingKeysWith: +))
         let count = streak(on: date) + 1
         if isKept(on: date) {
             spendKeeper(before: today)
@@ -98,6 +102,27 @@ struct DailyStreakStore {
             return 0
         }
         return defaults.integer(forKey: Self.countKey)
+    }
+
+    func months(endingOn date: Date) -> [MonthlyRecord] {
+        let current = DailyChallenge(date: date, calendar: calendar).day / 100
+        let clears = savedMonths ?? [:]
+        let past = clears.keys.filter { $0 < current }.sorted(by: >)
+        return ([current] + past).map { MonthlyRecord(month: $0, clears: clears[$0] ?? 0) }
+    }
+
+    private var savedMonths: [Int: Int]? {
+        (defaults.dictionary(forKey: Self.monthsKey) as? [String: Int]).map { saved in
+            Dictionary(uniqueKeysWithValues: saved.compactMap { key, count in Int(key).map { ($0, count) } })
+        }
+    }
+
+    private func save(_ months: [Int: Int]) {
+        let kept = months.sorted { $0.key > $1.key }.prefix(Self.monthLimit)
+        defaults.set(
+            Dictionary(uniqueKeysWithValues: kept.map { (String($0.key), $0.value) }),
+            forKey: Self.monthsKey
+        )
     }
 
     var keepers: Int {
