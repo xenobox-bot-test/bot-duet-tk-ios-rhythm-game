@@ -6,6 +6,8 @@ struct StatsView: View {
     let records: [SongRecord]
     let skin: PlayerSkin
     let tint: PlayerTint
+    let rival: (Song, Difficulty) -> Int?
+    let onRival: (Song, Difficulty, Int?) -> Void
     @Binding var weeklyGoal: WeeklyGoal
     @State private var card: Image?
     @Environment(\.dismiss) private var dismiss
@@ -119,7 +121,9 @@ struct StatsView: View {
                         SongRecordView(
                             record: record,
                             plays: stats.plays(of: record.song),
-                            trend: { stats.trend(of: $0, on: $1) }
+                            trend: { stats.trend(of: $0, on: $1) },
+                            rival: rival,
+                            onRival: onRival
                         )
                     } label: {
                         HStack {

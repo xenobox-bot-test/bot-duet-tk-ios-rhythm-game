@@ -1,0 +1,73 @@
+import XCTest
+@testable import RhythmDodge
+
+private struct UnexpectedScreen: Error {}
+
+@MainActor
+final class RivalScoreTests: XCTestCase {
+    private func withFlow(_ body: (AppFlow, HighScoreStore) throws -> Void) throws {
+        let name = "rival-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = HighScoreStore(defaults: defaults)
+        try body(
+            AppFlow(
+                store: store,
+                settingsStore: SettingsStore(defaults: defaults),
+                progressStore: PlayerProgressStore(defaults: defaults),
+                statsStore: PlayerStatsStore(defaults: defaults),
+                missionStore: DailyMissionStore(defaults: defaults),
+                selectionStore: SelectionStore(defaults: defaults)
+            ),
+            store
+        )
+    }
+
+    private func target(in flow: AppFlow) throws -> FriendTarget? {
+        flow.start(autoPlays: true)
+        guard case .playing(let session) = flow.screen else {
+            throw UnexpectedScreen()
+        }
+        return session.target
+    }
+
+    func testAScoreIsKeptForOneSongAndDifficulty() throws {
+        try withFlow { flow, _ in
+            let song = Song.library[1]
+            flow.save(rival: 5000, for: song, difficulty: .hard)
+            XCTAssertEqual(flow.rival(for: song, difficulty: .hard), 5000)
+            XCTAssertNil(flow.rival(for: song, difficulty: .easy))
+            XCTAssertNil(flow.rival(for: Song.library[0], difficulty: .hard))
+            flow.save(rival: nil, for: song, difficulty: .hard)
+            XCTAssertNil(flow.rival(for: song, difficulty: .hard))
+        }
+    }
+
+    func testTheScoreIsChasedUntilItIsBeaten() throws {
+        try withFlow { flow, store in
+            XCTAssertNil(try target(in: flow))
+            flow.save(rival: 10, for: flow.song, difficulty: flow.difficulty)
+            XCTAssertEqual(try target(in: flow), FriendTarget(score: 10))
+            guard case .playing(let session) = flow.screen else {
+                throw UnexpectedScreen()
+            }
+            _ = session.frame(at: 0)
+            _ = session.frame(at: session.chart.duration)
+            flow.finish(cleared: true)
+            guard case .result(let result) = flow.screen else {
+                throw UnexpectedScreen()
+            }
+            XCTAssertEqual(result.target?.score, 10)
+            XCTAssertGreaterThan(store.best(for: flow.song, difficulty: flow.difficulty), 10)
+            XCTAssertNil(try target(in: flow))
+        }
+    }
+
+    func testShuffledNotesCannotBeCompared() throws {
+        try withFlow { flow, _ in
+            flow.save(rival: 10, for: flow.song, difficulty: flow.difficulty)
+            flow.settings.shufflesNotes = true
+            XCTAssertNil(try target(in: flow))
+        }
+    }
+}

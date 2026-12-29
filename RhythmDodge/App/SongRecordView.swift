@@ -4,6 +4,8 @@ struct SongRecordView: View {
     let record: SongRecord
     let plays: Int
     let trend: (Song, Difficulty) -> SongTrend?
+    let rival: (Song, Difficulty) -> Int?
+    let onRival: (Song, Difficulty, Int?) -> Void
 
     var body: some View {
         List {
@@ -22,6 +24,7 @@ struct SongRecordView: View {
                 section("터보 · \(level.title)", for: level, of: record.song.turbo ?? record.song)
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle(record.song.title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -49,6 +52,12 @@ struct SongRecordView: View {
                 }
                 .padding(.vertical, 6)
             }
+            if song.original == nil {
+                RivalField(score: rival(song, level.difficulty)) {
+                    onRival(song, level.difficulty, $0)
+                }
+                .accessibilityIdentifier("rival-\(level.difficulty.rawValue)")
+            }
         }
     }
 
@@ -67,5 +76,29 @@ struct SongRecordView: View {
         }
         .monospacedDigit()
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct RivalField: View {
+    let onSave: (Int?) -> Void
+    @State private var text: String
+
+    init(score: Int?, onSave: @escaping (Int?) -> Void) {
+        self.onSave = onSave
+        _text = State(initialValue: score.map(String.init) ?? "")
+    }
+
+    var body: some View {
+        LabeledContent {
+            TextField("없음", text: $text)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+        } label: {
+            Label("친구 점수", systemImage: "person.2.fill")
+        }
+        .onChange(of: text) {
+            onSave(FriendTarget(text: text)?.score)
+        }
     }
 }
