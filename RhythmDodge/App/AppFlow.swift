@@ -20,6 +20,7 @@ final class AppFlow {
         var dailyDate: Date?
         var isPastDaily = false
         var sectionStart: TimeInterval?
+        var sectionEnd: TimeInterval?
         var focusLane: Lane?
         var rate = 1.0
         var course: CourseRun?
@@ -435,6 +436,7 @@ final class AppFlow {
     func practice(_ part: PracticePart) {
         var section = Selection(song: part.song, difficulty: part.difficulty)
         section.sectionStart = part.start
+        section.sectionEnd = part.end
         play(section, autoPlays: false)
     }
 
@@ -443,6 +445,7 @@ final class AppFlow {
             return
         }
         practice.sectionStart = 0
+        practice.sectionEnd = nil
         practice.focusLane = lane
         play(practice, autoPlays: false)
     }
@@ -458,6 +461,7 @@ final class AppFlow {
 
     func startWholeSong() {
         current?.sectionStart = nil
+        current?.sectionEnd = nil
         current?.focusLane = nil
         current?.rate = 1
         restart()
@@ -908,7 +912,7 @@ final class AppFlow {
             : Chart(playing: selection.song, difficulty: selection.difficulty, noteSeed: selection.noteSeed)
         let placed = settings.mirrorsLanes ? original.mirrored() : original
         let whole = (selection.focusLane.map(placed.focused) ?? placed).paced(by: settings.noteSpeed)
-        let chart = (selection.sectionStart.map(whole.section) ?? whole).played(at: selection.rate)
+        let chart = (selection.sectionStart.map { whole.section(from: $0, to: selection.sectionEnd) } ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil || selection.isDemo
             || selection.duel != nil
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)

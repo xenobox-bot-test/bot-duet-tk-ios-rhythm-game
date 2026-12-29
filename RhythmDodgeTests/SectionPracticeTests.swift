@@ -125,10 +125,39 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
+    func testOnePartCanBePractisedAlone() throws {
+        let song = Song.library[4]
+        let part = PracticePart.parts(of: song, .hard)[2].only
+        let end = try XCTUnwrap(part.end)
+        XCTAssertNil(PracticePart.parts(of: song, .hard)[2].end)
+        XCTAssertNil(PracticePart.parts(of: song, .hard)[5].only.end)
+        XCTAssertTrue(part.onlyTitle.contains("~"))
+        try withFlow { flow, _ in
+            flow.practice(part)
+            let session = try game(in: flow)
+            let times = session.chart.notes.map(\.time)
+            XCTAssertGreaterThanOrEqual(try XCTUnwrap(times.min()), part.start)
+            XCTAssertLessThan(try XCTUnwrap(times.max()), end)
+            XCTAssertLessThan(session.chart.duration, song.length)
+            XCTAssertGreaterThan(session.chart.duration, end)
+            _ = session.frame(at: 0)
+            _ = session.frame(at: session.chart.duration)
+            flow.finish(cleared: true)
+            flow.startSection(at: 0.6)
+            let slow = try game(in: flow)
+            XCTAssertEqual(slow.chart.notes.count, times.count)
+            flow.finish(cleared: true)
+            flow.startWholeSong()
+            let whole = try game(in: flow)
+            XCTAssertGreaterThan(whole.chart.notes.count, times.count)
+            XCTAssertFalse(whole.neverFails)
+        }
+    }
+
     func testEveryPartHasNotesToPlay() {
         for song in Song.library {
             for part in PracticePart.parts(of: song, .easy) {
-                XCTAssertFalse(Chart(song: song, difficulty: .easy).section(from: part.start).notes.isEmpty)
+                XCTAssertFalse(Chart(song: song, difficulty: .easy).section(from: part.start, to: part.only.end).notes.isEmpty)
             }
         }
     }

@@ -131,11 +131,13 @@ struct Chart: Equatable, Sendable {
         return start
     }
 
-    func section(from start: TimeInterval) -> Chart {
-        Chart(
-            notes: notes.filter { $0.time >= start },
+    func section(from start: TimeInterval, to end: TimeInterval? = nil) -> Chart {
+        let kept = notes.filter { $0.time >= start && $0.time < end ?? .infinity }
+        let last = kept.map(\.endTime).max() ?? start
+        return Chart(
+            notes: kept,
             approachTime: approachTime,
-            duration: duration,
+            duration: end.map { min(max($0, last) + 2 * beatDuration, duration) } ?? duration,
             beatDuration: beatDuration,
             beatsPerBar: beatsPerBar
         )

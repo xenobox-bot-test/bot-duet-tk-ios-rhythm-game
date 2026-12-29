@@ -6,6 +6,7 @@ struct PracticePart: Identifiable, Equatable, Sendable {
     let song: Song
     let difficulty: Difficulty
     let index: Int
+    var endsAtNext = false
 
     var id: Int { index }
 
@@ -13,8 +14,23 @@ struct PracticePart: Identifiable, Equatable, Sendable {
         song.length * Double(index) / Double(Self.count)
     }
 
+    var end: TimeInterval? {
+        endsAtNext && index < Self.count - 1 ? song.length * Double(index + 1) / Double(Self.count) : nil
+    }
+
     var title: String {
         index == 0 ? "처음부터" : "\(Endless.timeText(Int(start.rounded())))부터"
+    }
+
+    var only: PracticePart {
+        var part = self
+        part.endsAtNext = true
+        return part
+    }
+
+    var onlyTitle: String {
+        let next = Endless.timeText(Int((song.length * Double(index + 1) / Double(Self.count)).rounded()))
+        return "\(Endless.timeText(Int(start.rounded())))~\(next)"
     }
 
     static func parts(of song: Song, _ difficulty: Difficulty) -> [PracticePart] {
