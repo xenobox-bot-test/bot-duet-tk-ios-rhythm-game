@@ -1,4 +1,5 @@
 import UIKit
+import UserNotifications
 
 enum QuickAction: String, CaseIterable {
     case daily
@@ -54,10 +55,13 @@ enum QuickAction: String, CaseIterable {
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
+    private let reminderTaps = ReminderTaps()
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        UNUserNotificationCenter.current().delegate = reminderTaps
         application.shortcutItems = QuickAction.allCases.map { $0.item }
         return true
     }
