@@ -84,6 +84,51 @@ final class DuelTests: XCTestCase {
         XCTAssertEqual(duel.detailText, "2 대 0으로 먼저 두 번 이겼어요")
     }
 
+    func testTheLoserCanGetMorePointsInTheNextGame() throws {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        duel.add(result(5))
+        duel.add(result(3))
+        XCTAssertEqual(duel.loser, 2)
+        XCTAssertNil(duel.rematch().boostedPlayer)
+        duel = duel.rematch(boostingLoser: true)
+        XCTAssertEqual(duel.boostedPlayer, 2)
+        XCTAssertEqual(duel.introText, "2번 차례 · 보통 · 점수 20% 더 받기")
+        duel.add(result(5))
+        let raw = result(5).board.score
+        XCTAssertEqual(duel.points(of: 2), raw * 120 / 100)
+        XCTAssertEqual(duel.target?.score, raw * 120 / 100)
+        duel.add(result(5))
+        XCTAssertEqual(duel.points(of: 1), raw)
+        XCTAssertEqual(duel.winner, 2)
+        XCTAssertEqual(duel.detailText, "\((raw * 120 / 100 - raw).formatted())점 차이로 이겼어요")
+    }
+
+    func testTheTargetOfABoostedPlayerIsTheScoreThatStillLoses() throws {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        duel.add(result(3))
+        duel.add(result(5))
+        duel = duel.rematch(boostingLoser: true)
+        XCTAssertEqual(duel.boostedPlayer, 1)
+        duel.add(result(6))
+        let rival = result(6).board.score
+        let target = try XCTUnwrap(duel.target?.score)
+        XCTAssertLessThan(target, rival)
+        XCTAssertLessThanOrEqual(target * 120 / 100, rival)
+        XCTAssertGreaterThan((target + 1) * 120 / 100, rival)
+        XCTAssertEqual(duel.introText, "1번 차례 · \(target.formatted())점을 넘어 보세요 · 점수 20% 더 받기")
+    }
+
+    func testADrawKeepsTheBoost() {
+        var duel = Duel(song: Song.library[0], difficulty: .normal)
+        duel.add(result(5))
+        duel.add(result(3))
+        duel = duel.rematch(boostingLoser: true)
+        duel.add(result(0))
+        duel.add(result(0))
+        XCTAssertNil(duel.winner)
+        XCTAssertEqual(duel.rematch(boostingLoser: true).boostedPlayer, 2)
+    }
+
     func testADrawDoesNotCountTowardTheTitle() {
         var duel = Duel(song: Song.library[0], difficulty: .normal)
         duel.add(result(3))

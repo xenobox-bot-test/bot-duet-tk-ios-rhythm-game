@@ -310,11 +310,11 @@ final class AppFlow {
         current?.duel != nil
     }
 
-    func continueDuel(autoPlays: Bool = false) {
+    func continueDuel(boostingLoser: Bool = false, autoPlays: Bool = false) {
         guard case .duel(let duel) = screen else {
             return
         }
-        playTurn(of: duel.isFinished ? duel.rematch() : duel, autoPlays: autoPlays)
+        playTurn(of: duel.isFinished ? duel.rematch(boostingLoser: boostingLoser) : duel, autoPlays: autoPlays)
     }
 
     private func playTurn(of duel: Duel, autoPlays: Bool) {
