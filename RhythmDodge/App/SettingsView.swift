@@ -5,6 +5,7 @@ struct SettingsView: View {
     let isReminderDenied: Bool
     let onCalibrate: () -> Void
     let onPractice: (NoteGuide) -> Void
+    @State private var asksToRestore = false
     @Environment(\.dismiss) private var dismiss
 
     private var offset: Binding<Double> {
@@ -243,6 +244,20 @@ struct SettingsView: View {
                     Text("타이밍 보정")
                 } footer: {
                     Text("느림이 자주 나오면 값을 올리고, 빠름이 자주 나오면 내리세요. 블루투스 이어폰을 쓰면 느림이 늘 수 있어요.")
+                }
+                Section {
+                    Button("설정을 처음으로 되돌리기", role: .destructive) {
+                        asksToRestore = true
+                    }
+                    .disabled(settings == settings.restored)
+                    .accessibilityIdentifier("restore-settings")
+                    .confirmationDialog("설정을 처음으로 되돌릴까요?", isPresented: $asksToRestore, titleVisibility: .visible) {
+                        Button("되돌리기", role: .destructive) {
+                            settings = settings.restored
+                        }
+                    }
+                } footer: {
+                    Text("타이밍 보정, 오늘의 도전 알림, 한 주 목표와 기록은 그대로 남아요.")
                 }
             }
             .navigationTitle("설정")

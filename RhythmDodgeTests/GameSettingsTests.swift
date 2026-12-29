@@ -20,6 +20,23 @@ final class GameSettingsTests: XCTestCase {
         return board
     }
 
+    func testRestoringKeepsWhatBelongsToThePlayer() {
+        XCTAssertEqual(GameSettings().restored, GameSettings())
+        var settings = GameSettings()
+        settings.setInputOffset(milliseconds: 40)
+        settings.remindsDaily = true
+        settings.reminderHour = 8
+        settings.weeklyGoal = WeeklyGoal.allCases.last ?? .off
+        let personal = settings
+        XCTAssertEqual(settings.restored, personal)
+        settings.setMusic(percent: 30)
+        settings.hidesScore = true
+        settings.backdrop = .rain
+        settings.neverFails = true
+        XCTAssertNotEqual(settings, personal)
+        XCTAssertEqual(settings.restored, personal)
+    }
+
     func testOffsetIsSteppedAndClamped() {
         var settings = GameSettings()
         settings.setInputOffset(milliseconds: 33)

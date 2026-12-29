@@ -441,9 +441,18 @@ final class AppFlow {
     }
 
     func startWordSong(_ song: Song, target: FriendTarget? = nil, autoPlays: Bool = false) {
-        recentWords = WordSong.adding(song.title, to: recentWords)
-        selectionStore?.save(recentWords: recentWords)
+        remember(word: song.title)
         play(Selection(song: song, difficulty: difficulty, target: target), autoPlays: autoPlays)
+    }
+
+    func startWordDuel(_ song: Song, autoPlays: Bool = false) {
+        remember(word: song.title)
+        playTurn(of: Duel(song: song, difficulty: difficulty, names: duelNames), autoPlays: autoPlays)
+    }
+
+    private func remember(word: String) {
+        recentWords = WordSong.adding(word, to: recentWords)
+        selectionStore?.save(recentWords: recentWords)
     }
 
     func startAlone(_ song: Song) {

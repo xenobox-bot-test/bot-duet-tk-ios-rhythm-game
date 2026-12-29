@@ -53,6 +53,38 @@ final class WordSongTests: XCTestCase {
         XCTAssertFalse(usual.shareText.contains("\n"))
     }
 
+    func testAWordSongCanBeADuel() throws {
+        let name = "word-duel-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = HighScoreStore(defaults: defaults)
+        let flow = AppFlow(
+            store: store,
+            settingsStore: SettingsStore(defaults: defaults),
+            progressStore: PlayerProgressStore(defaults: defaults),
+            statsStore: PlayerStatsStore(defaults: defaults),
+            missionStore: DailyMissionStore(defaults: defaults),
+            selectionStore: SelectionStore(defaults: defaults)
+        )
+        let song = try XCTUnwrap(WordSong.song(for: "바다"))
+        flow.startWordDuel(song, autoPlays: true)
+        XCTAssertTrue(flow.isDueling)
+        guard case .playing(let session) = flow.screen else {
+            return XCTFail("\(flow.screen)")
+        }
+        XCTAssertEqual(session.chart.duration, Chart(song: song, difficulty: flow.difficulty).duration)
+        _ = session.frame(at: 0)
+        _ = session.frame(at: session.chart.duration)
+        flow.finish(cleared: true)
+        guard case .duel(let duel) = flow.screen else {
+            return XCTFail("\(flow.screen)")
+        }
+        XCTAssertEqual(duel.song, song)
+        XCTAssertEqual(duel.player, 2)
+        XCTAssertEqual(store.best(for: song, difficulty: flow.difficulty), 0)
+        XCTAssertEqual(flow.recentWords, ["바다"])
+    }
+
     func testAWordSongKeepsItsOwnRecordAndNotTheSelection() throws {
         let name = "word-song-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

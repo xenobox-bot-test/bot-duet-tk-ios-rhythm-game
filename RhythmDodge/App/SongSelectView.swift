@@ -13,6 +13,7 @@ struct SongSelectView: View {
     @State private var showsPastDailies = false
     @State private var chosenDaily: PastDaily?
     @State private var chosenWordSong: Song?
+    @State private var chosenDuelSong: Song?
     @State private var friendTarget: FriendTarget?
     @Environment(\.scenePhase) private var scenePhase
 
@@ -51,6 +52,8 @@ struct SongSelectView: View {
             WordSongView(recent: flow.recentWords, difficulty: flow.difficulty, best: { flow.best(for: $0) }) {
                 chosenWordSong = $0
                 friendTarget = $1
+            } onDuel: {
+                chosenDuelSong = $0
             }
         }
         .sheet(isPresented: $showsPastDailies, onDismiss: startChosenDaily) {
@@ -94,6 +97,11 @@ struct SongSelectView: View {
     }
 
     private func startChosenWordSong() {
+        if let song = chosenDuelSong {
+            chosenDuelSong = nil
+            flow.startWordDuel(song)
+            return
+        }
         guard let song = chosenWordSong else {
             return
         }
