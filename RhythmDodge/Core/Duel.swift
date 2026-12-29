@@ -2,21 +2,22 @@ import Foundation
 
 struct Duel: Equatable, Sendable {
     static let players = [1, 2]
-    static let winsNeeded = 2
     static let boostPercent = 20
 
     let song: Song
     let difficulty: Difficulty
     var names: DuelNames
+    private(set) var length: DuelLength
     private(set) var firstPlayer = 1
     private(set) var boostedPlayer: Int?
     private(set) var results: [GameResult] = []
     private(set) var wins = [1: 0, 2: 0]
 
-    init(song: Song, difficulty: Difficulty, names: DuelNames = DuelNames()) {
+    init(song: Song, difficulty: Difficulty, names: DuelNames = DuelNames(), length: DuelLength = .two) {
         self.song = song
         self.difficulty = difficulty
         self.names = names
+        self.length = length
     }
 
     var isFinished: Bool {
@@ -46,7 +47,7 @@ struct Duel: Equatable, Sendable {
     }
 
     var champion: Int? {
-        guard let winner, wins[winner, default: 0] >= Self.winsNeeded else {
+        guard let winner, wins[winner, default: 0] >= length.wins else {
             return nil
         }
         return winner
@@ -82,12 +83,22 @@ struct Duel: Equatable, Sendable {
         guard isFinished else {
             return "휴대폰을 넘겨 주세요. 같은 노트가 나와요"
         }
-        if let champion {
+        if let champion, length != .one {
             let lost = wins[Self.opponent(of: champion), default: 0]
-            return "\(wins[champion, default: 0]) 대 \(lost)\(lost == 0 ? "으로" : "로") 먼저 두 번 이겼어요"
+            return "\(wins[champion, default: 0]) 대 \(lost)\(lost == 0 ? "으로" : "로") 먼저 \(length.winsText) 이겼어요"
         }
         let gap = abs((points(of: 1) ?? 0) - (points(of: 2) ?? 0))
         return gap > 0 ? "\(gap.formatted())점 차이로 이겼어요" : "점수가 똑같아요"
+    }
+
+    var canChangeLength: Bool {
+        wins.values.allSatisfy { $0 == 0 }
+    }
+
+    mutating func change(_ newLength: DuelLength) {
+        if canChangeLength {
+            length = newLength
+        }
     }
 
     var seriesText: String? {
@@ -125,7 +136,7 @@ struct Duel: Equatable, Sendable {
     }
 
     func rematch(boostingLoser: Bool = false) -> Duel {
-        var next = Duel(song: song, difficulty: difficulty, names: names)
+        var next = Duel(song: song, difficulty: difficulty, names: names, length: length)
         next.firstPlayer = Self.opponent(of: firstPlayer)
         next.boostedPlayer = boostingLoser ? loser ?? boostedPlayer : nil
         if champion == nil {

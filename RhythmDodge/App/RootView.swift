@@ -76,6 +76,7 @@ struct RootView: View {
                 DuelView(
                     duel: duel,
                     onName: { flow.nameDuelist($0, $1) },
+                    onLength: { flow.setDuel($0) },
                     onContinue: { flow.continueDuel(boostingLoser: $0) },
                     onSelectSong: { flow.showSelection() }
                 )

@@ -88,6 +88,7 @@ final class AppFlow {
     private(set) var recentWords: [String]
     private(set) var customSongIDs: [String]
     private(set) var duelNames: DuelNames
+    private(set) var duelLength: DuelLength
 
     var songOrder: SongOrder {
         didSet {
@@ -169,6 +170,7 @@ final class AppFlow {
         recentWords = selectionStore?.recentWords ?? []
         customSongIDs = selectionStore?.customSongIDs ?? []
         duelNames = selectionStore?.duelNames ?? DuelNames()
+        duelLength = selectionStore?.duelLength ?? .two
         songOrder = selectionStore?.songOrder ?? .standard
         self.reminders = reminders
         self.preview = preview
@@ -331,7 +333,7 @@ final class AppFlow {
     }
 
     func startDuel(autoPlays: Bool = false) {
-        playTurn(of: Duel(song: song, difficulty: difficulty, names: duelNames), autoPlays: autoPlays)
+        playTurn(of: Duel(song: song, difficulty: difficulty, names: duelNames, length: duelLength), autoPlays: autoPlays)
     }
 
     func nameDuelist(_ player: Int, _ text: String) {
@@ -341,6 +343,16 @@ final class AppFlow {
         duelNames.name(player, text)
         selectionStore?.save(duelNames)
         duel.names = duelNames
+        screen = .duel(duel)
+    }
+
+    func setDuel(_ length: DuelLength) {
+        guard case .duel(var duel) = screen, duel.canChangeLength else {
+            return
+        }
+        duelLength = length
+        selectionStore?.save(length)
+        duel.change(length)
         screen = .duel(duel)
     }
 
@@ -469,7 +481,7 @@ final class AppFlow {
 
     func startWordDuel(_ song: Song, autoPlays: Bool = false) {
         remember(word: song.title)
-        playTurn(of: Duel(song: song, difficulty: difficulty, names: duelNames), autoPlays: autoPlays)
+        playTurn(of: Duel(song: song, difficulty: difficulty, names: duelNames, length: duelLength), autoPlays: autoPlays)
     }
 
     private func remember(word: String) {
