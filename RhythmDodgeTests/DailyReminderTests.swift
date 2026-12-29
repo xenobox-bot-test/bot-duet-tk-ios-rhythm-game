@@ -44,6 +44,29 @@ final class DailyReminderTests: XCTestCase {
         XCTAssertEqual(cleared, try (11...17).map { try date($0, 20) })
     }
 
+    func testTheReminderTellsTheRuleOfTheDay() throws {
+        var rules: Set<DailyRule> = []
+        for day in 1...28 {
+            let noon = try date(day, 12)
+            let rule = DailyChallenge(date: noon).rule
+            let text = DailyReminder.text(for: noon)
+            rules.insert(rule)
+            XCTAssertEqual(text.contains("연속 기록"), rule == .plain)
+            if let title = rule.title {
+                XCTAssertTrue(text.contains(title))
+            }
+        }
+        XCTAssertGreaterThan(rules.count, 1)
+    }
+
+    func testOpeningTheReminderStartsTheDailyChallenge() {
+        let inbox = ShortcutInbox()
+        ReminderTaps.open("something-else", in: inbox)
+        XCTAssertNil(inbox.take())
+        ReminderTaps.open("\(DailyReminder.identifierPrefix)3", in: inbox)
+        XCTAssertEqual(inbox.take(), .daily)
+    }
+
     func testTurningItOnPlansAndTurningItOffClears() async throws {
         try await withDefaults { defaults in
             let spy = ReminderSpy()

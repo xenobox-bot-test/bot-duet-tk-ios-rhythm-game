@@ -113,6 +113,18 @@ final class PlayerSkinTests: XCTestCase {
         XCTAssertFalse(PlayerSkin.fish.path.contains(CGPoint(x: 0, y: -22)))
     }
 
+    func testTheButterflyAndTheSnowmanWaitForTheMostDevoted() {
+        XCTAssertTrue(PlayerSkin.butterfly.isUnlocked(by: PlayerProgress(clears: 100)))
+        XCTAssertFalse(PlayerSkin.butterfly.isUnlocked(by: PlayerProgress(clears: 99, topRanks: 60)))
+        XCTAssertTrue(PlayerSkin.snowman.isUnlocked(by: PlayerProgress(topRanks: 60)))
+        XCTAssertFalse(PlayerSkin.snowman.isUnlocked(by: PlayerProgress(topRanks: 59)))
+        XCTAssertTrue(PlayerSkin.butterfly.path.contains(.zero))
+        XCTAssertFalse(PlayerSkin.butterfly.path.contains(CGPoint(x: 20, y: 0)))
+        XCTAssertTrue(PlayerSkin.snowman.path.contains(CGPoint(x: 0, y: 12)))
+        XCTAssertTrue(PlayerSkin.snowman.path.contains(CGPoint(x: 0, y: -9)))
+        XCTAssertFalse(PlayerSkin.snowman.path.contains(CGPoint(x: 10, y: 5)))
+    }
+
     func testEverySkinFitsInsideTheShield() {
         for skin in PlayerSkin.allCases {
             let bounds = skin.path.boundingBoxOfPath
