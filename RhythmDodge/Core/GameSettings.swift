@@ -23,6 +23,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var playsEffects = true
     var usesHaptics = true
     var vibratesOnBeats = false
+    var ticksOnBeats = false
     var warnsBySound = false
     var hitSound = HitSound.bell
     var noteSpeed = NoteSpeed.normal
@@ -109,6 +110,7 @@ extension GameSettings {
         playsEffects = try values.decodeIfPresent(Bool.self, forKey: .playsEffects) ?? playsEffects
         usesHaptics = try values.decodeIfPresent(Bool.self, forKey: .usesHaptics) ?? usesHaptics
         vibratesOnBeats = try values.decodeIfPresent(Bool.self, forKey: .vibratesOnBeats) ?? vibratesOnBeats
+        ticksOnBeats = try values.decodeIfPresent(Bool.self, forKey: .ticksOnBeats) ?? ticksOnBeats
         warnsBySound = try values.decodeIfPresent(Bool.self, forKey: .warnsBySound) ?? warnsBySound
         hitSound = (try? values.decodeIfPresent(HitSound.self, forKey: .hitSound)) ?? hitSound
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed

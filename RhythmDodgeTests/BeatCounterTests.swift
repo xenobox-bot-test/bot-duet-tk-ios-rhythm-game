@@ -30,9 +30,13 @@ final class BeatCounterTests: XCTestCase {
     func testTheSettingIsOffAtFirstAndIsSaved() throws {
         var settings = GameSettings()
         XCTAssertFalse(settings.vibratesOnBeats)
+        XCTAssertFalse(settings.ticksOnBeats)
         settings.vibratesOnBeats = true
+        settings.ticksOnBeats = true
         let copy = try JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(settings))
         XCTAssertEqual(copy, settings)
-        XCTAssertFalse(try JSONDecoder().decode(GameSettings.self, from: Data("{}".utf8)).vibratesOnBeats)
+        let empty = try JSONDecoder().decode(GameSettings.self, from: Data("{}".utf8))
+        XCTAssertFalse(empty.vibratesOnBeats)
+        XCTAssertFalse(empty.ticksOnBeats)
     }
 }
