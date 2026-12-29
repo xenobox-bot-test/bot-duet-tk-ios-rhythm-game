@@ -10,6 +10,7 @@ struct StatsView: View {
     let onRival: (Song, Difficulty, Int?) -> Void
     @Binding var weeklyGoal: WeeklyGoal
     @State private var card: Image?
+    @State private var pasteResult = "친구가 공유한 결과 글을 복사한 뒤 눌러 보세요"
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -142,6 +143,24 @@ struct StatsView: View {
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
             }
+            Section("친구와 겨루기") {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("친구 결과 붙여넣기")
+                        Text(pasteResult)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    PasteButton(payloadType: String.self) { @Sendable texts in
+                        Task { @MainActor in
+                            save(pasted: texts)
+                        }
+                    }
+                    .labelStyle(.iconOnly)
+                    .accessibilityIdentifier("paste-rival")
+                }
+            }
             Section("곡별 기록") {
                 ForEach(records) { record in
                     NavigationLink {
@@ -168,6 +187,15 @@ struct StatsView: View {
                 }
             }
         }
+    }
+
+    private func save(pasted texts: [String]) {
+        guard let invite = texts.lazy.compactMap(RivalInvite.init(text:)).first else {
+            pasteResult = "이 글에는 겨룰 수 있는 곡 결과가 없어요"
+            return
+        }
+        onRival(invite.song, invite.difficulty, invite.score)
+        pasteResult = invite.savedText
     }
 
     @ViewBuilder

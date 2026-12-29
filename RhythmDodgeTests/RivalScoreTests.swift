@@ -78,6 +78,36 @@ final class RivalScoreTests: XCTestCase {
         }
     }
 
+    func testASharedResultBecomesAScoreToBeat() throws {
+        var board = ScoreBoard()
+        for _ in 0..<12 {
+            board.record(.perfect)
+        }
+        let song = Song.library[2]
+        var result = GameResult(song: song, difficulty: .hard, cleared: true, board: board)
+        let invite = try XCTUnwrap(RivalInvite(text: "나 이만큼 했어\n\(result.shareText)\n이겨 봐"))
+        XCTAssertEqual(invite, RivalInvite(song: song, difficulty: .hard, score: board.score))
+        XCTAssertTrue(invite.savedText.contains(board.score.formatted()))
+        result.challenges = [.strict, .hidden]
+        XCTAssertEqual(RivalInvite(text: result.shareText), invite)
+        result.challenges = [.shuffled]
+        XCTAssertNil(RivalInvite(text: result.shareText))
+        result.challenges = []
+        result.isUnranked = true
+        XCTAssertNil(RivalInvite(text: result.shareText))
+        XCTAssertNil(RivalInvite(text: "점심 먹었어? 12,000점"))
+        XCTAssertNil(RivalInvite(text: ""))
+    }
+
+    func testEverySongCanBeRead() {
+        for song in Song.library {
+            for difficulty in Difficulty.allCases {
+                let text = "Rhythm Dodge \(song.title)(\(difficulty.title)) 1,234점 · A등급"
+                XCTAssertEqual(RivalInvite(text: text), RivalInvite(song: song, difficulty: difficulty, score: 1234))
+            }
+        }
+    }
+
     func testShuffledNotesCannotBeCompared() throws {
         try withFlow { flow, _ in
             flow.save(rival: 10, for: flow.song, difficulty: flow.difficulty)
