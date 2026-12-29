@@ -124,6 +124,12 @@ struct GameView: View {
         .animation(.easeOut(duration: 0.3), value: session.intro)
         .onAppear {
             KeyboardPlay.connect(to: scene)
+            GamepadPlay.connect(to: scene)
+        }
+        .onReceive(
+            NotificationCenter.default.publisher(for: .GCControllerDidConnect).receive(on: RunLoop.main)
+        ) { _ in
+            GamepadPlay.connect(to: scene)
         }
         .onReceive(
             NotificationCenter.default.publisher(for: .GCKeyboardDidConnect).receive(on: RunLoop.main)

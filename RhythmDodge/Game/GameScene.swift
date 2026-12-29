@@ -10,7 +10,7 @@ final class GameScene: SKScene {
     private var nextHoldRing: TimeInterval = 0
     private(set) var holdRings = 0
     private var touchLanes: [ObjectIdentifier: Lane] = [:]
-    private var keyLanes: [GCKeyCode: Lane] = [:]
+    private var keyLanes: [AnyHashable: Lane] = [:]
     private var touchHeights: [ObjectIdentifier: CGFloat] = [:]
     private var shownLane = Lane.center
     private var shownMultiplier = 1
@@ -413,12 +413,27 @@ final class GameScene: SKScene {
     }
 
     func key(_ code: GCKeyCode, isDown: Bool, at timestamp: TimeInterval) {
-        switch KeyboardPlay.action(for: code) {
+        if let action = KeyboardPlay.action(for: code) {
+            perform(action, from: code, isDown: isDown, at: timestamp)
+        }
+    }
+
+    func press(_ button: GamepadPlay, isDown: Bool, at timestamp: TimeInterval) {
+        perform(button.action, from: button, isDown: isDown, at: timestamp)
+    }
+
+    private func perform(
+        _ action: KeyboardPlay.Action,
+        from source: AnyHashable,
+        isDown: Bool,
+        at timestamp: TimeInterval
+    ) {
+        switch action {
         case .lane(let lane):
             if isDown {
-                keyLanes[code] = lane
+                keyLanes[source] = lane
                 tap(lane, at: timestamp)
-            } else if keyLanes.removeValue(forKey: code) != nil, !isPressed(lane) {
+            } else if keyLanes.removeValue(forKey: source) != nil, !isPressed(lane) {
                 fadeLight(of: lane)
                 release(lane, at: timestamp)
             }

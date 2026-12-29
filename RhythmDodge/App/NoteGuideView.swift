@@ -17,10 +17,13 @@ struct NoteGuideView: View {
             Section("피하는 것") {
                 rows(NoteGuide.allCases.filter { !$0.kind.isHittable })
             }
-            Section("키보드로 하기") {
+            Section("키보드와 게임패드") {
                 Label(KeyboardPlay.guideText, systemImage: "keyboard")
                     .font(.subheadline)
                     .accessibilityIdentifier("keyboard-guide")
+                Label(GamepadPlay.guideText, systemImage: "gamecontroller")
+                    .font(.subheadline)
+                    .accessibilityIdentifier("gamepad-guide")
             }
         }
         .navigationTitle("노트와 장애물")
