@@ -80,6 +80,14 @@ private struct NoteGuideIcon: View {
             context.fill(Path(NoteMark.bolt(radius: Self.radius * 0.65)), with: .color(color))
         case .wall:
             drawBlock(at: 0, width: Self.block.width, in: &context)
+        case .longWall:
+            let path = Path(roundedRect: CGRect(x: -13, y: -24, width: 26, height: 48), cornerRadius: 6)
+            context.fill(path, with: .color(color.opacity(0.55)))
+            context.stroke(path, with: .color(color), lineWidth: 2)
+            for y in [-13.0, 13] {
+                let cross = Path(NoteMark.cross(reach: 5)).applying(CGAffineTransform(translationX: 0, y: y))
+                context.stroke(cross, with: .color(.white), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            }
         case .slide:
             context.fill(blockPath(at: -11, width: Self.block.width), with: .color(color.opacity(0.25)))
             drawBlock(at: 11, width: Self.block.width, in: &context)

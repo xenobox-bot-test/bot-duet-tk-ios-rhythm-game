@@ -5,6 +5,7 @@ enum NoteGuide: String, CaseIterable, Identifiable, Sendable {
     case shield
     case bolt
     case wall
+    case longWall
     case slide
     case doubleWall
 
@@ -18,6 +19,7 @@ enum NoteGuide: String, CaseIterable, Identifiable, Sendable {
         case .shield: "방패"
         case .bolt: "번개"
         case .wall: "장애물"
+        case .longWall: "긴 장애물"
         case .slide: "미끄러지는 장애물"
         case .doubleWall: "두 레인을 막는 장애물"
         }
@@ -31,6 +33,7 @@ enum NoteGuide: String, CaseIterable, Identifiable, Sendable {
         case .shield: "치면 다음에 부딪히는 장애물을 한 번 막아 줘요."
         case .bolt: "치면 피버 게이지가 많이 차고, 피버 중이면 \(Int(ScoreBoard.boltExtension))초 더 이어져요."
         case .wall: "다른 레인으로 옮겨서 피해요. 부딪히면 체력이 줄고 콤보가 끊겨요."
+        case .longWall: "끝까지 지나갈 때까지 그 레인에 들어가지 마세요."
         case .slide: "옆 레인에서 넘어와요. 선에 닿기 전에 어느 레인으로 가는지 보세요."
         case .doubleWall: "하나 남은 빈 레인으로 옮겨요."
         }
@@ -42,12 +45,13 @@ enum NoteGuide: String, CaseIterable, Identifiable, Sendable {
         case .heart: .heart
         case .shield: .shield
         case .bolt: .bolt
-        case .wall, .slide, .doubleWall: .obstacle
+        case .wall, .longWall, .slide, .doubleWall: .obstacle
         }
     }
 
     var easiest: Difficulty {
         switch self {
+        case .longWall: .normal
         case .slide, .doubleWall: .hard
         default: .easy
         }

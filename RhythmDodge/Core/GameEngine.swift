@@ -155,7 +155,7 @@ private extension GameEngine {
         }
         for (index, note) in obstacles.enumerated() {
             let start = note.time - Self.obstacleHalfWidth
-            let end = note.time + Self.obstacleHalfWidth
+            let end = note.endTime + Self.obstacleHalfWidth
             guard start <= limit else {
                 break
             }

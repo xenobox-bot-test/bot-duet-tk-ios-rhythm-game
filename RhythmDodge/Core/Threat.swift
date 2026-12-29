@@ -10,7 +10,7 @@ enum Threat {
             }
             let start = note.time - GameEngine.obstacleHalfWidth
             let remaining = max(start - time, 0)
-            guard remaining < warningTime, time < note.time + GameEngine.obstacleHalfWidth else {
+            guard remaining < warningTime, time < note.endTime + GameEngine.obstacleHalfWidth else {
                 return level
             }
             return max(level, 1 - remaining / warningTime)
