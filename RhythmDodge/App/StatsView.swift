@@ -110,6 +110,7 @@ struct StatsView: View {
                 row("코스 완주", "\(stats.courseClears.formatted())번", icon: "flag.checkered")
                 row("터보 클리어", "\(stats.turboClears.formatted())번", icon: "hare.fill")
                 row("노트 숨기고 클리어", "\(stats.hiddenClears.formatted())번", icon: "eye.slash.fill")
+                row("엄격한 판정으로 클리어", "\(stats.strictClears.formatted())번", icon: "ruler.fill")
                 row("노트 섞고 클리어", "\(stats.shuffledClears.formatted())번", icon: "shuffle")
                 row("끝낸 미션", "\(stats.missions.formatted())개", icon: "checklist")
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")

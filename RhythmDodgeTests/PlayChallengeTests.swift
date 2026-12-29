@@ -45,6 +45,43 @@ final class PlayChallengeTests: XCTestCase {
         XCTAssertTrue(all.cardDetail.hasSuffix("\n노트 숨기기 · 노트 섞기 · 한 번 틀리면 끝"))
     }
 
+    func testStrictJudgementNarrowsBothWindows() throws {
+        XCTAssertLessThan(JudgementWindow.strict.perfect, JudgementWindow.standard.perfect)
+        XCTAssertLessThan(JudgementWindow.strict.good, JudgementWindow.standard.good)
+        XCTAssertEqual(GameRules().window, .standard)
+        XCTAssertEqual(GameRules(isStrict: true).window, .strict)
+        XCTAssertEqual(JudgementWindow.strict.judgement(noteTime: 1, inputTime: 1.04), .good)
+        XCTAssertEqual(JudgementWindow.strict.judgement(noteTime: 1, inputTime: 1.1), .miss)
+        let strict = try finished { $0.judgesStrictly = true }
+        XCTAssertEqual(strict.challenges, [.strict])
+        XCTAssertEqual(strict.comboBadge, .allPerfect)
+        XCTAssertFalse(strict.isUnranked)
+    }
+
+    func testTheStrictWindowReachesTheGame() throws {
+        let name = "strict-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let flow = AppFlow(settingsStore: SettingsStore(defaults: defaults))
+        for (isStrict, judgement) in [(false, Judgement.perfect), (true, .good)] {
+            flow.settings.judgesStrictly = isStrict
+            flow.start()
+            guard case .playing(let session) = flow.screen else {
+                throw UnexpectedScreen()
+            }
+            let note = try XCTUnwrap(session.chart.notes.first(where: \.kind.isHittable))
+            _ = session.frame(at: 0)
+            _ = session.tap(note.lane, at: note.time + 0.04)
+            XCTAssertEqual(session.board.count(of: judgement), 1)
+        }
+        flow.startDuel()
+        guard case .playing(let duel) = flow.screen else {
+            throw UnexpectedScreen()
+        }
+        XCTAssertFalse(duel.rules.isStrict)
+        flow.showSelection()
+    }
+
     func testPracticeWithoutFailingHasNoChallenge() throws {
         let practice = try finished {
             $0.hidesNotes = true

@@ -68,7 +68,7 @@ final class GameScene: SKScene {
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
         self.tint = tint
-        timingBar = showsTimingBar ? TimingBar() : nil
+        timingBar = showsTimingBar ? TimingBar(window: session.rules.window) : nil
         self.backdrop = backdrop
         let stars = StarField(
             count: backdrop.count,

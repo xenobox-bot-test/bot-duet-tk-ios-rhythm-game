@@ -22,6 +22,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case perfectStreak
     case holds
     case bonusNotes
+    case strict
 
     var id: String { rawValue }
 
@@ -50,6 +51,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .perfectStreak: "한 치도 어긋남 없이"
         case .holds: "끝까지 꾹"
         case .bonusNotes: "보물찾기"
+        case .strict: "빈틈없는 손끝"
         }
     }
 
@@ -78,6 +80,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .perfectStreak: "한 판에서 Perfect 40번 연속"
         case .holds: "길게 200번 누르기"
         case .bonusNotes: "하트·방패·번개 150개 치기"
+        case .strict: "엄격한 판정으로 5번 클리어"
         }
     }
 
@@ -106,6 +109,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .perfectStreak: "sparkles"
         case .holds: "hand.point.up.left.fill"
         case .bonusNotes: "gift.fill"
+        case .strict: "ruler.fill"
         }
     }
 
@@ -113,7 +117,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .firstClear, .fullCombo, .course, .turbo, .hidden: 1
         case .turbos, .hiddens: 15
-        case .topRanks: 5
+        case .topRanks, .strict: 5
         case .streak: 7
         case .flawless, .courses, .shuffled: 10
         case .fevers: 30
@@ -148,6 +152,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .perfectStreak: stats.bestPerfectStreak
         case .holds: stats.holds
         case .bonusNotes: stats.bonusNotes
+        case .strict: stats.strictClears
         }
         return min(count, target)
     }
