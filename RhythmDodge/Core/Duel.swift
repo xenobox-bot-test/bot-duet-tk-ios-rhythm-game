@@ -2,6 +2,7 @@ import Foundation
 
 struct Duel: Equatable, Sendable {
     static let players = [1, 2]
+    static let winsNeeded = 2
 
     let song: Song
     let difficulty: Difficulty
@@ -29,6 +30,13 @@ struct Duel: Equatable, Sendable {
         return results[0].board.score > results[1].board.score ? firstPlayer : Self.opponent(of: firstPlayer)
     }
 
+    var champion: Int? {
+        guard let winner, wins[winner, default: 0] >= Self.winsNeeded else {
+            return nil
+        }
+        return winner
+    }
+
     var target: FriendTarget? {
         guard !isFinished, let first = results.first else {
             return nil
@@ -47,12 +55,19 @@ struct Duel: Equatable, Sendable {
         guard isFinished else {
             return "이제 \(player)번 차례예요"
         }
+        if let champion {
+            return "\(champion)번 최종 승리!"
+        }
         return winner.map { "\($0)번 승리!" } ?? "비겼어요!"
     }
 
     var detailText: String {
         guard isFinished else {
             return "휴대폰을 넘겨 주세요. 같은 노트가 나와요"
+        }
+        if let champion {
+            let lost = wins[Self.opponent(of: champion), default: 0]
+            return "\(wins[champion, default: 0]) 대 \(lost)\(lost == 0 ? "으로" : "로") 먼저 두 번 이겼어요"
         }
         let gap = abs(results[0].board.score - results[1].board.score)
         return gap > 0 ? "\(gap.formatted())점 차이로 이겼어요" : "점수가 똑같아요"
@@ -82,7 +97,9 @@ struct Duel: Equatable, Sendable {
     func rematch() -> Duel {
         var next = Duel(song: song, difficulty: difficulty)
         next.firstPlayer = Self.opponent(of: firstPlayer)
-        next.wins = wins
+        if champion == nil {
+            next.wins = wins
+        }
         return next
     }
 

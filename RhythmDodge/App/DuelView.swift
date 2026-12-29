@@ -4,6 +4,7 @@ struct DuelView: View {
     let duel: Duel
     let onContinue: () -> Void
     let onSelectSong: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
@@ -17,6 +18,11 @@ struct DuelView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
                 .background(.black)
+        }
+        .overlay {
+            if duel.champion != nil, !reduceMotion {
+                ConfettiView(confetti: Confetti(count: 80, seed: UInt64(duel.wins.values.reduce(0, +))))
+            }
         }
     }
 
@@ -48,7 +54,7 @@ struct DuelView: View {
                     .monospacedDigit()
                     .accessibilityIdentifier("duel-series")
             }
-            Text("둘이서 겨룬 판은 기록에 남지 않아요")
+            Text("먼저 두 번 이기면 최종 승리예요. 기록에는 남지 않아요")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -91,7 +97,7 @@ struct DuelView: View {
     private var actions: some View {
         VStack(spacing: 12) {
             Button(action: onContinue) {
-                Text(duel.isFinished ? "한 판 더" : "\(duel.player)번 시작").frame(maxWidth: .infinity)
+                Text(duel.champion != nil ? "새로 겨루기" : duel.isFinished ? "한 판 더" : "\(duel.player)번 시작").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .foregroundStyle(.black)
