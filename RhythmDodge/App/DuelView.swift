@@ -2,8 +2,9 @@ import SwiftUI
 
 struct DuelView: View {
     let duel: Duel
-    let onContinue: () -> Void
+    let onContinue: (Bool) -> Void
     let onSelectSong: () -> Void
+    @State private var boostsLoser = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -13,6 +14,9 @@ struct DuelView: View {
                 .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .onAppear {
+            boostsLoser = duel.boostedPlayer != nil
+        }
         .safeAreaInset(edge: .bottom) {
             actions
                 .padding(.horizontal, 24)
@@ -48,6 +52,13 @@ struct DuelView: View {
                     card(for: player)
                 }
             }
+            if let loser = duel.loser {
+                Toggle("다음 판에 \(loser)번에게 점수 \(Duel.boostPercent)% 더 주기", isOn: $boostsLoser)
+                    .font(.subheadline)
+                    .padding(14)
+                    .background(.white.opacity(0.08), in: .rect(cornerRadius: 14))
+                    .accessibilityIdentifier("duel-boost")
+            }
             if let series = duel.seriesText {
                 Text(series)
                     .font(.headline)
@@ -64,8 +75,8 @@ struct DuelView: View {
         VStack(spacing: 8) {
             Text("\(player)번")
                 .font(.headline)
-            if let result = duel.result(of: player) {
-                Text(result.board.score, format: .number)
+            if let result = duel.result(of: player), let points = duel.points(of: player) {
+                Text(points, format: .number)
                     .font(.system(.title, design: .rounded, weight: .bold))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -76,6 +87,11 @@ struct DuelView: View {
                 Text("최대 \(result.board.maxCombo)콤보")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                if player == duel.boostedPlayer {
+                    Text("+\(Duel.boostPercent)% 받음")
+                        .font(.caption.bold())
+                        .foregroundStyle(.yellow)
+                }
             } else {
                 Text("–")
                     .font(.system(.title, design: .rounded, weight: .bold))
@@ -96,7 +112,9 @@ struct DuelView: View {
 
     private var actions: some View {
         VStack(spacing: 12) {
-            Button(action: onContinue) {
+            Button {
+                onContinue(boostsLoser)
+            } label: {
                 Text(duel.champion != nil ? "새로 겨루기" : duel.isFinished ? "한 판 더" : "\(duel.player)번 시작").frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)

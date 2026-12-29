@@ -75,7 +75,7 @@ struct RootView: View {
             case .duel(let duel):
                 DuelView(
                     duel: duel,
-                    onContinue: { flow.continueDuel() },
+                    onContinue: { flow.continueDuel(boostingLoser: $0) },
                     onSelectSong: { flow.showSelection() }
                 )
             }

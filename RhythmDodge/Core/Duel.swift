@@ -3,10 +3,12 @@ import Foundation
 struct Duel: Equatable, Sendable {
     static let players = [1, 2]
     static let winsNeeded = 2
+    static let boostPercent = 20
 
     let song: Song
     let difficulty: Difficulty
     private(set) var firstPlayer = 1
+    private(set) var boostedPlayer: Int?
     private(set) var results: [GameResult] = []
     private(set) var wins = [1: 0, 2: 0]
 
@@ -24,10 +26,21 @@ struct Duel: Equatable, Sendable {
     }
 
     var winner: Int? {
-        guard isFinished, results[0].board.score != results[1].board.score else {
+        guard isFinished, let first = points(of: 1), let second = points(of: 2), first != second else {
             return nil
         }
-        return results[0].board.score > results[1].board.score ? firstPlayer : Self.opponent(of: firstPlayer)
+        return first > second ? 1 : 2
+    }
+
+    var loser: Int? {
+        winner.map(Self.opponent)
+    }
+
+    func points(of player: Int) -> Int? {
+        result(of: player).map { turn in
+            let score = turn.board.score
+            return player == boostedPlayer ? score * (100 + Self.boostPercent) / 100 : score
+        }
     }
 
     var champion: Int? {
@@ -38,17 +51,19 @@ struct Duel: Equatable, Sendable {
     }
 
     var target: FriendTarget? {
-        guard !isFinished, let first = results.first else {
+        guard !isFinished, let first = points(of: firstPlayer) else {
             return nil
         }
-        return FriendTarget(score: first.board.score, player: firstPlayer)
+        let score = player == boostedPlayer ? ((first + 1) * 100 - 1) / (100 + Self.boostPercent) : first
+        return FriendTarget(score: score, player: firstPlayer)
     }
 
     var introText: String {
-        guard let first = results.first else {
-            return "\(player)번 차례 · \(difficulty.title)"
+        let boost = player == boostedPlayer ? " · 점수 \(Self.boostPercent)% 더 받기" : ""
+        guard let target else {
+            return "\(player)번 차례 · \(difficulty.title)\(boost)"
         }
-        return "\(player)번 차례 · \(first.board.score.formatted())점을 넘어 보세요"
+        return "\(player)번 차례 · \(target.score.formatted())점을 넘어 보세요\(boost)"
     }
 
     var outcomeText: String {
@@ -69,7 +84,7 @@ struct Duel: Equatable, Sendable {
             let lost = wins[Self.opponent(of: champion), default: 0]
             return "\(wins[champion, default: 0]) 대 \(lost)\(lost == 0 ? "으로" : "로") 먼저 두 번 이겼어요"
         }
-        let gap = abs(results[0].board.score - results[1].board.score)
+        let gap = abs((points(of: 1) ?? 0) - (points(of: 2) ?? 0))
         return gap > 0 ? "\(gap.formatted())점 차이로 이겼어요" : "점수가 똑같아요"
     }
 
@@ -94,9 +109,10 @@ struct Duel: Equatable, Sendable {
         }
     }
 
-    func rematch() -> Duel {
+    func rematch(boostingLoser: Bool = false) -> Duel {
         var next = Duel(song: song, difficulty: difficulty)
         next.firstPlayer = Self.opponent(of: firstPlayer)
+        next.boostedPlayer = boostingLoser ? loser ?? boostedPlayer : nil
         if champion == nil {
             next.wins = wins
         }

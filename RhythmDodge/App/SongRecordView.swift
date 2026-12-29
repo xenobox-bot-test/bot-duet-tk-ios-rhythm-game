@@ -13,6 +13,8 @@ struct SongRecordView: View {
             }
             Label("멜로디는 \(record.song.instrument.title) 소리예요", systemImage: "music.note")
                 .accessibilityIdentifier("song-instrument")
+            Label("길이는 \(record.song.lengthText), 빠르기는 \(record.song.tempoText)", systemImage: "metronome")
+                .accessibilityIdentifier("song-length")
             ForEach(record.levels) { level in
                 section(level.title, for: level, of: record.song)
             }
