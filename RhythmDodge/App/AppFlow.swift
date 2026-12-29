@@ -478,11 +478,11 @@ final class AppFlow {
         progressStore.save(tint)
     }
 
-    func startPractice(autoPlays: Bool = false) {
+    func startPractice(of guide: NoteGuide? = nil, autoPlays: Bool = false) {
         stopCurrentGame()
         let song = Song.library[0]
         screen = .practice(
-            Practice { [unowned self] chart in
+            Practice(guide: guide) { [unowned self] chart in
                 self.makeSession(chart: chart, song: song, autoPlays: autoPlays)
             }
         )

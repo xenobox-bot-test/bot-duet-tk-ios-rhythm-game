@@ -2,11 +2,16 @@ import SwiftUI
 
 struct NoteGuideView: View {
     let colors: NoteColors
+    let onPractice: (NoteGuide) -> Void
 
     var body: some View {
         List {
-            Section("치는 것") {
+            Section {
                 rows(NoteGuide.allCases.filter(\.kind.isHittable))
+            } header: {
+                Text("치는 것")
+            } footer: {
+                Text("하나를 누르면 그것만 따로 연습해요. 기록에는 남지 않아요.")
             }
             Section("피하는 것") {
                 rows(NoteGuide.allCases.filter { !$0.kind.isHittable })
@@ -18,28 +23,42 @@ struct NoteGuideView: View {
 
     private func rows(_ guides: [NoteGuide]) -> some View {
         ForEach(guides) { guide in
-            HStack(spacing: 14) {
-                NoteGuideIcon(guide: guide, color: colors.tone(for: guide.kind).color)
-                    .frame(width: 60, height: 52)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        Text(guide.title)
-                            .font(.headline)
-                        if let difficulty = guide.difficultyText {
-                            Text(difficulty)
-                                .font(.caption.bold())
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                    Text(guide.text)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+            Button {
+                onPractice(guide)
+            } label: {
+                row(for: guide)
             }
-            .accessibilityElement(children: .combine)
+            .buttonStyle(.plain)
+            .accessibilityHint("이것만 따로 연습해요")
             .accessibilityIdentifier("guide-\(guide.rawValue)")
         }
+    }
+
+    private func row(for guide: NoteGuide) -> some View {
+        HStack(spacing: 14) {
+            NoteGuideIcon(guide: guide, color: colors.tone(for: guide.kind).color)
+                .frame(width: 60, height: 52)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text(guide.title)
+                        .font(.headline)
+                    if let difficulty = guide.difficultyText {
+                        Text(difficulty)
+                            .font(.caption.bold())
+                            .foregroundStyle(.orange)
+                    }
+                }
+                Text(guide.text)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "play.fill")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(.rect)
     }
 }
 

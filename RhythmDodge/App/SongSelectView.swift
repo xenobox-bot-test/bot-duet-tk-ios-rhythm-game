@@ -6,6 +6,7 @@ struct SongSelectView: View {
     @State private var showsSkins = false
     @State private var showsStats = false
     @State private var wantsCalibration = false
+    @State private var chosenGuide: NoteGuide?
     @State private var showsCourses = false
     @State private var chosenCourse: Course?
     @State private var showsWordSong = false
@@ -67,9 +68,11 @@ struct SongSelectView: View {
                 weeklyGoal: $flow.settings.weeklyGoal
             )
         }
-        .sheet(isPresented: $showsSettings, onDismiss: calibrateIfWanted) {
+        .sheet(isPresented: $showsSettings, onDismiss: startChosenPractice) {
             SettingsView(settings: $flow.settings, isReminderDenied: flow.isReminderDenied) {
                 wantsCalibration = true
+            } onPractice: {
+                chosenGuide = $0
             }
         }
     }
@@ -98,7 +101,12 @@ struct SongSelectView: View {
         flow.startWordSong(song, target: friendTarget)
     }
 
-    private func calibrateIfWanted() {
+    private func startChosenPractice() {
+        if let guide = chosenGuide {
+            chosenGuide = nil
+            flow.startPractice(of: guide)
+            return
+        }
         guard wantsCalibration else {
             return
         }

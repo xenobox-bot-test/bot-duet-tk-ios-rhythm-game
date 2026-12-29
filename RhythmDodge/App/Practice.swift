@@ -13,23 +13,44 @@ final class Practice {
     private(set) var status = Status.playing
     private(set) var session: GameSession
 
+    @ObservationIgnored let guide: NoteGuide?
     @ObservationIgnored private let makeSession: (Chart) -> GameSession
 
-    init(makeSession: @escaping (Chart) -> GameSession) {
+    init(guide: NoteGuide? = nil, makeSession: @escaping (Chart) -> GameSession) {
+        self.guide = guide
         self.makeSession = makeSession
-        session = makeSession(PracticeStage.hit.chart)
+        session = makeSession(guide?.trialChart ?? PracticeStage.hit.chart)
+    }
+
+    var title: String {
+        guard let guide else {
+            return "연습 \(stage.rawValue + 1)/\(PracticeStage.allCases.count) · \(stage.title)"
+        }
+        return "연습 · \(guide.title)"
+    }
+
+    var text: String {
+        guide?.text ?? stage.guide
+    }
+
+    private var chart: Chart {
+        guide?.trialChart ?? stage.chart
+    }
+
+    private var isPassed: Bool {
+        guide?.isPassed(with: session.board) ?? stage.isPassed(with: session.board)
     }
 
     func finishStage() {
         guard status != .completed else {
             return
         }
-        guard stage.isPassed(with: session.board) else {
+        guard isPassed else {
             status = .retrying
-            session = makeSession(stage.chart)
+            session = makeSession(chart)
             return
         }
-        guard let next = stage.next else {
+        guard guide == nil, let next = stage.next else {
             status = .completed
             return
         }
@@ -41,6 +62,6 @@ final class Practice {
     func restartStage() {
         session.stop()
         status = .playing
-        session = makeSession(stage.chart)
+        session = makeSession(chart)
     }
 }
