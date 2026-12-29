@@ -28,6 +28,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var noteSpeed = NoteSpeed.normal
     var showsTimingBar = true
     var showsBeatLines = true
+    var countsIn = true
     var hidesScore = false
     var rankTarget = RankTarget.off
     var backdrop = Backdrop.automatic
@@ -102,6 +103,7 @@ extension GameSettings {
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
         showsTimingBar = try values.decodeIfPresent(Bool.self, forKey: .showsTimingBar) ?? showsTimingBar
         showsBeatLines = try values.decodeIfPresent(Bool.self, forKey: .showsBeatLines) ?? showsBeatLines
+        countsIn = try values.decodeIfPresent(Bool.self, forKey: .countsIn) ?? countsIn
         hidesScore = try values.decodeIfPresent(Bool.self, forKey: .hidesScore) ?? hidesScore
         rankTarget = (try? values.decodeIfPresent(RankTarget.self, forKey: .rankTarget)) ?? rankTarget
         backdrop = (try? values.decodeIfPresent(Backdrop.self, forKey: .backdrop)) ?? backdrop

@@ -88,6 +88,14 @@ struct GameView: View {
                 IntroBanner(intro: intro)
                     .transition(.opacity)
             }
+            if settings.countsIn, session.state.phase == .running, let number = session.countInNumber {
+                Text("\(number)")
+                    .font(.system(size: 88, weight: .black, design: .rounded))
+                    .opacity(0.45)
+                    .padding(.top, 260)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             if session.state.phase == .paused {
                 PauseMenu(
                     isInterrupted: session.isInterrupted,

@@ -156,6 +156,8 @@ struct SettingsView: View {
                 Section {
                     Toggle("타이밍 막대", isOn: $settings.showsTimingBar)
                         .accessibilityIdentifier("timing-bar")
+                    Toggle("시작할 때 박자 세기", isOn: $settings.countsIn)
+                        .accessibilityIdentifier("counts-in")
                     Toggle("박자 선", isOn: $settings.showsBeatLines)
                         .accessibilityIdentifier("beat-lines")
                     Toggle("점수 숨기기", isOn: $settings.hidesScore)

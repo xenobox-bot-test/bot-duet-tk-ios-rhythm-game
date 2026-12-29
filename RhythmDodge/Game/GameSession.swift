@@ -23,6 +23,7 @@ final class GameSession {
     private(set) var survivedSeconds = 0
     private(set) var isInterrupted = false
     private(set) var intro: Intro?
+    private(set) var countInNumber: Int?
 
     @ObservationIgnored let chart: Chart
     @ObservationIgnored let hue: Double
@@ -48,6 +49,7 @@ final class GameSession {
     @ObservationIgnored private var lastFrame: TimeInterval = 0
     @ObservationIgnored private var beats: BeatCounter
     @ObservationIgnored private var alarm: ObstacleAlarm
+    @ObservationIgnored private let countIn: CountIn
     @ObservationIgnored private let feedback: GameFeedback?
 
     init(
@@ -98,6 +100,7 @@ final class GameSession {
         autoPlayer = autoPlays ? AutoPlayer(chart: chart) : nil
         beats = BeatCounter(beatDuration: chart.beatDuration, startTime: startTime)
         alarm = ObstacleAlarm(chart: chart)
+        countIn = CountIn(chart: chart, startTime: startTime)
         feedback?.onInterruption = { [weak self] in
             self?.interrupt()
         }
@@ -207,6 +210,7 @@ final class GameSession {
         }
         updateProgress()
         updateFever()
+        updateCountIn()
         pace.record(score: engine.board.score, progress: reachedProgress)
         if intro != nil, engine.time >= startTime + Intro.duration {
             intro = nil
@@ -323,6 +327,13 @@ final class GameSession {
         }
         if isEndless, Int(engine.time) != survivedSeconds {
             survivedSeconds = Int(engine.time)
+        }
+    }
+
+    private func updateCountIn() {
+        let number = countIn.number(at: engine.time)
+        if number != countInNumber {
+            countInNumber = number
         }
     }
 
