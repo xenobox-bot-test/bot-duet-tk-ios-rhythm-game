@@ -150,6 +150,7 @@ final class AppFlow {
     @ObservationIgnored private let missionStore: DailyMissionStore
     @ObservationIgnored private let selectionStore: SelectionStore?
     @ObservationIgnored private let runStore: SavedRunStore?
+    @ObservationIgnored private let friendRunStore: SavedRunStore?
     @ObservationIgnored private var savedRuns: [String: SavedRun] = [:]
     @ObservationIgnored private let reminders: ReminderCenter?
     @ObservationIgnored private let preview: SongPreview?
@@ -164,6 +165,7 @@ final class AppFlow {
         missionStore: DailyMissionStore = DailyMissionStore(),
         selectionStore: SelectionStore? = nil,
         runStore: SavedRunStore? = nil,
+        friendRunStore: SavedRunStore? = nil,
         reminders: ReminderCenter? = nil,
         preview: SongPreview? = nil,
         makeFeedback: @escaping @MainActor (Song, GameSettings) -> GameFeedback? = { _, _ in nil }
@@ -176,6 +178,7 @@ final class AppFlow {
         self.missionStore = missionStore
         self.selectionStore = selectionStore
         self.runStore = runStore
+        self.friendRunStore = friendRunStore
         song = selectionStore?.song ?? Song.library[0]
         difficulty = selectionStore?.difficulty ?? .normal
         pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
@@ -498,11 +501,39 @@ final class AppFlow {
     }
 
     private func ghost(for selection: Selection) -> GhostPath? {
-        guard settings.showsGhost, selection.noteSeed == nil,
-              let run = bestRun(of: selection.song, selection.difficulty), run.noteSeed == nil else {
+        guard settings.showsGhost, selection.noteSeed == nil else {
+            return nil
+        }
+        if let run = friendRun(of: selection.song, selection.difficulty) {
+            return GhostPath(run: run, isMirrored: settings.mirrorsLanes, isFriend: true)
+        }
+        guard let run = bestRun(of: selection.song, selection.difficulty), run.noteSeed == nil else {
             return nil
         }
         return GhostPath(run: run, isMirrored: settings.mirrorsLanes)
+    }
+
+    private func friendRun(of song: Song, _ difficulty: Difficulty) -> SavedRun? {
+        guard let run = friendRunStore?.run(of: song, difficulty),
+              run.score == rival(for: song, difficulty: difficulty),
+              run.score > store.best(for: song, difficulty: difficulty) else {
+            return nil
+        }
+        return run
+    }
+
+    func sharedRun(of song: Song, _ difficulty: Difficulty) -> SharedRun? {
+        bestRun(of: song, difficulty).flatMap { SharedRun(run: $0, song: song, difficulty: difficulty) }
+    }
+
+    func addFriendRun(from data: Data) -> SharedRun? {
+        guard let shared = SharedRun(data: data), let song = shared.song else {
+            return nil
+        }
+        friendRunStore?.save(shared.run, of: song, shared.difficulty)
+        save(rival: shared.run.score, for: song, difficulty: shared.difficulty)
+        settings.showsGhost = true
+        return shared
     }
 
     func watchBest(of song: Song, _ difficulty: Difficulty) {

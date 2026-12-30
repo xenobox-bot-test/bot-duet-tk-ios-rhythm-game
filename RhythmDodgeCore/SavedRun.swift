@@ -15,8 +15,10 @@ struct SavedRun: Codable, Equatable, Sendable {
     }
 }
 
-struct SavedRunStore {
+struct SavedRunStore: Sendable {
     private let folder: URL
+
+    static let friends = SavedRunStore(folder: .applicationSupportDirectory.appending(path: "friend-runs"))
 
     init(folder: URL = .applicationSupportDirectory.appending(path: "best-runs")) {
         self.folder = folder

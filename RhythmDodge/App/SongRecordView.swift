@@ -10,6 +10,7 @@ struct SongRecordView: View {
     let onPractice: (PracticePart) -> Void
     let hasRecords: Bool
     let onForget: () -> Void
+    let sharedRun: (Song, Difficulty) -> SharedRun?
     let hasReplay: (Song, Difficulty) -> Bool
     let onReplay: (Song, Difficulty) -> Void
     let settings: GameSettings
@@ -28,6 +29,7 @@ struct SongRecordView: View {
         onPractice: @escaping (PracticePart) -> Void,
         hasRecords: Bool,
         onForget: @escaping () -> Void,
+        sharedRun: @escaping (Song, Difficulty) -> SharedRun?,
         hasReplay: @escaping (Song, Difficulty) -> Bool,
         onReplay: @escaping (Song, Difficulty) -> Void,
         settings: GameSettings
@@ -41,6 +43,7 @@ struct SongRecordView: View {
         self.onPractice = onPractice
         self.hasRecords = hasRecords
         self.onForget = onForget
+        self.sharedRun = sharedRun
         self.hasReplay = hasReplay
         self.onReplay = onReplay
         self.settings = settings
@@ -162,6 +165,15 @@ struct SongRecordView: View {
                         Label("최고 기록 다시 보기", systemImage: "play.rectangle")
                     }
                     .accessibilityIdentifier("best-replay-\(song.original == nil ? "" : "turbo-")\(level.difficulty.rawValue)")
+                    if let shared = sharedRun(song, level.difficulty) {
+                        ShareLink(
+                            item: RunFile(run: shared),
+                            preview: SharePreview("\(song.title) \(level.difficulty.title) \(shared.run.score.formatted())점")
+                        ) {
+                            Label("이 판을 친구에게 보내기", systemImage: "square.and.arrow.up")
+                        }
+                        .accessibilityIdentifier("share-run-\(song.original == nil ? "" : "turbo-")\(level.difficulty.rawValue)")
+                    }
                 }
             }
             if let recent = trend(song, level.difficulty) {
