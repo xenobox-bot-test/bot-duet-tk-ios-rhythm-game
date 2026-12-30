@@ -54,6 +54,7 @@ struct GameView: View {
             noteColors: settings.wrappedValue.noteColors,
             showsTimingBar: settings.wrappedValue.showsTimingBar,
             showsBeatLines: settings.wrappedValue.showsBeatLines,
+            showsTimingRing: settings.wrappedValue.showsTimingRing,
             showsBigCombo: settings.wrappedValue.showsBigCombo && !settings.wrappedValue.hidesScore,
             slidesToDodge: settings.wrappedValue.slidesToDodge,
             reducesMotion: UIAccessibility.isReduceMotionEnabled || settings.wrappedValue.calmsMotion

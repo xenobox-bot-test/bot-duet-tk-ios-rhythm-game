@@ -125,6 +125,9 @@ final class AppFlow {
                 stopPreview()
                 preview?.volume = settings.effectsVolume
                 preview?.play(settings.hitSound)
+            } else if settings.melody != oldValue.melody {
+                stopPreview()
+                select(song)
             } else if previewedSong != nil {
                 preview?.volume = settings.musicVolume
             }
@@ -203,7 +206,7 @@ final class AppFlow {
         }
         previewedSong = song
         preview?.volume = settings.musicVolume
-        preview?.play(song)
+        preview?.play(song.voiced(by: settings.melody))
     }
 
     var backdrop: Backdrop {
@@ -782,7 +785,7 @@ final class AppFlow {
         guard case .result(let result) = screen, let finishedSession, let current,
               let replay = finishedSession.makeReplay(
                   intro: GameSession.Intro(title: current.song.title, detail: "내 플레이 다시 보기"),
-                  feedback: makeFeedback(current.song.played(at: current.rate), settings)
+                  feedback: makeFeedback(current.song.played(at: current.rate).voiced(by: settings.melody), settings)
               ) else {
             return
         }
@@ -800,7 +803,7 @@ final class AppFlow {
         guard let replay = finishedSession.makeReplay(
             from: start,
             intro: nil,
-            feedback: makeFeedback(current.song.played(at: current.rate), settings)
+            feedback: makeFeedback(current.song.played(at: current.rate).voiced(by: settings.melody), settings)
         ) else {
             return
         }
@@ -1064,7 +1067,7 @@ final class AppFlow {
     ) -> GameSession {
         GameSession(
             chart: chart,
-            feedback: makeFeedback(song, settings),
+            feedback: makeFeedback(song.voiced(by: settings.melody), settings),
             window: window,
             inputOffset: inputOffset ?? settings.inputOffset,
             autoPlays: autoPlays,

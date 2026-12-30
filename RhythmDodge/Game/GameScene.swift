@@ -22,6 +22,7 @@ final class GameScene: SKScene {
     private let noteShape: NoteShape
     private let hitEffect: HitEffect
     private let moveTrail: MoveTrail
+    private let timingRing: SKShapeNode?
     private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
     private let reducesMotion: Bool
@@ -68,6 +69,7 @@ final class GameScene: SKScene {
         noteColors: NoteColors = .standard,
         showsTimingBar: Bool = true,
         showsBeatLines: Bool = true,
+        showsTimingRing: Bool = false,
         showsBigCombo: Bool = false,
         slidesToDodge: Bool = false,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
@@ -79,6 +81,9 @@ final class GameScene: SKScene {
         self.noteShape = noteShape
         self.hitEffect = hitEffect
         self.moveTrail = moveTrail
+        timingRing = showsTimingRing && !session.rules.hidesNotes
+            ? SKShapeNode(circleOfRadius: 24 * CGFloat(noteSize.scale))
+            : nil
         self.slidesToDodge = slidesToDodge
         self.judgementText = judgementText
         self.noteColors = noteColors
@@ -175,6 +180,14 @@ final class GameScene: SKScene {
             timingBar.zPosition = 1
             field.addChild(timingBar)
         }
+        if let timingRing {
+            timingRing.strokeColor = .white
+            timingRing.fillColor = .clear
+            timingRing.lineWidth = 3
+            timingRing.zPosition = 1.5
+            timingRing.isHidden = true
+            field.addChild(timingRing)
+        }
         addChild(field)
         rebuildField()
     }
@@ -186,6 +199,10 @@ final class GameScene: SKScene {
 
     var hitPieces: Int {
         field.children.filter { $0.name == "hit-piece" }.count
+    }
+
+    var timingRingScale: CGFloat? {
+        timingRing.flatMap { $0.isHidden ? nil : $0.xScale }
     }
 
     var trailPieces: Int {
@@ -346,6 +363,7 @@ final class GameScene: SKScene {
         render(events)
         placeNotes()
         placeBeatLines()
+        updateTimingRing()
         updateHoldRings()
         updateStars()
         updateBackground()
@@ -515,6 +533,21 @@ private extension GameScene {
         player.removeAllActions()
         player.position = CGPoint(x: layout.x(of: shownLane), y: layout.hitLineY)
         placeNotes()
+    }
+
+    func updateTimingRing() {
+        guard let timingRing else {
+            return
+        }
+        let waiting = activeNotes.values.map { $0.note }.filter { $0.id != heldNoteID }
+        guard let ring = TimingRing(notes: waiting, at: session.time) else {
+            timingRing.isHidden = true
+            return
+        }
+        timingRing.isHidden = false
+        timingRing.position = CGPoint(x: layout.x(of: ring.lane), y: layout.hitLineY)
+        timingRing.setScale(CGFloat(ring.scale))
+        timingRing.alpha = CGFloat(ring.opacity)
     }
 
     func updateWarning() {

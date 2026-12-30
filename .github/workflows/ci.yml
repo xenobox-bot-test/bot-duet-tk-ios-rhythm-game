@@ -49,9 +49,10 @@ jobs:
             -project "$PROJECT" \
             -scheme "$SCHEME" \
             -destination "$DESTINATION" \
-            -showBuildTimingSummary
+            -showBuildTimingSummary | tee "$RUNNER_TEMP/build.log"
 
       - name: Run tests
+        id: tests
         run: |
           set -o pipefail
           xcodebuild test-without-building \
@@ -60,8 +61,15 @@ jobs:
             -destination "$DESTINATION" \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
 
+      - name: Show the first build error
+        if: failure() && steps.tests.outcome == 'skipped'
+        run: |
+          test -f "$RUNNER_TEMP/build.log" || exit 0
+          FIRST=$(grep -m 1 "error:" "$RUNNER_TEMP/build.log" || true)
+          printf '### First error\n\n```\n%s\n```\n' "${FIRST:-No error line in the build log}" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Summarize tests
-        if: always()
+        if: always() && steps.tests.outcome != 'skipped'
         run: |
           test -d "$RUNNER_TEMP/tests.xcresult"
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult" > "$RUNNER_TEMP/summary.json"
@@ -69,11 +77,11 @@ jobs:
           jq -e '.passedTests > 0 and .failedTests == 0' "$RUNNER_TEMP/summary.json"
 
       - name: Export screenshots
-        if: always()
+        if: always() && steps.tests.outcome != 'skipped'
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screens"
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.tests.outcome != 'skipped'
         with:
           name: screens
           path: ${{ runner.temp }}/screens

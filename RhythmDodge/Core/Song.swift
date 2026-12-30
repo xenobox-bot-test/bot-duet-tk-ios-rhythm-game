@@ -58,6 +58,12 @@ struct Song: Identifiable, Hashable, Sendable {
         return song
     }
 
+    func voiced(by chosen: Instrument?) -> Song {
+        var song = self
+        song.instrument = chosen ?? instrument
+        return song
+    }
+
     func reseeded(_ seed: UInt64) -> Song {
         var song = self
         song.seed = seed
