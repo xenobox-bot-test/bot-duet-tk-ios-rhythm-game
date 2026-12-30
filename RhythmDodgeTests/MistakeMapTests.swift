@@ -76,6 +76,27 @@ final class MistakeMapTests: XCTestCase {
         }
     }
 
+    func testTheHardPartIsOfferedInTheSongMenu() throws {
+        try withFlow { flow, store in
+            let song = Song.library[3]
+            flow.perform(.hardPart, on: song)
+            guard case .select = flow.screen else {
+                throw UnexpectedScreen()
+            }
+            let second = song.length / Double(PracticePart.count) * 1.5
+            store.addMistakes(at: [second, second, second], in: song, difficulty: flow.difficulty)
+            XCTAssertTrue(flow.actions(for: song).contains(.hardPart))
+            XCTAssertFalse(flow.actions(for: Song.library[4]).contains(.hardPart))
+            flow.perform(.hardPart, on: song)
+            guard case .playing(let session) = flow.screen else {
+                throw UnexpectedScreen()
+            }
+            XCTAssertEqual(flow.song, song)
+            XCTAssertTrue(session.neverFails)
+            XCTAssertGreaterThan(session.chart.notes.first?.time ?? 0, song.length / Double(PracticePart.count) - 1)
+        }
+    }
+
     func testPracticeAndOtherSongsLeaveNoMistakes() throws {
         try withFlow { flow, store in
             flow.practice(PracticePart(song: flow.song, difficulty: flow.difficulty, index: 0))

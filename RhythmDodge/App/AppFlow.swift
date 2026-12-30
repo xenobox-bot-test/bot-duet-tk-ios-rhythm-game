@@ -259,7 +259,8 @@ final class AppFlow {
         SongAction.choices(
             isCleared: isCleared(song),
             isPinned: isPinned(song),
-            hasBestRun: bestRun(of: song, difficulty) != nil
+            hasBestRun: bestRun(of: song, difficulty) != nil,
+            hasHardPart: hardestPart(of: song, difficulty) != nil
         )
     }
 
@@ -277,6 +278,12 @@ final class AppFlow {
         case .best:
             song = chosen
             watchBest(of: chosen, difficulty)
+        case .hardPart:
+            guard let part = hardestPart(of: chosen, difficulty) else {
+                return
+            }
+            song = chosen
+            practice(part.only)
         case .pin, .unpin:
             togglePin(chosen)
         }
@@ -609,6 +616,12 @@ final class AppFlow {
 
     func mistakes(in song: Song, _ difficulty: Difficulty) -> MistakeMap? {
         store.mistakes(in: song, difficulty: difficulty)
+    }
+
+    func hardestPart(of song: Song, _ difficulty: Difficulty) -> PracticePart? {
+        mistakes(in: song, difficulty)?.hardestPart.map {
+            PracticePart(song: song, difficulty: difficulty, index: $0)
+        }
     }
 
     func practice(_ part: PracticePart) {
