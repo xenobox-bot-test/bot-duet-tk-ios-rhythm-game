@@ -30,6 +30,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var lastSongs: [String]?
     private var lastPlays: [RecentPlay]?
     private var songAccuracies: [String: [Double]]?
+    private var wallHits: [String: Int]?
 
     var fevers: Int {
         feverCount ?? 0
@@ -77,6 +78,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     mutating func remember(_ result: GameResult, on date: Date) {
         lastPlays = Array(([RecentPlay(result, on: date)] + recentPlays).prefix(RecentPlay.limit))
+    }
+
+    var obstacleTroubles: [ObstacleTrouble] {
+        ObstacleTrouble.sorted { wallHits?[$0.rawValue] }
     }
 
     var recentSongIDs: [String] {
@@ -155,6 +160,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
         perfects += result.board.count(of: .perfect)
         bestCombo = max(bestCombo, result.board.maxCombo)
         closeDodges += result.board.closeDodges
+        for trouble in result.board.obstacleTroubles {
+            wallHits = (wallHits ?? [:]).merging([trouble.guide.rawValue: trouble.hits], uniquingKeysWith: +)
+        }
         feverCount = fevers + result.board.fevers
         perfectStreak = max(bestPerfectStreak, result.board.bestPerfectStreak)
         holdCount = holds + result.board.completedHolds
