@@ -594,6 +594,10 @@ final class AppFlow {
         play(section, autoPlays: false)
     }
 
+    func mistakes(in song: Song, _ difficulty: Difficulty) -> MistakeMap? {
+        store.mistakes(in: song, difficulty: difficulty)
+    }
+
     func practice(_ part: PracticePart) {
         var section = Selection(song: part.song, difficulty: part.difficulty)
         section.sectionStart = part.start
@@ -810,6 +814,9 @@ final class AppFlow {
             result.survivedSeconds = Int(session.time)
         } else if !cleared {
             result.sectionStart = session.chart.sectionStart(before: session.time)
+        }
+        if !current.isEndless, !isAutoPlaying, current.noteSeed == nil {
+            store.addMistakes(at: session.mistakes, in: current.song, difficulty: current.difficulty)
         }
         let before = (stats: stats, progress: progress)
         guard !session.neverFails else {

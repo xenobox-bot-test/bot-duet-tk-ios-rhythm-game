@@ -33,6 +33,26 @@ struct HighScoreStore {
         return hasFullCombo(for: song, difficulty: difficulty) ? .fullCombo : nil
     }
 
+    func mistakes(in song: Song, difficulty: Difficulty) -> MistakeMap? {
+        guard let data = defaults.data(forKey: mistakesKey(song, difficulty)),
+              let map = try? JSONDecoder().decode(MistakeMap.self, from: data), map.isUsable else {
+            return nil
+        }
+        return map
+    }
+
+    func addMistakes(at times: [TimeInterval], in song: Song, difficulty: Difficulty) {
+        guard SavedRunStore.keepsRuns(of: song) else {
+            return
+        }
+        var map = mistakes(in: song, difficulty: difficulty) ?? MistakeMap()
+        map.add(times, in: song.length)
+        guard let data = try? JSONEncoder().encode(map) else {
+            return
+        }
+        defaults.set(data, forKey: mistakesKey(song, difficulty))
+    }
+
     func pace(for song: Song, difficulty: Difficulty) -> ScorePace? {
         guard let scores = defaults.array(forKey: paceKey(song, difficulty)) as? [Int], !scores.isEmpty else {
             return nil
@@ -158,6 +178,7 @@ struct HighScoreStore {
                 keys.append(farthestKey(version, difficulty))
                 keys.append(fullComboKey(version, difficulty))
                 keys.append(allPerfectKey(version, difficulty))
+                keys.append(mistakesKey(version, difficulty))
             }
         }
         return keys
@@ -183,6 +204,10 @@ struct HighScoreStore {
 
     private func key(_ course: Course, _ difficulty: Difficulty) -> String {
         "course-best.\(course.id).\(difficulty.rawValue)"
+    }
+
+    private func mistakesKey(_ song: Song, _ difficulty: Difficulty) -> String {
+        "mistakes.\(song.id).\(difficulty.rawValue)"
     }
 
     private func topRunsKey(_ song: Song, _ difficulty: Difficulty) -> String {

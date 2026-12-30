@@ -82,6 +82,7 @@ struct SongSelectView: View {
                 onPractice: { chosenPart = $0 },
                 hasRecords: { flow.hasRecords(of: $0) },
                 onForget: { flow.forgetRecords(of: $0) },
+                mistakes: { flow.mistakes(in: $0, $1) },
                 sharedRun: { flow.sharedRun(of: $0, $1) },
                 onFriendRun: { flow.addFriendRun(from: $0) },
                 hasReplay: { flow.bestRun(of: $0, $1) != nil },
