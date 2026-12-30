@@ -86,6 +86,7 @@ struct RootView: View {
                     onPracticeLane: { flow.practiceWeakLane() },
                     onPracticeObstacle: { flow.practiceHardestObstacle() },
                     onPlayWholeSong: { flow.startWholeSong() },
+                    onRaceStronger: { flow.raceStronger() },
                     memo: flow.memo(for: result.song),
                     onMemo: result.canKeepMemo ? { flow.save(memo: $0, for: result.song) } : nil
                 )

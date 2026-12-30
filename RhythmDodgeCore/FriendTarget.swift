@@ -25,7 +25,7 @@ struct FriendTarget: Equatable, Sendable {
 
     func chaseText(for current: Int, lead: Int? = nil) -> String {
         if let lead, current <= score {
-            return "친구 그림자보다 \(lead < 0 ? "-" : "+")\(abs(lead).formatted())"
+            return "\(rival ?? "친구 그림자")보다 \(lead < 0 ? "-" : "+")\(abs(lead).formatted())"
         }
         if let rival {
             return current > score ? "\(rival)보다 앞섰어요!" : "\(rival)까지 \((score - current).formatted())"
@@ -35,11 +35,12 @@ struct FriendTarget: Equatable, Sendable {
 
     func resultText(for points: Int) -> String {
         let gap = points - score
+        let name = rival ?? "친구"
         if gap == 0 {
-            return "친구와 점수가 같아요"
+            return "\(name)와 점수가 같아요"
         }
         return gap > 0
-            ? "친구보다 \(gap.formatted())점 높아요!"
-            : "친구를 이기려면 \((-gap).formatted())점이 더 필요해요"
+            ? "\(name)보다 \(gap.formatted())점 높아요!"
+            : "\(name)를 이기려면 \((-gap).formatted())점이 더 필요해요"
     }
 }
