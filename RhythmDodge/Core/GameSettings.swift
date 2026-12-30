@@ -11,6 +11,10 @@ enum NoteSpeed: Double, CaseIterable, Codable, Identifiable, Sendable {
     var title: String {
         "\(rawValue.formatted())×"
     }
+
+    var next: NoteSpeed? {
+        Self.allCases.first { $0.rawValue > rawValue }
+    }
 }
 
 struct GameSettings: Codable, Equatable, Sendable {

@@ -33,4 +33,45 @@ final class PlayTipTests: XCTestCase {
         XCTAssertEqual(PlayTip.best(for: board(early: 2, late: 9)), .faster)
         XCTAssertEqual(Set(PlayTip.allCases.map(\.text)).count, PlayTip.allCases.count)
     }
+
+    func testATipChangesOnlyTheSettingItTalksAbout() {
+        let settings = GameSettings()
+        var expected = settings
+        expected.warnsBySound = true
+        XCTAssertEqual(PlayTip.dodge.fix(in: settings)?.settings, expected)
+        expected = settings
+        expected.noteSpeed = .fast
+        XCTAssertEqual(PlayTip.hit.fix(in: settings)?.settings, expected)
+        expected = settings
+        expected.showsTimingRing = true
+        XCTAssertEqual(PlayTip.slower.fix(in: settings)?.settings, expected)
+        expected = settings
+        expected.ticksOnBeats = true
+        XCTAssertEqual(PlayTip.faster.fix(in: settings)?.settings, expected)
+        XCTAssertNil(PlayTip.hold.fix(in: settings))
+    }
+
+    func testATipHasNoButtonWhenItWouldChangeNothing() {
+        var settings = GameSettings()
+        settings.warnsBySound = true
+        settings.noteSpeed = .fastest
+        settings.showsTimingRing = true
+        settings.ticksOnBeats = true
+        for tip in PlayTip.allCases {
+            XCTAssertNil(tip.fix(in: settings))
+        }
+        settings = GameSettings()
+        settings.playsEffects = false
+        settings.hidesNotes = true
+        XCTAssertNil(PlayTip.dodge.fix(in: settings))
+        XCTAssertNil(PlayTip.slower.fix(in: settings))
+        XCTAssertNil(PlayTip.faster.fix(in: settings))
+    }
+
+    func testEachNoteSpeedLeadsToTheNextOne() {
+        XCTAssertEqual(NoteSpeed.slow.next, .normal)
+        XCTAssertEqual(NoteSpeed.normal.next, .fast)
+        XCTAssertEqual(NoteSpeed.fast.next, .fastest)
+        XCTAssertNil(NoteSpeed.fastest.next)
+    }
 }

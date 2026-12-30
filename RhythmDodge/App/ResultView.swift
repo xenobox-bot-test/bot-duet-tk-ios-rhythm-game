@@ -20,6 +20,7 @@ struct ResultView: View {
     @State private var memoText = ""
     @State private var writesMemo = false
     @State private var appliedOffset: Int?
+    @State private var appliedFix: TipFix?
     @State private var isRevealed = false
     @State private var card: Image?
     @AppStorage("result.details") private var showsDetails = false
@@ -217,12 +218,7 @@ struct ResultView: View {
                     .accessibilityIdentifier("next-rank")
             }
             if let tip = PlayTip.best(for: result.board) {
-                Label(tip.text, systemImage: "lightbulb.fill")
-                    .font(.subheadline)
-                    .frame(maxWidth: 320, alignment: .leading)
-                    .padding(14)
-                    .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
-                    .accessibilityIdentifier("tip")
+                tipCard(tip)
             }
             if let minutes = result.restMinutes {
                 Label(RestTimer.text(minutes: minutes), systemImage: "cup.and.saucer.fill")
@@ -268,6 +264,29 @@ struct ResultView: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func tipCard(_ tip: PlayTip) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(tip.text, systemImage: "lightbulb.fill")
+                .accessibilityIdentifier("tip")
+            if let appliedFix {
+                Label(appliedFix.doneText, systemImage: "checkmark")
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("tip-fixed")
+            } else if let fix = tip.fix(in: settings) {
+                Button(fix.title) {
+                    settings = fix.settings
+                    appliedFix = fix
+                }
+                .bold()
+                .accessibilityIdentifier("fix-tip")
+            }
+        }
+        .font(.subheadline)
+        .frame(maxWidth: 320, alignment: .leading)
+        .padding(14)
+        .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))
     }
 
     private func memoButton(onSave: @escaping (String) -> Void) -> some View {
