@@ -19,7 +19,7 @@ struct DailyProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DailyEntry>) -> Void) {
-        let entries = DailyGlance.upcoming(from: .now).map { DailyEntry(glance: $0) }
+        let entries = WidgetDays.dates(from: .now).map { DailyEntry(glance: DailyGlance(date: $0)) }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
@@ -51,7 +51,7 @@ struct DailyWidgetView: View {
                 card
             }
         }
-        .widgetURL(DailyGlance.link)
+        .widgetURL(WidgetLink.daily.url)
         .containerBackground(for: .widget) {
             LinearGradient(
                 colors: [Color(hue: glance.hue, saturation: 0.7, brightness: 0.3), .black],
@@ -93,12 +93,5 @@ struct DailyWidget: Widget {
         .configurationDisplayName("오늘의 도전")
         .description("그날의 규칙과 난이도를 보고, 누르면 바로 시작해요.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
-    }
-}
-
-@main
-struct RhythmDodgeWidgets: WidgetBundle {
-    var body: some Widget {
-        DailyWidget()
     }
 }

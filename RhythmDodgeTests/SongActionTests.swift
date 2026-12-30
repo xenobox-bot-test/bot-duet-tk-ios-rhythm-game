@@ -6,6 +6,10 @@ final class SongActionTests: XCTestCase {
     func testTurboIsOfferedOnlyForClearedSongs() {
         XCTAssertEqual(SongAction.choices(isCleared: false, isPinned: false), [.start, .demo, .pin])
         XCTAssertEqual(SongAction.choices(isCleared: true, isPinned: true), [.start, .turbo, .demo, .unpin])
+        XCTAssertEqual(
+            SongAction.choices(isCleared: true, isPinned: false, hasBestRun: true),
+            [.start, .turbo, .demo, .best, .pin]
+        )
     }
 
     func testAnActionUsesTheSongThatWasHeld() throws {

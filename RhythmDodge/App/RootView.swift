@@ -121,8 +121,8 @@ struct RootView: View {
             }
         }
         .onOpenURL { url in
-            if let action = DailyGlance.action(for: url) {
-                _ = QuickAction.ask(for: action)
+            if let link = WidgetLink(url: url) {
+                ShortcutInbox.shared.ask(for: GameShortcut(link: link))
             }
         }
         .onChange(of: flow.keepsScreenOn, initial: true) { _, keepsScreenOn in
