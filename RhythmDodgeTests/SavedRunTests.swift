@@ -34,7 +34,10 @@ final class SavedRunTests: XCTestCase {
     }
 
     private func play(_ session: GameSession, late: TimeInterval) {
-        var touches = AutoPlayer(chart: session.chart).moves.map { (time: $0.time + late, lane: $0.lane, isTap: true) }
+        let noteTimes = Set(session.chart.notes.filter(\.kind.isHittable).map(\.time))
+        var touches = AutoPlayer(chart: session.chart).moves.map { move in
+            (time: noteTimes.contains(move.time) ? move.time + late : move.time, lane: move.lane, isTap: true)
+        }
         for note in session.chart.notes where note.hold > 0 {
             touches.append((time: note.endTime, lane: note.lane, isTap: false))
         }
@@ -74,9 +77,11 @@ final class SavedRunTests: XCTestCase {
             flow.finish(cleared: true)
             let score = session.board.score
             XCTAssertEqual(flow.bestRun(of: song, flow.difficulty)?.score, score)
+            XCTAssertTrue(flow.actions(for: song).contains(.best))
+            XCTAssertFalse(flow.actions(for: Song.library[0]).contains(.best))
             flow.settings = GameSettings()
             flow.showSelection()
-            flow.watchBest(of: song, flow.difficulty)
+            flow.perform(.best, on: song)
             let replay = try game(in: flow)
             XCTAssertEqual(replay.watching, .best)
             XCTAssertEqual(replay.chart, session.chart)
@@ -93,10 +98,28 @@ final class SavedRunTests: XCTestCase {
             flow.finish(cleared: true)
             flow.start()
             let worse = try game(in: flow)
+            XCTAssertEqual(flow.bestRun(of: flow.song, flow.difficulty)?.score, good.board.score)
             play(worse, late: 0.09)
             XCTAssertLessThan(worse.board.score, good.board.score)
             flow.finish(cleared: worse.phase == .cleared)
             XCTAssertEqual(flow.bestRun(of: flow.song, flow.difficulty)?.score, good.board.score)
+        }
+    }
+
+    func testABetterRunReplacesTheOldOne() throws {
+        try withFlow { flow in
+            flow.start()
+            let first = try game(in: flow)
+            play(first, late: 0.06)
+            XCTAssertEqual(first.phase, .cleared)
+            flow.finish(cleared: true)
+            XCTAssertEqual(flow.bestRun(of: flow.song, flow.difficulty)?.score, first.board.score)
+            flow.start()
+            let better = try game(in: flow)
+            play(better, late: 0)
+            flow.finish(cleared: true)
+            XCTAssertGreaterThan(better.board.score, first.board.score)
+            XCTAssertEqual(flow.bestRun(of: flow.song, flow.difficulty)?.score, better.board.score)
         }
     }
 

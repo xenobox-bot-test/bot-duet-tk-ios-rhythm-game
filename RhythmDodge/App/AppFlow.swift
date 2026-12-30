@@ -150,6 +150,7 @@ final class AppFlow {
     @ObservationIgnored private let missionStore: DailyMissionStore
     @ObservationIgnored private let selectionStore: SelectionStore?
     @ObservationIgnored private let runStore: SavedRunStore?
+    @ObservationIgnored private var savedRuns: [String: SavedRun] = [:]
     @ObservationIgnored private let reminders: ReminderCenter?
     @ObservationIgnored private let preview: SongPreview?
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
@@ -249,7 +250,11 @@ final class AppFlow {
     }
 
     func actions(for song: Song) -> [SongAction] {
-        SongAction.choices(isCleared: isCleared(song), isPinned: isPinned(song))
+        SongAction.choices(
+            isCleared: isCleared(song),
+            isPinned: isPinned(song),
+            hasBestRun: bestRun(of: song, difficulty) != nil
+        )
     }
 
     func perform(_ action: SongAction, on chosen: Song) {
@@ -263,6 +268,9 @@ final class AppFlow {
         case .demo:
             song = chosen
             watchDemo()
+        case .best:
+            song = chosen
+            watchBest(of: chosen, difficulty)
         case .pin, .unpin:
             togglePin(chosen)
         }
@@ -462,10 +470,20 @@ final class AppFlow {
     }
 
     func bestRun(of song: Song, _ difficulty: Difficulty) -> SavedRun? {
-        guard let run = runStore?.run(of: song, difficulty),
+        guard let run = savedRun(of: song, difficulty),
               run.score == store.best(for: song, difficulty: difficulty) else {
             return nil
         }
+        return run
+    }
+
+    private func savedRun(of song: Song, _ difficulty: Difficulty) -> SavedRun? {
+        let key = "\(song.id)-\(difficulty.rawValue)"
+        if let known = savedRuns[key] {
+            return known
+        }
+        let run = runStore?.run(of: song, difficulty)
+        savedRuns[key] = run
         return run
     }
 
@@ -779,6 +797,7 @@ final class AppFlow {
             noteSeed: current.noteSeed
         ) {
             runStore?.save(run, of: current.song, current.difficulty)
+            savedRuns["\(current.song.id)-\(current.difficulty.rawValue)"] = nil
         }
         result.best = store.best(for: current.song, difficulty: current.difficulty)
         if cleared, let date = current.streakDate {
