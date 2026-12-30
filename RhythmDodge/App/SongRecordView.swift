@@ -10,6 +10,7 @@ struct SongRecordView: View {
     let onPractice: (PracticePart) -> Void
     let hasRecords: Bool
     let onForget: () -> Void
+    let mistakes: (Song, Difficulty) -> MistakeMap?
     let sharedRun: (Song, Difficulty) -> SharedRun?
     let hasReplay: (Song, Difficulty) -> Bool
     let onReplay: (Song, Difficulty) -> Void
@@ -29,6 +30,7 @@ struct SongRecordView: View {
         onPractice: @escaping (PracticePart) -> Void,
         hasRecords: Bool,
         onForget: @escaping () -> Void,
+        mistakes: @escaping (Song, Difficulty) -> MistakeMap?,
         sharedRun: @escaping (Song, Difficulty) -> SharedRun?,
         hasReplay: @escaping (Song, Difficulty) -> Bool,
         onReplay: @escaping (Song, Difficulty) -> Void,
@@ -43,6 +45,7 @@ struct SongRecordView: View {
         self.onPractice = onPractice
         self.hasRecords = hasRecords
         self.onForget = onForget
+        self.mistakes = mistakes
         self.sharedRun = sharedRun
         self.hasReplay = hasReplay
         self.onReplay = onReplay
@@ -118,8 +121,17 @@ struct SongRecordView: View {
             ChartDensityView(
                 song: song,
                 difficulty: level.difficulty,
-                farthestPercent: level.runs.isEmpty ? level.farthestPercent : nil
+                farthestPercent: level.runs.isEmpty ? level.farthestPercent : nil,
+                mistakes: mistakes(song, level.difficulty)
             )
+            if let part = hardestPart(of: song, level.difficulty) {
+                Button {
+                    onPractice(part.only.played(at: practiceRate))
+                } label: {
+                    Label("자주 틀리는 \(part.onlyTitle) 연습하기", systemImage: "scope")
+                }
+                .accessibilityIdentifier("hardest-\(song.original == nil ? "" : "turbo-")\(level.difficulty.rawValue)")
+            }
             NavigationLink {
                 ChartMapView(
                     title: "\(song.title) · \(level.difficulty.title)",
@@ -191,6 +203,10 @@ struct SongRecordView: View {
                 .accessibilityIdentifier("rival-\(level.difficulty.rawValue)")
             }
         }
+    }
+
+    private func hardestPart(of song: Song, _ difficulty: Difficulty) -> PracticePart? {
+        mistakes(song, difficulty)?.hardestPart.map { PracticePart(song: song, difficulty: difficulty, index: $0) }
     }
 
     private func map(of song: Song, _ difficulty: Difficulty) -> ChartMap {

@@ -79,9 +79,9 @@ struct GameView: View {
             EdgeGlow(isVisible: session.board.isInDanger, color: .red)
             HUDView(
                 board: session.board,
-                best: session.best,
-                lead: session.lead,
-                target: session.target,
+                chase: session.chaseText,
+                scoreToBeat: session.target?.score ?? session.best,
+                isAhead: session.isAhead,
                 isFever: session.isFever,
                 progress: session.progress,
                 mistakes: session.mistakeMarks,

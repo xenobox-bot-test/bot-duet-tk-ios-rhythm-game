@@ -9,7 +9,7 @@ struct Backup {
     private static let keys: Set = ["settings", SettingsStore.mineKey, statsKey, "daily-missions"]
     private static let prefixes = [
         "daily.", "selection.", "progress.", "endless-", "course-best.", "top-runs.", "farthest-percent.",
-        "best-pace.", "all-perfect.", "full-combo.", "best-rank.", "best-score."
+        "best-pace.", "mistakes.", "all-perfect.", "full-combo.", "best-rank.", "best-score."
     ]
 
     let stats: PlayerStats

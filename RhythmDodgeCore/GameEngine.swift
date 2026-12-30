@@ -142,6 +142,16 @@ struct GameEngine: Sendable {
         }
         return events
     }
+
+    mutating func play(_ input: PlayedInput) -> [GameEvent] {
+        let events = advance(to: input.engineTime)
+        switch input.action {
+        case .tap: return events + tap(input.lane, at: input.inputTime)
+        case .release: return events + release(input.lane, at: input.inputTime)
+        case .slide: return events + slide(to: input.lane, at: input.inputTime)
+        case .fever: return events + startFever(at: input.inputTime)
+        }
+    }
 }
 
 private extension GameEngine {

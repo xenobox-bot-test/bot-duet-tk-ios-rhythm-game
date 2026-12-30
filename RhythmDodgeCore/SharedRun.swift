@@ -48,6 +48,7 @@ struct SharedRun: Codable, Equatable, Sendable {
     private var isUsable: Bool {
         version == Self.version && song != nil && run.noteSeed == nil && run.score > 0
             && !run.inputs.isEmpty && run.inputs.count <= Self.inputLimit
+            && run.inputOffset.isFinite && run.rules.isPlayable
             && run.inputs.allSatisfy { $0.engineTime.isFinite && $0.inputTime.isFinite }
     }
 }

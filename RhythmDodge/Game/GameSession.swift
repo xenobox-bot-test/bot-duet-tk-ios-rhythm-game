@@ -137,7 +137,7 @@ final class GameSession {
     }
 
     var lead: Int? {
-        rival?.score(at: progress).map { board.score - $0 }
+        (ghost?.friendPace ?? rival)?.score(at: progress).map { board.score - $0 }
     }
 
     var practiceStart: TimeInterval? {
@@ -212,7 +212,15 @@ final class GameSession {
     }
 
     var isRacingFriend: Bool {
-        ghost?.isFriend == true
+        ghost?.friendPace != nil
+    }
+
+    var chaseText: String? {
+        target?.chaseText(for: board.score, lead: isRacingFriend ? lead : nil) ?? board.chaseText(best: best, lead: lead)
+    }
+
+    var isAhead: Bool {
+        (target == nil || isRacingFriend) && (lead ?? -1) >= 0
     }
 
     var ghostLane: Lane? {
@@ -347,15 +355,7 @@ final class GameSession {
     private func replayInputs(until time: TimeInterval) -> [GameEvent] {
         let due = replayedInputs.prefix { $0.engineTime <= time }
         replayedInputs.removeFirst(due.count)
-        return due.flatMap { input in
-            let events = engine.advance(to: input.engineTime)
-            switch input.action {
-            case .tap: return events + engine.tap(input.lane, at: input.inputTime)
-            case .release: return events + engine.release(input.lane, at: input.inputTime)
-            case .slide: return events + engine.slide(to: input.lane, at: input.inputTime)
-            case .fever: return events + engine.startFever(at: input.inputTime)
-            }
-        }
+        return due.flatMap { engine.play($0) }
     }
 
     private func updateState(at now: TimeInterval) {

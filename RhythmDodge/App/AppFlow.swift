@@ -154,6 +154,7 @@ final class AppFlow {
     @ObservationIgnored private var savedRuns: [String: SavedRun] = [:]
     @ObservationIgnored private let reminders: ReminderCenter?
     @ObservationIgnored private let preview: SongPreview?
+    @ObservationIgnored private var isChiming = false
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
 
     init(
@@ -280,11 +281,21 @@ final class AppFlow {
     }
 
     func stopPreview() {
-        guard previewedSong != nil else {
+        guard previewedSong != nil || isChiming else {
             return
         }
         previewedSong = nil
+        isChiming = false
         preview?.stop()
+    }
+
+    private func chime(for result: GameResult) {
+        guard settings.playsEffects, let preview else {
+            return
+        }
+        isChiming = true
+        preview.volume = settings.effectsVolume
+        preview.play(ResultChime(rank: result.rank))
     }
 
     func start(autoPlays: Bool = false) {
@@ -505,7 +516,11 @@ final class AppFlow {
             return nil
         }
         if let run = friendRun(of: selection.song, selection.difficulty) {
-            return GhostPath(run: run, isMirrored: settings.mirrorsLanes, isFriend: true)
+            return GhostPath(
+                run: run,
+                isMirrored: settings.mirrorsLanes,
+                friendPace: run.pace(of: selection.song, selection.difficulty)
+            )
         }
         guard let run = bestRun(of: selection.song, selection.difficulty), run.noteSeed == nil else {
             return nil
@@ -588,6 +603,10 @@ final class AppFlow {
         section.sectionStart = start
         section.rate = rate
         play(section, autoPlays: false)
+    }
+
+    func mistakes(in song: Song, _ difficulty: Difficulty) -> MistakeMap? {
+        store.mistakes(in: song, difficulty: difficulty)
     }
 
     func practice(_ part: PracticePart) {
@@ -807,6 +826,9 @@ final class AppFlow {
         } else if !cleared {
             result.sectionStart = session.chart.sectionStart(before: session.time)
         }
+        if !current.isEndless, !isAutoPlaying, current.noteSeed == nil {
+            store.addMistakes(at: session.mistakes, in: current.song, difficulty: current.difficulty)
+        }
         let before = (stats: stats, progress: progress)
         guard !session.neverFails else {
             result.isUnranked = true
@@ -869,6 +891,7 @@ final class AppFlow {
                 return
             }
             screen = .result(result)
+            chime(for: result)
             return
         }
         run.add(result)

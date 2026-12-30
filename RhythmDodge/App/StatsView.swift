@@ -14,6 +14,7 @@ struct StatsView: View {
     let onPractice: (PracticePart) -> Void
     let hasRecords: (Song) -> Bool
     let onForget: (Song) -> Void
+    let mistakes: (Song, Difficulty) -> MistakeMap?
     let sharedRun: (Song, Difficulty) -> SharedRun?
     let onFriendRun: (Data) -> SharedRun?
     let hasReplay: (Song, Difficulty) -> Bool
@@ -228,6 +229,7 @@ struct StatsView: View {
                                 onForget(record.song)
                                 dismiss()
                             },
+                            mistakes: mistakes,
                             sharedRun: sharedRun,
                             hasReplay: hasReplay,
                             onReplay: {

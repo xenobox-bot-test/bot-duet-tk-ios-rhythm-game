@@ -2,9 +2,9 @@ import SwiftUI
 
 struct HUDView: View {
     let board: ScoreBoard
-    let best: Int
-    let lead: Int?
-    let target: FriendTarget?
+    let chase: String?
+    let scoreToBeat: Int
+    let isAhead: Bool
     let isFever: Bool
     let progress: Double
     let mistakes: [Double]
@@ -67,7 +67,7 @@ struct HUDView: View {
                 if !hidesScore {
                     scoreRow
                 }
-                if !hidesScore, let chase = target?.chaseText(for: board.score) ?? board.chaseText(best: best, lead: lead) {
+                if !hidesScore, let chase {
                     Text(chase)
                         .font(.caption.bold())
                         .monospacedDigit()
@@ -109,13 +109,10 @@ struct HUDView: View {
     }
 
     private var chaseColor: Color {
-        if let target {
-            return board.score > target.score ? .yellow : .white.opacity(0.6)
-        }
-        if board.score > best {
+        if board.score > scoreToBeat {
             return .yellow
         }
-        return (lead ?? -1) >= 0 ? .accentColor : .white.opacity(0.6)
+        return isAhead ? .accentColor : .white.opacity(0.6)
     }
 
     private var scoreRow: some View {

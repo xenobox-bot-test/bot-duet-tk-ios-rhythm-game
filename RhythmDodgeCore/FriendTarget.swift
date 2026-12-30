@@ -23,7 +23,10 @@ struct FriendTarget: Equatable, Sendable {
         self.init(score: score)
     }
 
-    func chaseText(for current: Int) -> String {
+    func chaseText(for current: Int, lead: Int? = nil) -> String {
+        if let lead, current <= score {
+            return "친구 그림자보다 \(lead < 0 ? "-" : "+")\(abs(lead).formatted())"
+        }
         if let rival {
             return current > score ? "\(rival)보다 앞섰어요!" : "\(rival)까지 \((score - current).formatted())"
         }

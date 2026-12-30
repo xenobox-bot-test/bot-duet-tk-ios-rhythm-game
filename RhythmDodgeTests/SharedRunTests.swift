@@ -91,6 +91,75 @@ final class SharedRunTests: XCTestCase {
         }
     }
 
+    func testAPlayIsScoredAgainThroughTheSong() throws {
+        let song = Song.library[0]
+        let plain = SavedRun(
+            score: 1,
+            inputs: [],
+            inputOffset: 0,
+            rules: GameRules(),
+            isMirrored: false,
+            speed: .normal,
+            noteSeed: nil
+        )
+        let chart = plain.chart(of: song, .easy)
+        var player = AutoPlayer(chart: chart)
+        let inputs = player.movesDue(at: chart.duration).map {
+            PlayedInput(action: .tap, lane: $0.lane, inputTime: $0.time, engineTime: $0.time)
+        }
+        var engine = GameEngine(chart: chart)
+        for input in inputs {
+            _ = engine.play(input)
+        }
+        _ = engine.advance(to: chart.duration)
+        let perfect = SavedRun(
+            score: engine.board.score,
+            inputs: inputs,
+            inputOffset: 0,
+            rules: GameRules(),
+            isMirrored: false,
+            speed: .normal,
+            noteSeed: nil
+        )
+        let pace = perfect.pace(of: song, .easy)
+        XCTAssertEqual(pace.scores.count, ScorePace.steps)
+        XCTAssertEqual(pace.scores, pace.scores.sorted())
+        XCTAssertEqual(pace.scores.last, engine.board.score)
+        XCTAssertGreaterThan(engine.board.score, 0)
+    }
+
+    func testTheLeadOverTheFriendIsShownWhilePlaying() throws {
+        try withFlow { flow, _ in
+            let sent = try XCTUnwrap(SharedRun(run: run(score: 1500), song: flow.song, difficulty: flow.difficulty))
+            XCTAssertNotNil(flow.addFriendRun(from: try XCTUnwrap(sent.data)))
+            let race = try startedGame(in: flow)
+            _ = race.frame(at: 0)
+            XCTAssertEqual(race.chaseText, "친구까지 \(1500.formatted())")
+            XCTAssertFalse(race.isAhead)
+            _ = race.frame(at: race.chart.duration * 0.1)
+            let lead = try XCTUnwrap(race.lead)
+            XCTAssertEqual(race.chaseText, FriendTarget(score: 1500).chaseText(for: race.board.score, lead: lead))
+            XCTAssertEqual(race.isAhead, lead >= 0)
+        }
+    }
+
+    func testTheLeadIsWrittenWithItsSign() {
+        let friend = FriendTarget(score: 5000)
+        XCTAssertEqual(friend.chaseText(for: 100, lead: 1200), "친구 그림자보다 +\(1200.formatted())")
+        XCTAssertEqual(friend.chaseText(for: 100, lead: -300), "친구 그림자보다 -300")
+        XCTAssertEqual(friend.chaseText(for: 6000, lead: 900), "친구를 앞섰어요!")
+    }
+
+    func testRulesThatCouldBreakTheGameAreRefused() throws {
+        var rules = GameRules()
+        XCTAssertTrue(rules.isPlayable)
+        XCTAssertTrue(DailyRule.allCases.allSatisfy { $0.rules.isPlayable })
+        rules.feverGain = .max
+        XCTAssertFalse(rules.isPlayable)
+        rules = GameRules(obstacleDamage: .min)
+        XCTAssertFalse(rules.isPlayable)
+    }
+
     func testClearingTheFriendsScoreRemovesTheShadow() throws {
         try withFlow { flow, _ in
             let sent = try XCTUnwrap(SharedRun(run: run(score: 1500), song: flow.song, difficulty: flow.difficulty))

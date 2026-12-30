@@ -3,10 +3,12 @@ import SwiftUI
 struct ChartDensityView: View {
     private let density: ChartDensity
     private let farthestPercent: Int?
+    private let mistakes: MistakeMap?
 
-    init(song: Song, difficulty: Difficulty, farthestPercent: Int?) {
+    init(song: Song, difficulty: Difficulty, farthestPercent: Int?, mistakes: MistakeMap?) {
         density = ChartDensity(chart: Chart(song: song, difficulty: difficulty))
         self.farthestPercent = farthestPercent
+        self.mistakes = mistakes
     }
 
     var body: some View {
@@ -20,7 +22,17 @@ struct ChartDensityView: View {
             }
             .frame(height: 30, alignment: .bottom)
             .accessibilityHidden(true)
-            Text(density.text)
+            if let mistakes {
+                HStack(spacing: 3) {
+                    ForEach(Array(mistakes.levels.enumerated()), id: \.offset) { _, level in
+                        Capsule()
+                            .fill(Color.red.opacity(level))
+                            .frame(height: 4)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            Text(mistakes == nil ? density.text : "\(density.text). 빨간 줄은 요즘 틀린 곳이에요")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
