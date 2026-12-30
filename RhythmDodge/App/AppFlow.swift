@@ -332,6 +332,11 @@ final class AppFlow {
         )
     }
 
+    func race(on chosen: Song, against rank: GameResult.Rank) {
+        song = chosen
+        startRace(against: rank)
+    }
+
     func raceStronger(autoPlays: Bool = false) {
         guard case .result(let result) = screen, let rank = result.strongerRival else {
             return
