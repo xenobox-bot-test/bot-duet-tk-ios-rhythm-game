@@ -7,6 +7,7 @@ struct RootView: View {
     private static func makeFlow() -> AppFlow {
         AppFlow(
             selectionStore: SelectionStore(),
+            runStore: SavedRunStore(),
             reminders: LiveReminderCenter(),
             preview: LiveSongPreview(),
             makeFeedback: { LiveFeedback(song: $0, settings: $1) }

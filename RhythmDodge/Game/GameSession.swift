@@ -181,6 +181,21 @@ final class GameSession {
         return replay
     }
 
+    func savedRun(isMirrored: Bool, speed: NoteSpeed, noteSeed: UInt64?) -> SavedRun? {
+        guard !inputs.isEmpty, watching == nil else {
+            return nil
+        }
+        return SavedRun(
+            score: board.score,
+            inputs: inputs,
+            inputOffset: inputOffset,
+            rules: rules,
+            isMirrored: isMirrored,
+            speed: speed,
+            noteSeed: noteSeed
+        )
+    }
+
     var neverFails: Bool {
         engine.neverFails
     }

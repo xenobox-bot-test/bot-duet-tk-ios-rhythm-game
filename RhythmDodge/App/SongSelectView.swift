@@ -7,6 +7,7 @@ struct SongSelectView: View {
     @State private var showsSkins = false
     @State private var showsStats = false
     @State private var chosenPart: PracticePart?
+    @State private var startsReplay: (() -> Void)?
     @State private var wantsCalibration = false
     @State private var chosenGuide: NoteGuide?
     @State private var chosenBackup: Data?
@@ -79,6 +80,10 @@ struct SongSelectView: View {
                 memo: { flow.memo(for: $0) },
                 onMemo: { flow.save(memo: $1, for: $0) },
                 onPractice: { chosenPart = $0 },
+                hasReplay: { flow.bestRun(of: $0, $1) != nil },
+                onReplay: { song, difficulty in
+                    startsReplay = { flow.watchBest(of: song, difficulty) }
+                },
                 settings: flow.settings,
                 weeklyGoal: $flow.settings.weeklyGoal,
                 chosenTitle: $flow.settings.chosenTitle
@@ -128,6 +133,9 @@ struct SongSelectView: View {
         if let part = chosenPart {
             chosenPart = nil
             flow.practice(part)
+        } else if let startsReplay {
+            self.startsReplay = nil
+            startsReplay()
         }
     }
 

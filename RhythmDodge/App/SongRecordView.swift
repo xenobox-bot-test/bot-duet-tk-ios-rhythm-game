@@ -8,6 +8,8 @@ struct SongRecordView: View {
     let onRival: (Song, Difficulty, Int?) -> Void
     let onMemo: (String) -> Void
     let onPractice: (PracticePart) -> Void
+    let hasReplay: (Song, Difficulty) -> Bool
+    let onReplay: (Song, Difficulty) -> Void
     let settings: GameSettings
     @State private var memo: String
     @State private var practiceRate = 1.0
@@ -21,6 +23,8 @@ struct SongRecordView: View {
         memo: String,
         onMemo: @escaping (String) -> Void,
         onPractice: @escaping (PracticePart) -> Void,
+        hasReplay: @escaping (Song, Difficulty) -> Bool,
+        onReplay: @escaping (Song, Difficulty) -> Void,
         settings: GameSettings
     ) {
         self.record = record
@@ -30,6 +34,8 @@ struct SongRecordView: View {
         self.onRival = onRival
         self.onMemo = onMemo
         self.onPractice = onPractice
+        self.hasReplay = hasReplay
+        self.onReplay = onReplay
         self.settings = settings
         _memo = State(initialValue: memo)
     }
@@ -118,6 +124,14 @@ struct SongRecordView: View {
             } else {
                 ForEach(Array(level.runs.enumerated()), id: \.offset) { index, run in
                     row(for: run, place: index + 1)
+                }
+                if hasReplay(song, level.difficulty) {
+                    Button {
+                        onReplay(song, level.difficulty)
+                    } label: {
+                        Label("최고 기록 다시 보기", systemImage: "play.rectangle")
+                    }
+                    .accessibilityIdentifier("best-replay-\(song.original == nil ? "" : "turbo-")\(level.difficulty.rawValue)")
                 }
             }
             if let recent = trend(song, level.difficulty) {

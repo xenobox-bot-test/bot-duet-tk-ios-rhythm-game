@@ -149,6 +149,7 @@ final class AppFlow {
     @ObservationIgnored private let statsStore: PlayerStatsStore
     @ObservationIgnored private let missionStore: DailyMissionStore
     @ObservationIgnored private let selectionStore: SelectionStore?
+    @ObservationIgnored private let runStore: SavedRunStore?
     @ObservationIgnored private let reminders: ReminderCenter?
     @ObservationIgnored private let preview: SongPreview?
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
@@ -161,6 +162,7 @@ final class AppFlow {
         statsStore: PlayerStatsStore = PlayerStatsStore(),
         missionStore: DailyMissionStore = DailyMissionStore(),
         selectionStore: SelectionStore? = nil,
+        runStore: SavedRunStore? = nil,
         reminders: ReminderCenter? = nil,
         preview: SongPreview? = nil,
         makeFeedback: @escaping @MainActor (Song, GameSettings) -> GameFeedback? = { _, _ in nil }
@@ -172,6 +174,7 @@ final class AppFlow {
         self.statsStore = statsStore
         self.missionStore = missionStore
         self.selectionStore = selectionStore
+        self.runStore = runStore
         song = selectionStore?.song ?? Song.library[0]
         difficulty = selectionStore?.difficulty ?? .normal
         pinnedSongIDs = selectionStore?.pinnedSongIDs ?? []
@@ -457,7 +460,43 @@ final class AppFlow {
         play(Selection(song: song, difficulty: next.difficulty, course: next), autoPlays: false)
     }
 
+    func bestRun(of song: Song, _ difficulty: Difficulty) -> SavedRun? {
+        guard let run = runStore?.run(of: song, difficulty),
+              run.score == store.best(for: song, difficulty: difficulty) else {
+            return nil
+        }
+        return run
+    }
+
+    func watchBest(of song: Song, _ difficulty: Difficulty) {
+        guard let run = bestRun(of: song, difficulty) else {
+            return
+        }
+        stopCurrentGame()
+        replayedResult = nil
+        finishedSession = nil
+        isAutoPlaying = false
+        current = Selection(song: song, difficulty: difficulty)
+        screen = .playing(
+            GameSession(
+                chart: run.chart(of: song, difficulty),
+                feedback: makeFeedback(song.voiced(by: settings.melody), settings),
+                window: run.rules.window,
+                inputOffset: run.inputOffset,
+                hue: song.hue,
+                intro: GameSession.Intro(title: song.title, detail: "\(difficulty.title) 최고 기록 다시 보기"),
+                rules: run.rules,
+                watching: .best,
+                replayedInputs: run.inputs
+            )
+        )
+    }
+
     func restart() {
+        if case .playing(let session) = screen, session.watching == .best, let current {
+            watchBest(of: current.song, current.difficulty)
+            return
+        }
         guard replayedResult == nil else {
             leaveGame()
             watchReplay()
@@ -725,6 +764,13 @@ final class AppFlow {
         result.place = store.addRun(result, on: date)
         result.topRuns = store.topRuns(for: current.song, difficulty: current.difficulty)
         result.isNewRecord = store.record(result)
+        if result.isNewRecord, let run = session.savedRun(
+            isMirrored: settings.mirrorsLanes,
+            speed: settings.noteSpeed,
+            noteSeed: current.noteSeed
+        ) {
+            runStore?.save(run, of: current.song, current.difficulty)
+        }
         result.best = store.best(for: current.song, difficulty: current.difficulty)
         if cleared, let date = current.streakDate {
             streaks.recordClear(on: date)
