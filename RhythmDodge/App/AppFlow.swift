@@ -477,6 +477,16 @@ final class AppFlow {
         return run
     }
 
+    func hasRecords(of song: Song) -> Bool {
+        store.hasRecords(of: song)
+    }
+
+    func forgetRecords(of song: Song) {
+        store.forget(song)
+        runStore?.forget(song)
+        savedRuns = [:]
+    }
+
     private func savedRun(of song: Song, _ difficulty: Difficulty) -> SavedRun? {
         let key = "\(song.id)-\(difficulty.rawValue)"
         if let known = savedRuns[key] {

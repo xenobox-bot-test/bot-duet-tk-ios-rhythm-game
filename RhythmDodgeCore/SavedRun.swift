@@ -46,6 +46,14 @@ struct SavedRunStore {
         return try? PropertyListDecoder().decode(SavedRun.self, from: data)
     }
 
+    func forget(_ song: Song) {
+        for version in [song, song.turbo].compactMap({ $0 }) {
+            for difficulty in Difficulty.allCases {
+                try? FileManager.default.removeItem(at: file(for: version, difficulty))
+            }
+        }
+    }
+
     private func file(for song: Song, _ difficulty: Difficulty) -> URL {
         folder.appending(path: "\(song.id)-\(difficulty.rawValue).plist")
     }

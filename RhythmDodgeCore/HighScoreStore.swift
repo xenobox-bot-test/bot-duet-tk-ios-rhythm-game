@@ -139,6 +139,30 @@ struct HighScoreStore {
         }
     }
 
+    func hasRecords(of song: Song) -> Bool {
+        recordKeys(of: song).contains { defaults.object(forKey: $0) != nil }
+    }
+
+    func forget(_ song: Song) {
+        recordKeys(of: song).forEach { defaults.removeObject(forKey: $0) }
+    }
+
+    private func recordKeys(of song: Song) -> [String] {
+        var keys: [String] = []
+        for version in [song, song.turbo].compactMap({ $0 }) {
+            for difficulty in Difficulty.allCases {
+                keys.append(key(version, difficulty))
+                keys.append(rankKey(version, difficulty))
+                keys.append(paceKey(version, difficulty))
+                keys.append(topRunsKey(version, difficulty))
+                keys.append(farthestKey(version, difficulty))
+                keys.append(fullComboKey(version, difficulty))
+                keys.append(allPerfectKey(version, difficulty))
+            }
+        }
+        return keys
+    }
+
     private func recordRank(_ result: GameResult) {
         guard result.cleared else {
             return

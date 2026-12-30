@@ -140,6 +140,28 @@ final class SavedRunTests: XCTestCase {
         }
     }
 
+    func testForgettingASongClearsOnlyThatSong() throws {
+        try withFlow { flow in
+            let songs = [Song.library[0], Song.library[1]]
+            for song in songs {
+                XCTAssertFalse(flow.hasRecords(of: song))
+                flow.select(song)
+                flow.start()
+                play(try game(in: flow), late: 0)
+                flow.finish(cleared: true)
+                XCTAssertTrue(flow.hasRecords(of: song))
+                flow.showSelection()
+            }
+            let stats = flow.stats
+            flow.forgetRecords(of: songs[0])
+            XCTAssertFalse(flow.hasRecords(of: songs[0]))
+            XCTAssertNil(flow.bestRun(of: songs[0], flow.difficulty))
+            XCTAssertTrue(flow.hasRecords(of: songs[1]))
+            XCTAssertNotNil(flow.bestRun(of: songs[1], flow.difficulty))
+            XCTAssertEqual(flow.stats, stats)
+        }
+    }
+
     func testASongWithoutASavedRunHasNothingToWatch() throws {
         try withFlow { flow in
             XCTAssertNil(flow.bestRun(of: Song.library[0], .easy))

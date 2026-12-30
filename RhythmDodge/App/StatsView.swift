@@ -11,6 +11,8 @@ struct StatsView: View {
     let memo: (Song) -> String?
     let onMemo: (Song, String) -> Void
     let onPractice: (PracticePart) -> Void
+    let hasRecords: (Song) -> Bool
+    let onForget: (Song) -> Void
     let hasReplay: (Song, Difficulty) -> Bool
     let onReplay: (Song, Difficulty) -> Void
     let settings: GameSettings
@@ -200,6 +202,11 @@ struct StatsView: View {
                             onMemo: { onMemo(record.song, $0) },
                             onPractice: {
                                 onPractice($0)
+                                dismiss()
+                            },
+                            hasRecords: hasRecords(record.song),
+                            onForget: {
+                                onForget(record.song)
                                 dismiss()
                             },
                             hasReplay: hasReplay,
