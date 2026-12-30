@@ -19,6 +19,7 @@ struct HUDView: View {
     let isSlow: Bool
     let onToggleSpeed: () -> Void
     let onStepBack: () -> Void
+    let onPracticeHere: (() -> Void)?
     let onPause: () -> Void
     @State private var pops = false
     @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
@@ -67,6 +68,11 @@ struct HUDView: View {
                                 .accessibilityIdentifier("next-mistake")
                         }
                         Spacer()
+                        if let onPracticeHere {
+                            Button("여기부터 연습", action: onPracticeHere)
+                                .accessibilityHint("조금 앞에서부터 직접 해 봐요. 기록되지 않아요")
+                                .accessibilityIdentifier("practice-here")
+                        }
                     }
                 }
                 .font(.subheadline.bold())

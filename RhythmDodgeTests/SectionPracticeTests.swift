@@ -303,13 +303,53 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
-    func testDemosAndEndlessGamesCannotTurnIntoPractice() throws {
+    func testADemoTurnsIntoPracticeWhereItIs() throws {
         try withFlow { flow, _ in
             flow.watchDemo()
             let demo = try game(in: flow)
             _ = demo.frame(at: 0)
             _ = demo.frame(at: 20)
-            XCTAssertNil(demo.practiceStart)
+            flow.toggleSlowView()
+            let slow = try game(in: flow)
+            XCTAssertGreaterThan(slow.startTime, 0)
+            XCTAssertEqual(try XCTUnwrap(slow.practiceStart), 16, accuracy: 0.001)
+            flow.practiceFromHere()
+            let section = try game(in: flow)
+            XCTAssertNil(section.watching)
+            XCTAssertEqual(section.viewRate, 1)
+            XCTAssertEqual(section.startTime, 16 - section.chart.approachTime, accuracy: 0.001)
+            XCTAssertNil(section.practiceStart)
+            _ = section.frame(at: 0)
+            _ = section.frame(at: section.chart.duration)
+            flow.finish(cleared: true)
+            XCTAssertTrue(try outcome(in: flow).isSection)
+        }
+    }
+
+    func testAReplayTurnsIntoPracticeWhereItIs() throws {
+        try withFlow { flow, _ in
+            flow.settings.neverFails = true
+            flow.start()
+            let played = try game(in: flow)
+            _ = played.frame(at: 0)
+            _ = played.tap(.left, at: 0.1)
+            _ = played.frame(at: played.chart.duration)
+            flow.finish(cleared: true)
+            flow.watchReplay()
+            let replay = try game(in: flow)
+            _ = replay.frame(at: 0)
+            _ = replay.frame(at: 20)
+            flow.practiceFromHere()
+            let section = try game(in: flow)
+            XCTAssertNil(section.watching)
+            XCTAssertGreaterThan(section.startTime, 0)
+            flow.finish(cleared: true)
+            XCTAssertTrue(try outcome(in: flow).isSection)
+        }
+    }
+
+    func testEndlessGamesCannotTurnIntoPractice() throws {
+        try withFlow { flow, _ in
             flow.startEndless(seed: 1, autoPlays: true)
             let endless = try game(in: flow)
             _ = endless.frame(at: 0)

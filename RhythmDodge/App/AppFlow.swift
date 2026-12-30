@@ -654,6 +654,7 @@ final class AppFlow {
         }
         section.sectionStart = start
         section.course = nil
+        section.isDemo = false
         play(section, autoPlays: false)
     }
 

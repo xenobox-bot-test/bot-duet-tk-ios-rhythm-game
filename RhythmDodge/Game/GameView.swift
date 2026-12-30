@@ -102,6 +102,7 @@ struct GameView: View {
                 isSlow: session.viewRate < 1,
                 onToggleSpeed: onToggleSpeed,
                 onStepBack: onStepBack,
+                onPracticeHere: session.practiceStart == nil ? nil : onPracticeHere,
                 onPause: { session.pause() }
             )
             if let intro = session.intro, session.state.phase == .running {

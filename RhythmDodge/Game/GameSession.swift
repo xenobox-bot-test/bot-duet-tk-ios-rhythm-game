@@ -151,7 +151,7 @@ final class GameSession {
     }
 
     var practiceStart: TimeInterval? {
-        watching != nil || isEndless || startTime > 0 ? nil : chart.sectionStart(before: engine.time)
+        isEndless || earliestStart > 0 ? nil : chart.sectionStart(before: engine.time)
     }
 
     var mistakeMarks: [Double] {
