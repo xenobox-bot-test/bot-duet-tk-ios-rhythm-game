@@ -30,8 +30,7 @@ enum Watching: Equatable, Sendable {
     var leaveTitle: String {
         switch self {
         case .demo: "내가 해 볼게요"
-        case .replay: "결과로 돌아가기"
-        case .best: "그만 보기"
+        case .replay, .best: "그만 보기"
         }
     }
 }

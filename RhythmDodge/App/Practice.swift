@@ -14,10 +14,12 @@ final class Practice {
     private(set) var session: GameSession
 
     @ObservationIgnored let guide: NoteGuide?
+    @ObservationIgnored let returnsTo: Song?
     @ObservationIgnored private let makeSession: (Chart) -> GameSession
 
-    init(guide: NoteGuide? = nil, makeSession: @escaping (Chart) -> GameSession) {
+    init(guide: NoteGuide? = nil, returnsTo: Song? = nil, makeSession: @escaping (Chart) -> GameSession) {
         self.guide = guide
+        self.returnsTo = returnsTo
         self.makeSession = makeSession
         session = makeSession(guide?.trialChart ?? PracticeStage.hit.chart)
     }

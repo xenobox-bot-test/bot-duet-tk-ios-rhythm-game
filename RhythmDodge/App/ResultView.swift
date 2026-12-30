@@ -15,6 +15,7 @@ struct ResultView: View {
     let onPracticeSection: (Double) -> Void
     let onRepeatPart: () -> Void
     let onPracticeLane: () -> Void
+    let onPracticeObstacle: () -> Void
     let onPlayWholeSong: () -> Void
     let memo: String?
     let onMemo: ((String) -> Void)?
@@ -239,6 +240,13 @@ struct ResultView: View {
                     .accessibilityHint("이 레인에 노트가 많이 나와요. 기록되지 않아요")
                     .accessibilityIdentifier("practice-lane")
             }
+            if let trouble = result.practiceObstacle {
+                sectionButton(trouble.practiceTitle, icon: "scope", action: onPracticeObstacle)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityHint("이것만 따로 연습하고 곡으로 돌아와요. 기록되지 않아요")
+                    .accessibilityIdentifier("practice-obstacle")
+            }
             offsetSuggestion
             if result.topRuns.count > 1 {
                 TopRunsView(runs: result.topRuns, place: result.place, showsTime: result.survivedSeconds != nil)
@@ -366,6 +374,13 @@ struct ResultView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("weak-lane")
+            }
+            if let hits = result.board.obstacleHitsText {
+                Text(hits)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("obstacle-hits")
             }
             if let comparison = result.paceComparison {
                 PaceChart(comparison: comparison)

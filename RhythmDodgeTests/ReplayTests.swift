@@ -180,6 +180,51 @@ final class ReplayTests: XCTestCase {
         }
     }
 
+    func testASlowReplayEndsWithTheSameBoard() throws {
+        let chart = Chart(song: Song.library[1], difficulty: .hard)
+        let session = GameSession(chart: chart, neverFails: true)
+        playByHand(session, seed: 6)
+        let replay = try XCTUnwrap(session.makeReplay(rate: GameSession.slowViewRate, intro: nil, feedback: nil))
+        var now = 0.0
+        while replay.phase == .playing, now < chart.duration * 2 + 2 {
+            _ = replay.frame(at: now)
+            now += 1.0 / 60
+        }
+        XCTAssertGreaterThan(now, chart.duration * 2 - 0.5)
+        XCTAssertEqual(replay.board, session.board)
+    }
+
+    func testTheSpeedChangesWhereTheReplayIsAndStaysForTheNextMistake() throws {
+        try withFlow { flow in
+            flow.settings.neverFails = true
+            flow.start()
+            let played = try game(in: flow)
+            playByHand(played, seed: 4, missingEvery: 9)
+            flow.finish(cleared: true)
+            let finished = try result(in: flow)
+            flow.toggleSlowReplay()
+            XCTAssertEqual(try result(in: flow), finished)
+
+            flow.watchReplay()
+            let whole = try game(in: flow)
+            XCTAssertEqual(whole.viewRate, 1)
+            _ = whole.frame(at: 0)
+            _ = whole.frame(at: 1)
+            flow.toggleSlowReplay()
+            let slow = try game(in: flow)
+            XCTAssertEqual(slow.viewRate, 0.5)
+            XCTAssertEqual(slow.time, 1, accuracy: 0.001)
+            flow.skipToNextMistake()
+            let skipped = try game(in: flow)
+            XCTAssertFalse(skipped === slow)
+            XCTAssertEqual(skipped.viewRate, 0.5)
+            flow.toggleSlowReplay()
+            XCTAssertEqual(try game(in: flow).viewRate, 1)
+            flow.leaveGame()
+            XCTAssertEqual(try result(in: flow), finished)
+        }
+    }
+
     func testAutomaticGamesHaveNothingToReplay() throws {
         try withFlow { flow in
             flow.start(autoPlays: true)

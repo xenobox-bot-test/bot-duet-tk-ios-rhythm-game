@@ -16,6 +16,8 @@ struct HUDView: View {
     let rankTarget: String?
     let onTakeOver: () -> Void
     let onNextMistake: (() -> Void)?
+    let isSlow: Bool
+    let onToggleSpeed: (() -> Void)?
     let onPause: () -> Void
     @State private var pops = false
     @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
@@ -45,6 +47,13 @@ struct HUDView: View {
                         .font(.subheadline.bold())
                         .foregroundStyle(Color.accentColor)
                     Spacer()
+                    if let onToggleSpeed {
+                        Button(action: onToggleSpeed) {
+                            Image(systemName: isSlow ? "hare.fill" : "tortoise.fill")
+                        }
+                        .accessibilityLabel(isSlow ? "원래 속도로 보기" : "절반 속도로 보기")
+                        .accessibilityIdentifier("replay-speed")
+                    }
                     if let onNextMistake {
                         Button("다음 실수", action: onNextMistake)
                             .accessibilityIdentifier("next-mistake")

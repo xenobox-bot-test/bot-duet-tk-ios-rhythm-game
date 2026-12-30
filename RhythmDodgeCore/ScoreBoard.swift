@@ -30,6 +30,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var bestPerfectStreak = 0
     private(set) var health: Int
     private(set) var obstacleHits = 0
+    private(set) var obstacleHitsByGuide: [NoteGuide: Int] = [:]
     private(set) var blockedObstacles = 0
     private(set) var closeDodges = 0
     private(set) var completedHolds = 0
@@ -216,8 +217,9 @@ struct ScoreBoard: Equatable, Sendable {
         addScore(Self.closeDodgePoints, at: time)
     }
 
-    mutating func recordObstacleHit() {
+    mutating func recordObstacleHit(_ guide: NoteGuide = .wall) {
         obstacleHits += 1
+        obstacleHitsByGuide[guide, default: 0] += 1
         combo = 0
         perfectStreak = 0
         health = max(health - rules.obstacleDamage, 0)

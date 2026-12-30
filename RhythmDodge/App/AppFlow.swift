@@ -143,6 +143,7 @@ final class AppFlow {
     @ObservationIgnored private var cleanStreak = CleanStreak()
     @ObservationIgnored private var attempts = 1
     @ObservationIgnored private var replayedResult: GameResult?
+    @ObservationIgnored private var replayRate = 1.0
     @ObservationIgnored private let store: HighScoreStore
     @ObservationIgnored private let streaks: DailyStreakStore
     @ObservationIgnored private let settingsStore: SettingsStore
@@ -747,11 +748,18 @@ final class AppFlow {
         progressStore.save(tint)
     }
 
-    func startPractice(of guide: NoteGuide? = nil, autoPlays: Bool = false) {
+    func practiceHardestObstacle(autoPlays: Bool = false) {
+        guard case .result(let result) = screen, let trouble = result.practiceObstacle else {
+            return
+        }
+        startPractice(of: trouble.guide, returnsTo: result.song, autoPlays: autoPlays)
+    }
+
+    func startPractice(of guide: NoteGuide? = nil, returnsTo: Song? = nil, autoPlays: Bool = false) {
         stopCurrentGame()
         let song = Song.library[0]
         screen = .practice(
-            Practice(guide: guide) { [unowned self] chart in
+            Practice(guide: guide, returnsTo: returnsTo) { [unowned self] chart in
                 self.makeSession(chart: chart, song: song, autoPlays: autoPlays)
             }
         )
@@ -957,11 +965,8 @@ final class AppFlow {
     }
 
     func watchReplay() {
-        guard case .result(let result) = screen, let finishedSession, let current,
-              let replay = finishedSession.makeReplay(
-                  intro: GameSession.Intro(title: current.song.title, detail: "내 플레이 다시 보기"),
-                  feedback: makeFeedback(current.song.played(at: current.rate).voiced(by: settings.melody), settings)
-              ) else {
+        guard case .result(let result) = screen,
+              let replay = makeReplay(from: 0, introDetail: "내 플레이 다시 보기") else {
             return
         }
         stopPreview()
@@ -970,19 +975,41 @@ final class AppFlow {
     }
 
     func skipToNextMistake() {
-        guard replayedResult != nil, case .playing(let session) = screen, let start = session.nextMistakeStart,
-              let finishedSession, let current else {
+        guard replayedResult != nil, case .playing(let session) = screen, let start = session.nextMistakeStart else {
             return
         }
+        continueReplay(from: start)
+    }
+
+    func toggleSlowReplay() {
+        guard replayedResult != nil, case .playing(let session) = screen, session.phase == .playing else {
+            return
+        }
+        replayRate = replayRate == 1 ? GameSession.slowViewRate : 1
+        continueReplay(from: session.time)
+    }
+
+    private func continueReplay(from time: TimeInterval) {
         stopCurrentGame()
-        guard let replay = finishedSession.makeReplay(
-            from: start,
-            intro: nil,
-            feedback: makeFeedback(current.song.played(at: current.rate).voiced(by: settings.melody), settings)
-        ) else {
+        guard let replay = makeReplay(from: time) else {
             return
         }
         screen = .playing(replay)
+    }
+
+    private func makeReplay(from time: TimeInterval, introDetail: String? = nil) -> GameSession? {
+        guard let finishedSession, let current else {
+            return nil
+        }
+        return finishedSession.makeReplay(
+            from: time,
+            rate: replayRate,
+            intro: introDetail.map { GameSession.Intro(title: current.song.title, detail: $0) },
+            feedback: makeFeedback(
+                current.song.played(at: current.rate * replayRate).voiced(by: settings.melody),
+                settings
+            )
+        )
     }
 
     func leaveGame() {
@@ -1162,6 +1189,7 @@ final class AppFlow {
             selection.noteSeed = settings.shufflesNotes && selection.canShuffle ? UInt64.random(in: .min ... .max) : nil
         }
         replayedResult = nil
+        replayRate = 1
         finishedSession = nil
         current = selection
         isAutoPlaying = autoPlays

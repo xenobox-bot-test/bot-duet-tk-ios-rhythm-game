@@ -184,6 +184,10 @@ struct GameResult: Equatable, Sendable {
         isSection || survivedSeconds != nil ? nil : board.weakLane?.lane
     }
 
+    var practiceObstacle: ObstacleTrouble? {
+        isSection ? nil : board.hardestObstacle
+    }
+
     var suggestedTurbo: Song? {
         !isUnranked && cleared && rank >= .a ? song.turbo : nil
     }
