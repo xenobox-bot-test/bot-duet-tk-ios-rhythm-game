@@ -26,6 +26,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var ticksOnBeats = false
     var warnsBySound = false
     var hitSound = HitSound.bell
+    var melody: Instrument?
     var noteSpeed = NoteSpeed.normal
     var showsTimingBar = true
     var showsBeatLines = true
@@ -149,6 +150,7 @@ extension GameSettings {
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
         noteShape = (try? values.decodeIfPresent(NoteShape.self, forKey: .noteShape)) ?? noteShape
         playerSize = (try? values.decodeIfPresent(PlayerSize.self, forKey: .playerSize)) ?? playerSize
+        melody = (try? values.decodeIfPresent(Instrument.self, forKey: .melody)) ?? melody
         moveTrail = (try? values.decodeIfPresent(MoveTrail.self, forKey: .moveTrail)) ?? moveTrail
         hitEffect = (try? values.decodeIfPresent(HitEffect.self, forKey: .hitEffect)) ?? hitEffect
         judgementText = (try? values.decodeIfPresent(JudgementText.self, forKey: .judgementText)) ?? judgementText

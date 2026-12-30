@@ -157,6 +157,18 @@ struct SettingsView: View {
                     Text("음악이 치는 소리를 가리면 음악을 조금 줄여 보세요.")
                 }
                 Section {
+                    Picker("멜로디 악기", selection: $settings.melody) {
+                        Text("곡마다 다르게").tag(Instrument?.none)
+                        ForEach(Instrument.allCases) { instrument in
+                            Text(instrument.title).tag(Instrument?.some(instrument))
+                        }
+                    }
+                    .disabled(!settings.playsMusic)
+                    .accessibilityIdentifier("melody")
+                } footer: {
+                    Text("모든 곡의 멜로디를 고른 악기로 바꿔요. 고르면 지금 고른 곡으로 들려줘요.")
+                }
+                Section {
                     Toggle("박자마다 진동", isOn: $settings.vibratesOnBeats)
                         .disabled(!settings.usesHaptics)
                         .accessibilityIdentifier("beat-haptics")

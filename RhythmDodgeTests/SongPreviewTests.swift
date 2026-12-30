@@ -6,8 +6,12 @@ private final class PreviewSpy: SongPreview {
     var onInterruption: (() -> Void)?
     var volume: Float = 0
     private(set) var calls: [String] = []
+    private(set) var instruments: [Instrument] = []
 
-    func play(_ song: Song) { calls.append(song.id) }
+    func play(_ song: Song) {
+        calls.append(song.id)
+        instruments.append(song.instrument)
+    }
     func play(_ sound: HitSound) { calls.append(sound.rawValue) }
     func stop() { calls.append("stop") }
 }
@@ -20,6 +24,20 @@ final class SongPreviewTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: name) }
         let spy = PreviewSpy()
         body(AppFlow(settingsStore: SettingsStore(defaults: defaults), preview: spy), spy)
+    }
+
+    func testChoosingAnInstrumentPlaysTheSongWithIt() throws {
+        try withFlow { flow, spy in
+            flow.settings.melody = .organ
+            XCTAssertEqual(spy.instruments, [.organ])
+            XCTAssertEqual(flow.previewedSong, flow.song)
+            flow.settings.melody = nil
+            XCTAssertEqual(spy.instruments, [.organ, flow.song.instrument])
+            flow.settings.playsMusic = false
+            flow.settings.melody = .guitar
+            XCTAssertEqual(spy.instruments.count, 2)
+            XCTAssertNil(flow.previewedSong)
+        }
     }
 
     func testChoosingASongPlaysItAndChoosingAgainStopsIt() throws {

@@ -1,10 +1,12 @@
 import Foundation
 
-enum Instrument: String, CaseIterable, Sendable {
+enum Instrument: String, CaseIterable, Codable, Identifiable, Sendable {
     case synth
     case musicBox
     case organ
     case guitar
+
+    var id: Self { self }
 
     var title: String {
         switch self {

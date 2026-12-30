@@ -54,6 +54,20 @@ final class InstrumentTests: XCTestCase {
         XCTAssertEqual(Chart(song: song, difficulty: .hard).notes, Chart(song: Song.library[0], difficulty: .hard).notes)
     }
 
+    func testAChosenInstrumentReplacesTheSongsOwn() throws {
+        let song = Song.library[0]
+        XCTAssertEqual(song.voiced(by: nil), song)
+        XCTAssertEqual(song.voiced(by: .guitar).instrument, .guitar)
+        XCTAssertEqual(song.voiced(by: .guitar).id, song.id)
+        var settings = GameSettings()
+        XCTAssertNil(settings.melody)
+        settings.melody = .musicBox
+        let data = try JSONEncoder().encode(settings)
+        XCTAssertEqual(try JSONDecoder().decode(GameSettings.self, from: data).melody, .musicBox)
+        let unknown = try JSONDecoder().decode(GameSettings.self, from: Data(#"{"melody":"trumpet"}"#.utf8))
+        XCTAssertNil(unknown.melody)
+    }
+
     func testCopiesKeepTheInstrument() throws {
         let song = try XCTUnwrap(Song.library.first { $0.instrument == .musicBox })
         XCTAssertEqual(try XCTUnwrap(song.turbo).instrument, .musicBox)
