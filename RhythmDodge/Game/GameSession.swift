@@ -36,6 +36,7 @@ final class GameSession {
     @ObservationIgnored let target: FriendTarget?
     @ObservationIgnored let watching: Watching?
     @ObservationIgnored let reachedBefore: Double?
+    @ObservationIgnored let feverSpot: Double?
     @ObservationIgnored private(set) var inputs: [PlayedInput] = []
     @ObservationIgnored private var replayedInputs: [PlayedInput]
     @ObservationIgnored private(set) var mistakes: [TimeInterval] = []
@@ -75,6 +76,9 @@ final class GameSession {
     ) {
         self.watching = watching
         self.reachedBefore = reachedBefore
+        feverSpot = rules.savesFever && endlessBest == nil && chart.duration > 0
+            ? FeverSpot.bestStart(in: chart, from: startTime).map { $0 / chart.duration }
+            : nil
         self.replayedInputs = replayedInputs
         self.mistakesAhead = mistakesAhead
         self.window = window

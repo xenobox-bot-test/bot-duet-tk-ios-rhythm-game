@@ -44,6 +44,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var feverCharge = 0
     private(set) var feverEnd: TimeInterval?
     private(set) var fevers = 0
+    private(set) var feverPoints = 0
 
     init(rules: GameRules = GameRules()) {
         self.rules = rules
@@ -222,7 +223,12 @@ struct ScoreBoard: Equatable, Sendable {
     }
 
     private mutating func addScore(_ points: Int, at time: TimeInterval) {
-        score += points * (isFever(at: time) ? Self.feverBonus : 1)
+        guard isFever(at: time) else {
+            score += points
+            return
+        }
+        score += points * Self.feverBonus
+        feverPoints += points * (Self.feverBonus - 1)
     }
 
     private mutating func chargeFever(by amount: Int, at time: TimeInterval) {
