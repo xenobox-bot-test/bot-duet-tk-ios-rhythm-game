@@ -12,6 +12,7 @@ protocol GameFeedback: AnyObject {
     func play(_ event: GameEvent)
     func beat()
     func warn(in lane: Lane)
+    func hush()
     func apply(_ settings: GameSettings)
 }
 
@@ -34,6 +35,7 @@ final class LiveFeedback: GameFeedback {
     var onInterruption: (() -> Void)?
 
     private var settings: GameSettings
+    private var isHushed = false
     private let synthesizer: SongSynthesizer
     private let watcher = AudioInterruptionWatcher()
     private let engine = AVAudioEngine()
@@ -195,16 +197,21 @@ final class LiveFeedback: GameFeedback {
         warnings.scheduleBuffer(buffer, at: nil, options: .interrupts)
     }
 
+    func hush() {
+        isHushed = true
+        setVolumes()
+    }
+
     func apply(_ settings: GameSettings) {
         self.settings = settings
         setVolumes()
     }
 
     private func setVolumes() {
-        music.volume = settings.musicVolume
+        music.volume = isHushed ? 0 : settings.musicVolume
         effects.volume = settings.effectsVolume
         warnings.volume = settings.effectsVolume
-        ticks.volume = settings.effectsVolume
+        ticks.volume = isHushed ? 0 : settings.effectsVolume
     }
 
     private func handle(_ interruption: AudioInterruption) {

@@ -9,6 +9,7 @@ final class AppFlow {
         case playing(GameSession)
         case practice(Practice)
         case calibration(Calibration)
+        case innerBeat(InnerBeatTest)
         case result(GameResult)
         case course(CourseRun)
         case duel(Duel)
@@ -814,6 +815,27 @@ final class AppFlow {
         )
     }
 
+    func startInnerBeat() {
+        stopCurrentGame()
+        let song = Song.library[0]
+        screen = .innerBeat(
+            InnerBeatTest { [unowned self] in
+                self.makeSession(
+                    chart: InnerBeat.chart(for: song),
+                    song: song,
+                    autoPlays: false,
+                    neverFails: true,
+                    window: Calibration.window,
+                    silentFrom: InnerBeat.silentStart(for: song)
+                )
+            } onScore: { [unowned self] score in
+                let isBest = self.stats.add(score)
+                self.statsStore.save(self.stats)
+                return isBest
+            }
+        )
+    }
+
     func adapt(to output: AudioOutput) {
         if settings.audioOutput != output {
             settings.use(output)
@@ -1335,7 +1357,8 @@ final class AppFlow {
         target: FriendTarget? = nil,
         watching: Watching? = nil,
         reachedBefore: Double? = nil,
-        ghost: GhostPath? = nil
+        ghost: GhostPath? = nil,
+        silentFrom: TimeInterval? = nil
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -1354,7 +1377,8 @@ final class AppFlow {
             target: target,
             watching: watching,
             reachedBefore: reachedBefore,
-            ghost: ghost
+            ghost: ghost,
+            silentFrom: silentFrom
         )
     }
 
@@ -1372,6 +1396,7 @@ final class AppFlow {
         case .playing(let session): session
         case .practice(let practice): practice.session
         case .calibration(let calibration): calibration.session
+        case .innerBeat(let test): test.session
         case .select, .result, .course, .duel: nil
         }
     }

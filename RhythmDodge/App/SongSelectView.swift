@@ -316,10 +316,26 @@ struct SongSelectView: View {
                     flow.startEndless()
                 }
                 .accessibilityIdentifier("endless")
-                ModeButton(title: "이름으로 만드는 곡", detail: "단어 하나로 나만의 곡 만들기", icon: "character.cursor.ibeam") {
-                    showsWordSong = true
+                HStack(spacing: 12) {
+                    ModeButton(
+                        title: "단어 곡",
+                        detail: "나만의 곡 만들기",
+                        icon: "character.cursor.ibeam",
+                        isCompact: true
+                    ) {
+                        showsWordSong = true
+                    }
+                    .accessibilityIdentifier("word-song")
+                    ModeButton(
+                        title: InnerBeat.title,
+                        detail: flow.stats.bestInnerBeat.map { "최고 \($0)ms 차이" } ?? "음악 없이 박자 지키기",
+                        icon: "metronome.fill",
+                        isCompact: true
+                    ) {
+                        flow.startInnerBeat()
+                    }
+                    .accessibilityIdentifier("inner-beat")
                 }
-                .accessibilityIdentifier("word-song")
             }
 
             TimelineView(.everyMinute) { context in
@@ -473,11 +489,12 @@ private struct ModeButton: View {
     let title: String
     let detail: String
     let icon: String
+    var isCompact = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
+            HStack(spacing: isCompact ? 8 : 14) {
                 Image(systemName: icon)
                     .font(.title2)
                     .foregroundStyle(Color.accentColor)
@@ -489,9 +506,13 @@ private struct ModeButton: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                Spacer()
-                Image(systemName: "play.fill")
-                    .foregroundStyle(.secondary)
+                .lineLimit(isCompact ? 1 : nil)
+                .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
+                if !isCompact {
+                    Image(systemName: "play.fill")
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(16)
             .background(Color.white.opacity(0.06), in: .rect(cornerRadius: 14))

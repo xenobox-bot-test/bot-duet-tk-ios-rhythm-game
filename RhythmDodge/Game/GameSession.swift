@@ -27,6 +27,7 @@ final class GameSession {
     private(set) var isInterrupted = false
     private(set) var intro: Intro?
     private(set) var countInNumber: Int?
+    private(set) var isSilent = false
 
     @ObservationIgnored let chart: Chart
     @ObservationIgnored let hue: Double
@@ -39,6 +40,7 @@ final class GameSession {
     @ObservationIgnored let watching: Watching?
     @ObservationIgnored let viewRate: Double
     @ObservationIgnored let earliestStart: TimeInterval
+    @ObservationIgnored private let silentFrom: TimeInterval?
     @ObservationIgnored let reachedBefore: Double?
     @ObservationIgnored private let ghost: GhostPath?
     @ObservationIgnored let feverSpot: Double?
@@ -81,8 +83,10 @@ final class GameSession {
         replayedInputs: [PlayedInput] = [],
         mistakesAhead: [TimeInterval] = [],
         viewRate: Double = 1,
-        earliestStart: TimeInterval? = nil
+        earliestStart: TimeInterval? = nil,
+        silentFrom: TimeInterval? = nil
     ) {
+        self.silentFrom = silentFrom
         self.viewRate = viewRate
         self.earliestStart = earliestStart ?? startTime
         self.watching = watching
@@ -282,7 +286,11 @@ final class GameSession {
         events += replayInputs(until: time)
         events += engine.advance(to: time)
         publish(events)
-        if beats.reachesNewBeat(at: engine.time), engine.phase == .playing {
+        if !isSilent, let silentFrom, engine.time >= silentFrom {
+            isSilent = true
+            feedback?.hush()
+        }
+        if beats.reachesNewBeat(at: engine.time), engine.phase == .playing, !isSilent {
             feedback?.beat()
         }
         if engine.phase == .playing, alarm.warns(at: engine.time, in: engine.lane) {

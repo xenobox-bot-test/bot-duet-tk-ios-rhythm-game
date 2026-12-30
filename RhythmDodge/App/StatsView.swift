@@ -161,6 +161,22 @@ struct StatsView: View {
                     Text("곡마다 최근 \(SongTrend.limit)판까지 넣어 계산해요.")
                 }
             }
+            if let rhythm = stats.dayRhythm {
+                Section {
+                    ForEach(rhythm.parts) { part in
+                        row(
+                            "\(part.part.title) \(part.part.hours)",
+                            part.accuracy.formatted(.percent.precision(.fractionLength(1))),
+                            icon: part.part.icon
+                        )
+                        .accessibilityIdentifier("day-part-\(part.part.rawValue)")
+                    }
+                } header: {
+                    Text(rhythm.text)
+                } footer: {
+                    Text("시간대마다의 평균 정확도예요. \(DayPart.shownPlays)판 이상 한 시간대만 나와요.")
+                }
+            }
             Section {
                 row("최대 콤보", stats.bestCombo.formatted(), icon: "flame.fill")
                 row("Perfect", "\(stats.perfects.formatted())개", icon: "star.fill")

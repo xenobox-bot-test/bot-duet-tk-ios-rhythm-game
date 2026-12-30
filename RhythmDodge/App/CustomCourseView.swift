@@ -3,6 +3,7 @@ import SwiftUI
 struct CustomCourseView: View {
     @State private var songIDs: [String]
     @State private var name: String
+    @State private var pasteResult = "친구가 보낸 코스 글을 복사한 뒤 눌러 보세요"
     private let onSave: ([String], String) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -21,6 +22,30 @@ struct CustomCourseView: View {
                     .accessibilityIdentifier("custom-name")
             } header: {
                 Text("이름")
+            }
+            Section("친구와 나누기") {
+                if let course = CustomCourse.course(with: songIDs, name: name) {
+                    ShareLink(item: CourseInvite.text(for: course)) {
+                        Label("이 코스 보내기", systemImage: "square.and.arrow.up")
+                    }
+                    .accessibilityIdentifier("share-course")
+                }
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("친구 코스 붙여넣기")
+                        Text(pasteResult)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    PasteButton(payloadType: String.self) { @Sendable texts in
+                        Task { @MainActor in
+                            use(pasted: texts)
+                        }
+                    }
+                    .labelStyle(.iconOnly)
+                    .accessibilityIdentifier("paste-course")
+                }
             }
             Section {
                 ForEach(Song.library) { song in
@@ -46,6 +71,16 @@ struct CustomCourseView: View {
                 .accessibilityIdentifier("custom-save")
             }
         }
+    }
+
+    private func use(pasted texts: [String]) {
+        guard let course = texts.lazy.compactMap(CourseInvite.course(in:)).first else {
+            pasteResult = "이 글에는 코스가 없어요"
+            return
+        }
+        songIDs = course.songIDs
+        name = course.title == CustomCourse.defaultTitle ? "" : course.title
+        pasteResult = CourseInvite.savedText(for: course)
     }
 
     private func row(for song: Song) -> some View {

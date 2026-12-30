@@ -68,6 +68,15 @@ struct RootView: View {
                     onApply: { flow.applyCalibration() },
                     onQuit: { flow.showSelection() }
                 )
+            case .innerBeat(let test):
+                InnerBeatView(
+                    test: test,
+                    settings: $flow.settings,
+                    skin: flow.skin,
+                    tint: flow.tint,
+                    best: flow.stats.bestInnerBeat,
+                    onQuit: { flow.showSelection() }
+                )
             case .result(let result):
                 ResultView(
                     result: result,
