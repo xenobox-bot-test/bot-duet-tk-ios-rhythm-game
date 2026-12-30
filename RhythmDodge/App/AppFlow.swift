@@ -522,6 +522,10 @@ final class AppFlow {
         PlayerLevel(stats: stats)
     }
 
+    var playerTitle: PlayerTitle {
+        PlayerTitle(level: level, achievements: achievements, chosen: settings.chosenTitle)
+    }
+
     var achievements: [Achievement] {
         Achievement.earned(with: stats, progress)
     }

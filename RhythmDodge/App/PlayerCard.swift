@@ -25,7 +25,7 @@ struct PlayerCard: View {
             Text("레벨 \(summary.level.number)")
                 .font(.system(size: 52, weight: .black, design: .rounded))
                 .foregroundStyle(color)
-            Text(summary.level.title)
+            Text(summary.title.name)
                 .font(.title3.bold())
             Spacer()
             VStack(spacing: 10) {

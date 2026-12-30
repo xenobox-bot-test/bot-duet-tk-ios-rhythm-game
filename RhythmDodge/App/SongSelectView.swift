@@ -80,7 +80,8 @@ struct SongSelectView: View {
                 onMemo: { flow.save(memo: $1, for: $0) },
                 onPractice: { chosenPart = $0 },
                 settings: flow.settings,
-                weeklyGoal: $flow.settings.weeklyGoal
+                weeklyGoal: $flow.settings.weeklyGoal,
+                chosenTitle: $flow.settings.chosenTitle
             )
         }
         .sheet(isPresented: $showsSettings, onDismiss: startChosenPractice) {
@@ -189,7 +190,7 @@ struct SongSelectView: View {
                     .accessibilityIdentifier("tagline")
                 }
                 if !flow.isNewcomer {
-                    LevelRow(level: flow.level)
+                    LevelRow(title: flow.playerTitle)
                 }
             }
 
@@ -484,18 +485,18 @@ private struct ModeButton: View {
 }
 
 private struct LevelRow: View {
-    let level: PlayerLevel
+    let title: PlayerTitle
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(level.text)
+            Text(title.text)
                 .font(.subheadline.bold())
                 .foregroundStyle(Color.accentColor)
                 .fixedSize()
-            ProgressView(value: level.progress)
+            ProgressView(value: title.level.progress)
         }
         .accessibilityElement()
-        .accessibilityLabel(level.spokenText)
+        .accessibilityLabel(title.spokenText)
         .accessibilityIdentifier("level")
     }
 }

@@ -13,6 +13,7 @@ struct StatsView: View {
     let onPractice: (PracticePart) -> Void
     let settings: GameSettings
     @Binding var weeklyGoal: WeeklyGoal
+    @Binding var chosenTitle: String?
     @State private var card: Image?
     @State private var pasteResult = "친구가 공유한 결과 글을 복사한 뒤 눌러 보세요"
     @Environment(\.dismiss) private var dismiss
@@ -47,9 +48,10 @@ struct StatsView: View {
     private var list: some View {
         List {
             let level = PlayerLevel(stats: stats)
+            let title = PlayerSummary(stats: stats, progress: progress, chosenTitle: chosenTitle).title
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(level.text)
+                    Text(title.text)
                         .font(.headline)
                     ProgressView(value: level.progress)
                         .accessibilityHidden(true)
@@ -60,9 +62,16 @@ struct StatsView: View {
                 .padding(.vertical, 4)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("stats-level")
+                Picker("칭호", selection: $chosenTitle) {
+                    Text("레벨에 맞게").tag(String?.none)
+                    ForEach(title.choices, id: \.self) { choice in
+                        Text(choice).tag(String?.some(choice))
+                    }
+                }
+                .accessibilityIdentifier("player-title")
                 shareLink
             } footer: {
-                Text("Perfect 1, 클리어 30, 풀콤보 50, 피버 20, 미션 \(PlayerLevel.missionReward)(하루 미션을 모두 끝내면 \(PlayerLevel.missionBonus) 더), 아슬아슬하게 피하기 2씩 경험치가 쌓여요.")
+                Text("Perfect 1, 클리어 30, 풀콤보 50, 피버 20, 미션 \(PlayerLevel.missionReward)(하루 미션을 모두 끝내면 \(PlayerLevel.missionBonus) 더), 아슬아슬하게 피하기 2씩 경험치가 쌓여요. 업적을 얻으면 그 이름을 칭호로 쓸 수 있어요.")
             }
             Section {
                 row("플레이한 판", "\(stats.plays.formatted())판", icon: "play.fill")
@@ -250,13 +259,13 @@ struct StatsView: View {
 
     @ViewBuilder
     private var shareLink: some View {
-        let summary = PlayerSummary(stats: stats, progress: progress)
+        let summary = PlayerSummary(stats: stats, progress: progress, chosenTitle: chosenTitle)
         Group {
             if let card {
                 ShareLink(
                     item: card,
                     message: Text(summary.shareText),
-                    preview: SharePreview(summary.level.text, image: card)
+                    preview: SharePreview(summary.title.text, image: card)
                 ) {
                     shareLabel
                 }
@@ -267,10 +276,8 @@ struct StatsView: View {
             }
         }
         .accessibilityIdentifier("share-player")
-        .task {
-            if card == nil {
-                card = PlayerCard.image(for: summary, skin: skin, tint: tint).map { Image(uiImage: $0) }
-            }
+        .task(id: chosenTitle) {
+            card = PlayerCard.image(for: summary, skin: skin, tint: tint).map { Image(uiImage: $0) }
         }
     }
 
