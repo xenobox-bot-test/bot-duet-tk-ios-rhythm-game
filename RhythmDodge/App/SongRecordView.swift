@@ -40,7 +40,7 @@ struct SongRecordView: View {
                 Label("지금까지 \(plays.formatted())번 했어요", systemImage: "play.fill")
                     .accessibilityIdentifier("song-plays")
             }
-            Label("멜로디는 \(record.song.instrument.title) 소리예요", systemImage: "music.note")
+            Label("멜로디는 \((settings.melody ?? record.song.instrument).title) 소리예요", systemImage: "music.note")
                 .accessibilityIdentifier("song-instrument")
             Label("길이는 \(record.song.lengthText), 빠르기는 \(record.song.tempoText)", systemImage: "metronome")
                 .accessibilityIdentifier("song-length")
