@@ -30,6 +30,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var noteSpeed = NoteSpeed.normal
     var showsTimingBar = true
     var showsBeatLines = true
+    var showsTimingRing = false
     var countsIn = true
     var slidesToDodge = false
     var savesFever = false
@@ -150,6 +151,7 @@ extension GameSettings {
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
         noteShape = (try? values.decodeIfPresent(NoteShape.self, forKey: .noteShape)) ?? noteShape
         playerSize = (try? values.decodeIfPresent(PlayerSize.self, forKey: .playerSize)) ?? playerSize
+        showsTimingRing = try values.decodeIfPresent(Bool.self, forKey: .showsTimingRing) ?? showsTimingRing
         melody = (try? values.decodeIfPresent(Instrument.self, forKey: .melody)) ?? melody
         moveTrail = (try? values.decodeIfPresent(MoveTrail.self, forKey: .moveTrail)) ?? moveTrail
         hitEffect = (try? values.decodeIfPresent(HitEffect.self, forKey: .hitEffect)) ?? hitEffect
