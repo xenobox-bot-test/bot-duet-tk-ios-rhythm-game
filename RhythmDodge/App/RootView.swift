@@ -54,6 +54,7 @@ struct RootView: View {
                     skin: flow.skin,
                     tint: flow.tint,
                     onStart: { flow.startFirstSong() },
+                    onReturn: { flow.restart() },
                     onQuit: { flow.showSelection() }
                 )
             case .calibration(let calibration):
@@ -81,6 +82,7 @@ struct RootView: View {
                     onPracticeSection: { flow.startSection(at: $0) },
                     onRepeatPart: { flow.repeatPart() },
                     onPracticeLane: { flow.practiceWeakLane() },
+                    onPracticeObstacle: { flow.practiceHardestObstacle() },
                     onPlayWholeSong: { flow.startWholeSong() },
                     memo: flow.memo(for: result.song),
                     onMemo: result.canKeepMemo ? { flow.save(memo: $0, for: result.song) } : nil

@@ -747,11 +747,18 @@ final class AppFlow {
         progressStore.save(tint)
     }
 
-    func startPractice(of guide: NoteGuide? = nil, autoPlays: Bool = false) {
+    func practiceHardestObstacle(autoPlays: Bool = false) {
+        guard case .result(let result) = screen, let trouble = result.practiceObstacle else {
+            return
+        }
+        startPractice(of: trouble.guide, returnsTo: result.song, autoPlays: autoPlays)
+    }
+
+    func startPractice(of guide: NoteGuide? = nil, returnsTo: Song? = nil, autoPlays: Bool = false) {
         stopCurrentGame()
         let song = Song.library[0]
         screen = .practice(
-            Practice(guide: guide) { [unowned self] chart in
+            Practice(guide: guide, returnsTo: returnsTo) { [unowned self] chart in
                 self.makeSession(chart: chart, song: song, autoPlays: autoPlays)
             }
         )

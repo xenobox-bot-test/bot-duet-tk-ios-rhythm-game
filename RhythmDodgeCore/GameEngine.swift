@@ -217,7 +217,7 @@ private extension GameEngine {
                 board.recordBlockedObstacle()
                 events.append(.obstacleBlocked(note))
             } else {
-                board.recordObstacleHit()
+                board.recordObstacleHit(NoteGuide(hitting: note, in: chart))
                 events.append(.obstacleHit(note))
             }
         case .passObstacle(let index, let end):
