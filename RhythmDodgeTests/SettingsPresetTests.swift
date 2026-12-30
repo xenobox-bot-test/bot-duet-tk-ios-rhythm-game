@@ -52,4 +52,43 @@ final class SettingsPresetTests: XCTestCase {
         XCTAssertTrue(expert.showsBigCombo)
         XCTAssertFalse(expert.judgesStrictly)
     }
+
+    func testMySettingsComeBackWithoutTouchingPersonalParts() throws {
+        let name = "my-settings-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = SettingsStore(defaults: defaults)
+        XCTAssertNil(store.mine)
+        var liked = GameSettings()
+        liked.noteSpeed = .fastest
+        liked.showsTimingRing = true
+        liked.setInputOffset(milliseconds: 30)
+        store.save(mine: liked)
+        var current = SettingsPreset.easygoing.applied(to: GameSettings())
+        current.setInputOffset(milliseconds: -20)
+        current.remindsDaily = true
+        let changed = current.applying(try XCTUnwrap(store.mine))
+        XCTAssertEqual(changed.noteSpeed, .fastest)
+        XCTAssertTrue(changed.showsTimingRing)
+        XCTAssertFalse(changed.ticksOnBeats)
+        XCTAssertEqual(changed.inputOffsetMilliseconds, -20)
+        XCTAssertTrue(changed.remindsDaily)
+        XCTAssertEqual(store.load(), GameSettings())
+    }
+
+    func testMySettingsMoveToANewPhone() throws {
+        let name = "my-settings-\(UUID().uuidString)"
+        let old = try XCTUnwrap(UserDefaults(suiteName: name))
+        let new = try XCTUnwrap(UserDefaults(suiteName: "\(name)-new"))
+        defer {
+            old.removePersistentDomain(forName: name)
+            new.removePersistentDomain(forName: "\(name)-new")
+        }
+        var liked = GameSettings()
+        liked.noteSize = .large
+        SettingsStore(defaults: old).save(mine: liked)
+        let data = try XCTUnwrap(Backup(defaults: old).data)
+        try XCTUnwrap(Backup(data: data)).restore(to: new)
+        XCTAssertEqual(SettingsStore(defaults: new).mine, liked)
+    }
 }

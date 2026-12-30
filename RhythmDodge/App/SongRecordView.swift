@@ -8,10 +8,13 @@ struct SongRecordView: View {
     let onRival: (Song, Difficulty, Int?) -> Void
     let onMemo: (String) -> Void
     let onPractice: (PracticePart) -> Void
+    let hasRecords: Bool
+    let onForget: () -> Void
     let hasReplay: (Song, Difficulty) -> Bool
     let onReplay: (Song, Difficulty) -> Void
     let settings: GameSettings
     @State private var memo: String
+    @State private var asksToForget = false
     @State private var practiceRate = 1.0
 
     init(
@@ -23,6 +26,8 @@ struct SongRecordView: View {
         memo: String,
         onMemo: @escaping (String) -> Void,
         onPractice: @escaping (PracticePart) -> Void,
+        hasRecords: Bool,
+        onForget: @escaping () -> Void,
         hasReplay: @escaping (Song, Difficulty) -> Bool,
         onReplay: @escaping (Song, Difficulty) -> Void,
         settings: GameSettings
@@ -34,6 +39,8 @@ struct SongRecordView: View {
         self.onRival = onRival
         self.onMemo = onMemo
         self.onPractice = onPractice
+        self.hasRecords = hasRecords
+        self.onForget = onForget
         self.hasReplay = hasReplay
         self.onReplay = onReplay
         self.settings = settings
@@ -74,10 +81,33 @@ struct SongRecordView: View {
             ForEach(record.turboLevels) { level in
                 section("터보 · \(level.title)", for: level, of: record.song.turbo ?? record.song)
             }
+            if hasRecords {
+                forgetSection
+            }
         }
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(record.song.title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var forgetSection: some View {
+        Section {
+            Button("이 곡의 기록 지우기", role: .destructive) {
+                asksToForget = true
+            }
+            .accessibilityIdentifier("forget-song")
+            .confirmationDialog(
+                "\(record.song.title)의 기록을 지울까요?",
+                isPresented: $asksToForget,
+                titleVisibility: .visible
+            ) {
+                Button("지우기", role: .destructive, action: onForget)
+            } message: {
+                Text("되돌릴 수 없어요.")
+            }
+        } footer: {
+            Text("모든 난이도의 점수, 등급, 풀콤보, 다시 보기를 지우고 처음부터 도전해요. 레벨, 업적, 메모, 친구 점수는 그대로 남아요.")
+        }
     }
 
     private func section(_ title: String, for level: SongRecord.Level, of song: Song) -> some View {

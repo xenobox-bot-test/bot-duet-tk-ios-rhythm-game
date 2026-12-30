@@ -80,6 +80,8 @@ struct SongSelectView: View {
                 memo: { flow.memo(for: $0) },
                 onMemo: { flow.save(memo: $1, for: $0) },
                 onPractice: { chosenPart = $0 },
+                hasRecords: { flow.hasRecords(of: $0) },
+                onForget: { flow.forgetRecords(of: $0) },
                 hasReplay: { flow.bestRun(of: $0, $1) != nil },
                 onReplay: { song, difficulty in
                     startsReplay = { flow.watchBest(of: song, difficulty) }
