@@ -176,6 +176,9 @@ struct StatsView: View {
                 row("끝낸 미션", "\(stats.missions.formatted())개", icon: "checklist")
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
+                if let record = stats.computerRecord {
+                    row("컴퓨터와 겨루기", record, icon: "cpu")
+                }
             }
             obstacles
             recentPlays

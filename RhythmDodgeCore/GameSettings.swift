@@ -22,6 +22,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     static let offsetStep = 5
     static let volumeRange = 10...100
     static let volumeStep = 10
+    static let sidePan: Float = 0.8
 
     var playsMusic = true
     var playsEffects = true
@@ -29,6 +30,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var vibratesOnBeats = false
     var ticksOnBeats = false
     var warnsBySound = false
+    var pansByLane = false
     var hitSound = HitSound.bell
     var melody: Instrument?
     var noteSpeed = NoteSpeed.normal
@@ -83,6 +85,17 @@ struct GameSettings: Codable, Equatable, Sendable {
 
     var effectsVolume: Float {
         playsEffects ? Float(effectsPercent) / 100 : 0
+    }
+
+    func pan(for lane: Lane) -> Float {
+        guard pansByLane else {
+            return 0
+        }
+        return switch lane {
+        case .left: -Self.sidePan
+        case .center: 0
+        case .right: Self.sidePan
+        }
     }
 
     mutating func setMusic(percent: Int) {
@@ -148,6 +161,7 @@ extension GameSettings {
         vibratesOnBeats = try values.decodeIfPresent(Bool.self, forKey: .vibratesOnBeats) ?? vibratesOnBeats
         ticksOnBeats = try values.decodeIfPresent(Bool.self, forKey: .ticksOnBeats) ?? ticksOnBeats
         warnsBySound = try values.decodeIfPresent(Bool.self, forKey: .warnsBySound) ?? warnsBySound
+        pansByLane = try values.decodeIfPresent(Bool.self, forKey: .pansByLane) ?? pansByLane
         hitSound = (try? values.decodeIfPresent(HitSound.self, forKey: .hitSound)) ?? hitSound
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
         showsTimingBar = try values.decodeIfPresent(Bool.self, forKey: .showsTimingBar) ?? showsTimingBar

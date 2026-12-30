@@ -122,6 +122,12 @@ struct ResultView: View {
                     .foregroundStyle(result.board.score > target.score ? Color.yellow : .secondary)
                     .accessibilityIdentifier("friend-result")
             }
+            if let record = result.computerRecord {
+                Text("컴퓨터와 지금까지 \(record)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("computer-record")
+            }
             if let rival = result.strongerRival {
                 sectionButton("\(rival.rawValue)등급 컴퓨터에 도전", icon: "cpu", action: onRaceStronger)
                     .accessibilityIdentifier("race-stronger")

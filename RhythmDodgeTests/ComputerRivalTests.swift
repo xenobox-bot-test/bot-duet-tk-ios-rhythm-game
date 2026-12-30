@@ -121,6 +121,7 @@ final class ComputerRivalTests: XCTestCase {
             XCTAssertGreaterThan(won.board.score, score)
             XCTAssertEqual(won.target?.score, score)
             XCTAssertEqual(won.strongerRival, .b)
+            XCTAssertEqual(won.computerRecord, "1승 0패")
             XCTAssertEqual(store.best(for: flow.song, difficulty: flow.difficulty), won.board.score)
             flow.raceStronger()
             let next = try session(in: flow)
@@ -135,6 +136,8 @@ final class ComputerRivalTests: XCTestCase {
             flow.finish(cleared: false)
             let lost = try result(in: flow)
             XCTAssertNil(lost.strongerRival)
+            XCTAssertEqual(lost.computerRecord, "0승 1패")
+            XCTAssertEqual(flow.stats.computerWins, 0)
             XCTAssertEqual(lost.target?.score, score)
             flow.raceStronger()
             XCTAssertEqual(try result(in: flow), lost)
@@ -151,7 +154,26 @@ final class ComputerRivalTests: XCTestCase {
             XCTAssertNotNil(try session(in: flow).target)
             flow.finish(cleared: true)
             XCTAssertNotNil(try result(in: flow).target)
+            XCTAssertNil(try result(in: flow).computerRecord)
+            XCTAssertNil(flow.stats.computerRecord)
         }
+    }
+
+    func testTenWinsEarnAnAchievement() {
+        var stats = PlayerStats()
+        var result = GameResult(song: Song.library[0], difficulty: .easy, cleared: true, board: ScoreBoard())
+        stats.add(result, seconds: 1)
+        XCTAssertNil(stats.computerRecord)
+        result.beatsComputer = true
+        for _ in 1..<Achievement.computer.target {
+            stats.add(result, seconds: 1)
+        }
+        XCTAssertFalse(Achievement.earned(with: stats, PlayerProgress()).contains(.computer))
+        stats.add(result, seconds: 1)
+        XCTAssertTrue(Achievement.earned(with: stats, PlayerProgress()).contains(.computer))
+        result.beatsComputer = false
+        stats.add(result, seconds: 1)
+        XCTAssertEqual(stats.computerRecord, "10승 1패")
     }
 
     func testPracticeAfterARaceIsAlone() throws {

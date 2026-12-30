@@ -17,7 +17,7 @@ private final class FeedbackSpy: GameFeedback {
     func stop() { calls.append("stop") }
     func play(_ event: GameEvent) { events.append(event) }
     func beat() { beats += 1 }
-    func warn() { warnings += 1 }
+    func warn(in lane: Lane) { warnings += 1 }
     func apply(_ settings: GameSettings) { applied.append(settings) }
 }
 

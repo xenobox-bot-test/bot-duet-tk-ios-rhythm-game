@@ -20,7 +20,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
     }
 
     case music, effects, haptics, speed, mirror, neverFails, endsOnMistake, strict, hidden, shuffled, rankTarget, reminder
-    case hitSound, volume, instrument, beatHaptics, ticks, warning
+    case hitSound, volume, instrument, beatHaptics, ticks, warning, lanePan
     case timingBar, countIn, beatLines, timingRing, ghost, hiddenScore, bigCombo, backdrop, noteColors, offbeats
     case noteLook, hitEffect, judgementText, hitLine, playSide, calm
     case slide, fever, repeatPart
@@ -33,7 +33,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .music, .effects, .haptics, .speed, .mirror, .neverFails, .endsOnMistake, .strict, .hidden, .shuffled,
              .rankTarget, .reminder:
             .first
-        case .hitSound, .volume, .instrument, .beatHaptics, .ticks, .warning:
+        case .hitSound, .volume, .instrument, .beatHaptics, .ticks, .warning, .lanePan:
             .sound
         case .timingBar, .countIn, .beatLines, .timingRing, .ghost, .hiddenScore, .bigCombo, .backdrop, .noteColors,
              .offbeats, .noteLook, .hitEffect, .judgementText, .hitLine, .playSide, .calm:
@@ -65,6 +65,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .beatHaptics: "박자마다 진동"
         case .ticks: "박자마다 똑딱 소리"
         case .warning: "장애물을 소리로 알리기"
+        case .lanePan: "레인 쪽에서 들리는 소리"
         case .timingBar: "타이밍 막대"
         case .countIn: "시작할 때 박자 세기"
         case .beatLines: "박자 선"
@@ -104,6 +105,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .instrument: "신시사이저 오르골 오르간 기타"
         case .ticks: "메트로놈"
         case .warning: "경고 피하기"
+        case .lanePan: "왼쪽 오른쪽 입체 방향"
         case .timingBar, .timingRing: "빠름 느림 언제"
         case .countIn: "준비 카운트"
         case .ghost: "친구 고스트"
@@ -136,6 +138,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .beatHaptics: \.vibratesOnBeats
         case .ticks: \.ticksOnBeats
         case .warning: \.warnsBySound
+        case .lanePan: \.pansByLane
         case .timingBar: \.showsTimingBar
         case .countIn: \.countsIn
         case .beatLines: \.showsBeatLines

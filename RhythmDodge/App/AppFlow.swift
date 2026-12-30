@@ -904,6 +904,7 @@ final class AppFlow {
         if let computer = current.computer {
             result.target = session.target
             result.strongerRival = cleared ? computer.stronger(after: session.board.score) : nil
+            result.beatsComputer = cleared && session.board.score > computer.run.score
         }
         let before = (stats: stats, progress: progress)
         guard !session.neverFails else {
@@ -944,6 +945,7 @@ final class AppFlow {
             refreshReminders()
         }
         recordStats(&result, seconds: session.time, on: date)
+        result.computerRecord = result.beatsComputer == nil ? nil : stats.computerRecord
         result.unlockedSkins = recordProgress(result, dailyDate: current.streakDate)
         markAchievements(in: &result, since: before)
         show(result)
