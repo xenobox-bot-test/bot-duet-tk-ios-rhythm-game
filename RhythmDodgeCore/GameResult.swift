@@ -69,6 +69,7 @@ struct GameResult: Equatable, Sendable {
     var isSection = false
     var sectionStart: TimeInterval?
     var sectionRate = 1.0
+    var isChosenPart = false
     var cleanRuns = 0
     var survivedSeconds: Int?
     var bestSeconds = 0

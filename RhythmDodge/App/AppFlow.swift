@@ -619,6 +619,11 @@ final class AppFlow {
         play(section, autoPlays: false)
     }
 
+    func repeatPart() {
+        settings.repeatsPart = true
+        restart()
+    }
+
     func practiceWeakLane() {
         guard case .result(let result) = screen, let lane = result.practiceLane, var practice = current else {
             return
@@ -823,6 +828,7 @@ final class AppFlow {
                     rate: current.rate
                 )
             )
+            result.isChosenPart = current.sectionEnd != nil
             result.cleanRuns = cleanStreak.count
             if repeats(current), !cleanStreak.isDone {
                 play(current, autoPlays: false, attempt: attempts + 1)

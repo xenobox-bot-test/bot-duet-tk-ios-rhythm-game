@@ -200,6 +200,19 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
+    func testTheResultCanStartTheRepeat() throws {
+        try withFlow { flow, _ in
+            flow.practice(PracticePart.parts(of: Song.library[0], .easy)[1].only)
+            flow.finish(cleared: true)
+            XCTAssertTrue(try outcome(in: flow).isChosenPart)
+            flow.repeatPart()
+            XCTAssertTrue(flow.settings.repeatsPart)
+            XCTAssertEqual(try game(in: flow).intro?.detail, CleanStreak.repeatText(attempt: 1, count: 0))
+            flow.finish(cleared: true)
+            XCTAssertEqual(try game(in: flow).intro?.detail, CleanStreak.repeatText(attempt: 2, count: 0))
+        }
+    }
+
     func testOnlyAChosenPartRepeats() throws {
         try withFlow { flow, _ in
             flow.settings.repeatsPart = true
@@ -207,6 +220,7 @@ final class SectionPracticeTests: XCTestCase {
             XCTAssertNotEqual(try game(in: flow).intro?.detail, CleanStreak.repeatText(attempt: 1, count: 0))
             flow.finish(cleared: true)
             XCTAssertTrue(try outcome(in: flow).isSection)
+            XCTAssertFalse(try outcome(in: flow).isChosenPart)
         }
     }
 

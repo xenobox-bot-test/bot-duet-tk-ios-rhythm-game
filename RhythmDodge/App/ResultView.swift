@@ -13,6 +13,7 @@ struct ResultView: View {
     let onNextSong: () -> Void
     let onSelectSong: () -> Void
     let onPracticeSection: (Double) -> Void
+    let onRepeatPart: () -> Void
     let onPracticeLane: () -> Void
     let onPlayWholeSong: () -> Void
     let memo: String?
@@ -166,6 +167,11 @@ struct ResultView: View {
                         .accessibilityLabel("구간을 \(PracticeSpeed.title(for: rate)) 연습")
                         .accessibilityIdentifier("practice-section")
                     }
+                }
+                if result.isChosenPart, !settings.repeatsPart {
+                    sectionButton("세 번 이어서 성공할 때까지 반복", icon: "repeat", action: onRepeatPart)
+                        .accessibilityHint("결과 화면 없이 바로 다시 시작해요. 설정의 조작에서 끌 수 있어요")
+                        .accessibilityIdentifier("repeat-part")
                 }
             } else if result.sectionStart != nil {
                 HStack(spacing: 10) {

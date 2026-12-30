@@ -79,6 +79,7 @@ struct RootView: View {
                     onNextSong: { flow.startNextSong() },
                     onSelectSong: { flow.showSelection() },
                     onPracticeSection: { flow.startSection(at: $0) },
+                    onRepeatPart: { flow.repeatPart() },
                     onPracticeLane: { flow.practiceWeakLane() },
                     onPlayWholeSong: { flow.startWholeSong() },
                     memo: flow.memo(for: result.song),
