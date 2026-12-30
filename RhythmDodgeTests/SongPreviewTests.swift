@@ -13,6 +13,7 @@ private final class PreviewSpy: SongPreview {
         instruments.append(song.instrument)
     }
     func play(_ sound: HitSound) { calls.append(sound.rawValue) }
+    func play(_ chime: ResultChime) { calls.append("chime-\(chime.semitones.count)") }
     func stop() { calls.append("stop") }
 }
 
@@ -116,6 +117,45 @@ final class SongPreviewTests: XCTestCase {
             XCTAssertNil(flow.previewedSong)
             XCTAssertEqual(flow.song, Song.library[2])
             XCTAssertEqual(spy.calls, ["midnight-drive", "stop"])
+        }
+    }
+
+    func testTheResultPlaysAChimeUntilTheNextGame() throws {
+        try withFlow { flow, spy in
+            flow.start()
+            flow.finish(cleared: false)
+            let failed = ResultChime(rank: .failed).semitones.count
+            XCTAssertEqual(spy.calls, ["chime-\(failed)"])
+            flow.start()
+            XCTAssertEqual(spy.calls, ["chime-\(failed)", "stop"])
+        }
+    }
+
+    func testNoChimeWhenEffectsAreOff() throws {
+        try withFlow { flow, spy in
+            flow.settings.playsEffects = false
+            flow.start()
+            flow.finish(cleared: false)
+            XCTAssertEqual(spy.calls, [])
+        }
+    }
+
+    func testBetterRanksHaveLongerChimes() {
+        let ranks: [GameResult.Rank] = [.c, .b, .a, .s]
+        let chimes = ranks.map(ResultChime.init(rank:))
+        for (worse, better) in zip(chimes, chimes.dropFirst()) {
+            XCTAssertLessThan(worse.duration, better.duration)
+            XCTAssertLessThan(worse.semitones.max() ?? 0, better.semitones.max() ?? 0)
+        }
+        XCTAssertEqual(Set(GameResult.Rank.allCases.map { ResultChime(rank: $0).semitones }).count, 5)
+    }
+
+    func testTheChimeStaysWithinTheLoudestLevel() {
+        let synthesizer = SongSynthesizer(song: Song.library[0], sampleRate: 8_000)
+        for rank in GameResult.Rank.allCases {
+            let samples = ResultChime(rank: rank).samples(using: synthesizer)
+            XCTAssertGreaterThan(samples.map(abs).max() ?? 0, 0.1)
+            XCTAssertLessThanOrEqual(samples.map(abs).max() ?? 2, 1)
         }
     }
 }

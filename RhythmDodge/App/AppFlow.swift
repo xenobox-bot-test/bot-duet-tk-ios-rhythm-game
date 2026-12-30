@@ -154,6 +154,7 @@ final class AppFlow {
     @ObservationIgnored private var savedRuns: [String: SavedRun] = [:]
     @ObservationIgnored private let reminders: ReminderCenter?
     @ObservationIgnored private let preview: SongPreview?
+    @ObservationIgnored private var isChiming = false
     @ObservationIgnored private let makeFeedback: @MainActor (Song, GameSettings) -> GameFeedback?
 
     init(
@@ -280,11 +281,21 @@ final class AppFlow {
     }
 
     func stopPreview() {
-        guard previewedSong != nil else {
+        guard previewedSong != nil || isChiming else {
             return
         }
         previewedSong = nil
+        isChiming = false
         preview?.stop()
+    }
+
+    private func chime(for result: GameResult) {
+        guard settings.playsEffects, let preview else {
+            return
+        }
+        isChiming = true
+        preview.volume = settings.effectsVolume
+        preview.play(ResultChime(rank: result.rank))
     }
 
     func start(autoPlays: Bool = false) {
@@ -880,6 +891,7 @@ final class AppFlow {
                 return
             }
             screen = .result(result)
+            chime(for: result)
             return
         }
         run.add(result)

@@ -6,6 +6,7 @@ protocol SongPreview: AnyObject {
     var volume: Float { get set }
     func play(_ song: Song)
     func play(_ sound: HitSound)
+    func play(_ chime: ResultChime)
     func stop()
 }
 
@@ -41,11 +42,18 @@ final class LiveSongPreview: SongPreview {
     }
 
     func play(_ sound: HitSound) {
+        playOnce { sound.previewSamples(using: $0) }
+    }
+
+    func play(_ chime: ResultChime) {
+        playOnce { chime.samples(using: $0) }
+    }
+
+    private func playOnce(_ makeSamples: (SongSynthesizer) -> [Float]) {
         if engine != nil {
             player.stop()
         }
-        let synthesizer = SongSynthesizer(song: Song.library[0], sampleRate: 22_050)
-        let samples = sound.previewSamples(using: synthesizer)
+        let samples = makeSamples(SongSynthesizer(song: Song.library[0], sampleRate: 22_050))
         guard let buffer = AVAudioPCMBuffer.mono(samples, format: format), startEngine() else {
             return
         }
