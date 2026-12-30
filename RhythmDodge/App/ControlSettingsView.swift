@@ -1,0 +1,24 @@
+import SwiftUI
+
+struct ControlSettingsView: View {
+    @Binding var settings: GameSettings
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("밀어서 피하기", isOn: $settings.slidesToDodge)
+                    .accessibilityIdentifier("slides-to-dodge")
+            } footer: {
+                Text("누른 손가락을 떼지 않고 옆 레인으로 밀면 플레이어가 따라 움직여요. 노트는 그대로 눌러서 쳐요. 길게 누르는 노트를 누르는 동안에는 밀어도 그 자리에 있어요.")
+            }
+            Section {
+                Toggle("피버 모아 두기", isOn: $settings.savesFever)
+                    .accessibilityIdentifier("saves-fever")
+            } footer: {
+                Text("번개 게이지가 다 차도 바로 시작하지 않아요. 누른 손가락을 위로 밀면 피버가 시작돼요. 진행 바의 번개 표시가 노트가 가장 몰린 곳이에요. 그 전에 놓치면 게이지가 줄어요. 오늘의 도전과 둘이서 겨루기에서는 평소처럼 바로 시작해요.")
+            }
+        }
+        .navigationTitle("조작")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
