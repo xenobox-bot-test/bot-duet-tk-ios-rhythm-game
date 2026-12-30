@@ -17,6 +17,7 @@ struct ResultView: View {
     let onPracticeLane: () -> Void
     let onPracticeObstacle: () -> Void
     let onPlayWholeSong: () -> Void
+    let onRaceStronger: () -> Void
     let memo: String?
     let onMemo: ((String) -> Void)?
     @State private var memoText = ""
@@ -120,6 +121,10 @@ struct ResultView: View {
                     .font(.subheadline.bold())
                     .foregroundStyle(result.board.score > target.score ? Color.yellow : .secondary)
                     .accessibilityIdentifier("friend-result")
+            }
+            if let rival = result.strongerRival {
+                sectionButton("\(rival.rawValue)등급 컴퓨터에 도전", icon: "cpu", action: onRaceStronger)
+                    .accessibilityIdentifier("race-stronger")
             }
 
             if result.suggestedDifficulty != nil || result.suggestedTurbo != nil {

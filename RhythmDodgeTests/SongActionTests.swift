@@ -4,15 +4,15 @@ import XCTest
 @MainActor
 final class SongActionTests: XCTestCase {
     func testTurboIsOfferedOnlyForClearedSongs() {
-        XCTAssertEqual(SongAction.choices(isCleared: false, isPinned: false), [.start, .demo, .pin])
-        XCTAssertEqual(SongAction.choices(isCleared: true, isPinned: true), [.start, .turbo, .demo, .unpin])
+        XCTAssertEqual(SongAction.choices(isCleared: false, isPinned: false), [.start, .race, .demo, .pin])
+        XCTAssertEqual(SongAction.choices(isCleared: true, isPinned: true), [.start, .turbo, .race, .demo, .unpin])
         XCTAssertEqual(
             SongAction.choices(isCleared: true, isPinned: false, hasBestRun: true),
-            [.start, .turbo, .demo, .best, .pin]
+            [.start, .turbo, .race, .demo, .best, .pin]
         )
         XCTAssertEqual(
             SongAction.choices(isCleared: false, isPinned: false, hasHardPart: true),
-            [.start, .demo, .hardPart, .pin]
+            [.start, .race, .demo, .hardPart, .pin]
         )
     }
 

@@ -26,6 +26,7 @@ final class AppFlow {
         var course: CourseRun?
         var duel: Duel?
         var target: FriendTarget?
+        var computer: ComputerRival?
         var isDemo = false
         var noteSeed: UInt64?
 
@@ -40,6 +41,10 @@ final class AppFlow {
 
         var isEndless: Bool {
             song.id == Endless.id
+        }
+
+        var racesComputer: Bool {
+            computer != nil && sectionStart == nil
         }
 
         var rule: DailyRule {
@@ -72,6 +77,9 @@ final class AppFlow {
             if sectionStart != nil {
                 let name = focusLane.map { "\($0.title) 레인 연습" } ?? "구간 연습"
                 return "\(name) · \(rate.formatted(.percent.precision(.fractionLength(0)))) 속도"
+            }
+            if let computer {
+                return computer.introText
             }
             let detail = rule.detail ?? "\(difficulty.title) · \(song.tempoText)"
             return noteSeed == nil ? detail : "\(detail) · 노트 섞음"
@@ -273,6 +281,9 @@ final class AppFlow {
         case .turbo:
             song = chosen
             startTurbo(chosen)
+        case .race:
+            song = chosen
+            startRace()
         case .demo:
             song = chosen
             watchDemo()
@@ -310,6 +321,23 @@ final class AppFlow {
 
     func start(autoPlays: Bool = false) {
         play(Selection(song: song, difficulty: difficulty, target: rivalTarget), autoPlays: autoPlays)
+    }
+
+    func startRace(against rank: GameResult.Rank? = nil, autoPlays: Bool = false) {
+        let computer = ComputerRival(song: song, difficulty: difficulty, rank: rank ?? bestRank(for: song) ?? .c)
+        play(
+            Selection(song: song, difficulty: difficulty, target: computer.target, computer: computer),
+            autoPlays: autoPlays
+        )
+    }
+
+    func raceStronger(autoPlays: Bool = false) {
+        guard case .result(let result) = screen, let rank = result.strongerRival else {
+            return
+        }
+        song = result.song
+        difficulty = result.difficulty
+        startRace(against: rank, autoPlays: autoPlays)
     }
 
     func rival(for song: Song, difficulty: Difficulty) -> Int? {
@@ -522,6 +550,9 @@ final class AppFlow {
     }
 
     private func ghost(for selection: Selection) -> GhostPath? {
+        if let computer = selection.computer {
+            return computer.ghost(isMirrored: settings.mirrorsLanes)
+        }
         guard settings.showsGhost, selection.noteSeed == nil else {
             return nil
         }
@@ -869,6 +900,10 @@ final class AppFlow {
         }
         if !current.isEndless, !isAutoPlaying, current.noteSeed == nil {
             store.addMistakes(at: session.mistakes, in: current.song, difficulty: current.difficulty)
+        }
+        if let computer = current.computer {
+            result.target = session.target
+            result.strongerRival = cleared ? computer.stronger(after: session.board.score) : nil
         }
         let before = (stats: stats, progress: progress)
         guard !session.neverFails else {
@@ -1242,10 +1277,10 @@ final class AppFlow {
                 window: rules.window,
                 rules: rules,
                 endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
-                target: isUnranked && selection.duel == nil ? nil : selection.target,
+                target: isUnranked && selection.duel == nil && !selection.racesComputer ? nil : selection.target,
                 watching: selection.isDemo ? .demo : nil,
                 reachedBefore: isUnranked || selection.isEndless ? nil : reachedBefore(in: selection),
-                ghost: isUnranked || autoPlays ? nil : ghost(for: selection)
+                ghost: !selection.racesComputer && (isUnranked || autoPlays) ? nil : ghost(for: selection)
             )
         )
     }
