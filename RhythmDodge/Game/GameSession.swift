@@ -41,6 +41,7 @@ final class GameSession {
     @ObservationIgnored private let ghost: GhostPath?
     @ObservationIgnored let feverSpot: Double?
     @ObservationIgnored private(set) var inputs: [PlayedInput] = []
+    @ObservationIgnored private let recordedInputs: [PlayedInput]
     @ObservationIgnored private var replayedInputs: [PlayedInput]
     @ObservationIgnored private(set) var mistakes: [TimeInterval] = []
     @ObservationIgnored private let mistakesAhead: [TimeInterval]
@@ -86,6 +87,7 @@ final class GameSession {
         feverSpot = rules.savesFever && endlessBest == nil && chart.duration > 0
             ? FeverSpot.bestStart(in: chart, from: startTime).map { $0 / chart.duration }
             : nil
+        recordedInputs = replayedInputs
         self.replayedInputs = replayedInputs
         self.mistakesAhead = mistakesAhead
         self.window = window
@@ -187,6 +189,33 @@ final class GameSession {
             replay.skip(to: time)
         }
         return replay
+    }
+
+    func continued(at rate: Double, feedback: GameFeedback?) -> GameSession? {
+        guard watching != nil, engine.phase == .playing else {
+            return nil
+        }
+        let session = GameSession(
+            chart: chart,
+            feedback: feedback,
+            window: window,
+            inputOffset: inputOffset,
+            autoPlays: autoPlayer != nil,
+            neverFails: neverFails,
+            hue: hue,
+            startTime: max(startTime, time),
+            rules: rules,
+            endlessBest: endlessBest,
+            watching: watching,
+            reachedBefore: reachedBefore,
+            replayedInputs: recordedInputs,
+            mistakesAhead: mistakesAhead,
+            viewRate: rate
+        )
+        if time > startTime {
+            session.skip(to: time)
+        }
+        return session
     }
 
     func savedRun(isMirrored: Bool, speed: NoteSpeed, noteSeed: UInt64?) -> SavedRun? {
@@ -350,6 +379,9 @@ final class GameSession {
     }
 
     private func skip(to time: TimeInterval) {
+        for move in autoPlayer?.movesDue(at: time) ?? [] {
+            _ = engine.tap(move.lane, at: move.time)
+        }
         _ = replayInputs(until: time)
         _ = engine.advance(to: time)
         board = engine.board

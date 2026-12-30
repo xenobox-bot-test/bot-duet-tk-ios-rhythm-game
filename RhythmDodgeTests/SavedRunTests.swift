@@ -140,6 +140,27 @@ final class SavedRunTests: XCTestCase {
         }
     }
 
+    func testTheBestRunCanBeWatchedSlowly() throws {
+        try withFlow { flow in
+            flow.start()
+            let played = try game(in: flow)
+            play(played, late: 0.03)
+            flow.finish(cleared: true)
+            flow.watchBest(of: flow.song, flow.difficulty)
+            let best = try game(in: flow)
+            _ = best.frame(at: 0)
+            _ = best.frame(at: 5)
+            flow.toggleSlowView()
+            let slow = try game(in: flow)
+            XCTAssertEqual(slow.watching, .best)
+            XCTAssertEqual(slow.viewRate, 0.5)
+            XCTAssertEqual(slow.time, 5, accuracy: 0.001)
+            _ = slow.frame(at: 0)
+            _ = slow.frame(at: slow.chart.duration * 2)
+            XCTAssertEqual(slow.board.score, played.board.score)
+        }
+    }
+
     func testForgettingASongClearsOnlyThatSong() throws {
         try withFlow { flow in
             let songs = [Song.library[0], Song.library[1]]

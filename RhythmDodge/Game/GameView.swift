@@ -97,7 +97,7 @@ struct GameView: View {
                 onTakeOver: onTakeOver,
                 onNextMistake: session.nextMistakeStart == nil ? nil : onNextMistake,
                 isSlow: session.viewRate < 1,
-                onToggleSpeed: session.watching == .replay ? onToggleSpeed : nil,
+                onToggleSpeed: session.watching == nil ? nil : onToggleSpeed,
                 onPause: { session.pause() }
             )
             if let intro = session.intro, session.state.phase == .running {

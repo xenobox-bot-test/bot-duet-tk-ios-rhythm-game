@@ -978,23 +978,24 @@ final class AppFlow {
         guard replayedResult != nil, case .playing(let session) = screen, let start = session.nextMistakeStart else {
             return
         }
-        continueReplay(from: start)
-    }
-
-    func toggleSlowReplay() {
-        guard replayedResult != nil, case .playing(let session) = screen, session.phase == .playing else {
-            return
-        }
-        replayRate = replayRate == 1 ? GameSession.slowViewRate : 1
-        continueReplay(from: session.time)
-    }
-
-    private func continueReplay(from time: TimeInterval) {
         stopCurrentGame()
-        guard let replay = makeReplay(from: time) else {
+        guard let replay = makeReplay(from: start) else {
             return
         }
         screen = .playing(replay)
+    }
+
+    func toggleSlowView() {
+        guard case .playing(let session) = screen, session.watching != nil, let current else {
+            return
+        }
+        let rate = session.viewRate == 1 ? GameSession.slowViewRate : 1
+        stopCurrentGame()
+        guard let continued = session.continued(at: rate, feedback: replayFeedback(for: current, at: rate)) else {
+            return
+        }
+        replayRate = rate
+        screen = .playing(continued)
     }
 
     private func makeReplay(from time: TimeInterval, introDetail: String? = nil) -> GameSession? {
@@ -1005,11 +1006,12 @@ final class AppFlow {
             from: time,
             rate: replayRate,
             intro: introDetail.map { GameSession.Intro(title: current.song.title, detail: $0) },
-            feedback: makeFeedback(
-                current.song.played(at: current.rate * replayRate).voiced(by: settings.melody),
-                settings
-            )
+            feedback: replayFeedback(for: current, at: replayRate)
         )
+    }
+
+    private func replayFeedback(for selection: Selection, at rate: Double) -> GameFeedback? {
+        makeFeedback(selection.song.played(at: selection.rate * rate).voiced(by: settings.melody), settings)
     }
 
     func leaveGame() {
