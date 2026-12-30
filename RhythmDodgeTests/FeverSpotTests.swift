@@ -8,15 +8,25 @@ final class FeverSpotTests: XCTestCase {
         return Chart(notes: notes, approachTime: 1, duration: 100)
     }
 
+    private func beats(from start: TimeInterval, count: Int, every gap: TimeInterval) -> [TimeInterval] {
+        (0..<count).map { (index: Int) -> TimeInterval in
+            start + TimeInterval(index) * gap
+        }
+    }
+
     private var busyAtForty: [TimeInterval] {
-        (0..<24).map { 1 + Double($0) } + (0..<16).map { 40 + Double($0) * 0.5 } + [70, 72, 74]
+        var times = beats(from: 1, count: 24, every: 1)
+        times += beats(from: 40, count: 16, every: 0.5)
+        times += beats(from: 70, count: 3, every: 2)
+        return times
     }
 
     func testTheBusiestPartAfterTheGaugeFillsIsChosen() {
         XCTAssertEqual(FeverSpot.bestStart(in: chart(busyAtForty)), 40)
-        let busyAtFirst = (0..<20).map { 1 + Double($0) * 0.2 } + (0..<6).map { 30 + Double($0) }
+        var busyAtFirst = beats(from: 1, count: 20, every: 0.2)
+        busyAtFirst += beats(from: 30, count: 6, every: 1)
         XCTAssertEqual(FeverSpot.bestStart(in: chart(busyAtFirst)), 30)
-        XCTAssertNil(FeverSpot.bestStart(in: chart((0..<20).map { Double($0) })))
+        XCTAssertNil(FeverSpot.bestStart(in: chart(beats(from: 0, count: 20, every: 1))))
     }
 
     func testEverySongHasASpot() {
