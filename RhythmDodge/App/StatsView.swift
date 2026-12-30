@@ -11,6 +11,8 @@ struct StatsView: View {
     let memo: (Song) -> String?
     let onMemo: (Song, String) -> Void
     let onPractice: (PracticePart) -> Void
+    let hasReplay: (Song, Difficulty) -> Bool
+    let onReplay: (Song, Difficulty) -> Void
     let settings: GameSettings
     @Binding var weeklyGoal: WeeklyGoal
     @Binding var chosenTitle: String?
@@ -198,6 +200,11 @@ struct StatsView: View {
                             onMemo: { onMemo(record.song, $0) },
                             onPractice: {
                                 onPractice($0)
+                                dismiss()
+                            },
+                            hasReplay: hasReplay,
+                            onReplay: {
+                                onReplay($0, $1)
                                 dismiss()
                             },
                             settings: settings

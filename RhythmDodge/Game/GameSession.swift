@@ -36,6 +36,7 @@ final class GameSession {
     @ObservationIgnored let target: FriendTarget?
     @ObservationIgnored let watching: Watching?
     @ObservationIgnored let reachedBefore: Double?
+    @ObservationIgnored private let ghost: GhostPath?
     @ObservationIgnored let feverSpot: Double?
     @ObservationIgnored private(set) var inputs: [PlayedInput] = []
     @ObservationIgnored private var replayedInputs: [PlayedInput]
@@ -71,11 +72,13 @@ final class GameSession {
         target: FriendTarget? = nil,
         watching: Watching? = nil,
         reachedBefore: Double? = nil,
+        ghost: GhostPath? = nil,
         replayedInputs: [PlayedInput] = [],
         mistakesAhead: [TimeInterval] = []
     ) {
         self.watching = watching
         self.reachedBefore = reachedBefore
+        self.ghost = ghost
         feverSpot = rules.savesFever && endlessBest == nil && chart.duration > 0
             ? FeverSpot.bestStart(in: chart, from: startTime).map { $0 / chart.duration }
             : nil
@@ -181,6 +184,21 @@ final class GameSession {
         return replay
     }
 
+    func savedRun(isMirrored: Bool, speed: NoteSpeed, noteSeed: UInt64?) -> SavedRun? {
+        guard !inputs.isEmpty, watching == nil else {
+            return nil
+        }
+        return SavedRun(
+            score: board.score,
+            inputs: inputs,
+            inputOffset: inputOffset,
+            rules: rules,
+            isMirrored: isMirrored,
+            speed: speed,
+            noteSeed: noteSeed
+        )
+    }
+
     var neverFails: Bool {
         engine.neverFails
     }
@@ -191,6 +209,10 @@ final class GameSession {
 
     var lane: Lane {
         engine.lane
+    }
+
+    var ghostLane: Lane? {
+        ghost?.lane(at: engine.time)
     }
 
     func frame(at now: TimeInterval) -> [GameEvent] {

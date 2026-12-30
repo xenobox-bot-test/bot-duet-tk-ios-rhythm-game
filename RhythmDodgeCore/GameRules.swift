@@ -1,4 +1,4 @@
-struct GameRules: Equatable, Sendable {
+struct GameRules: Codable, Equatable, Sendable {
     var obstacleDamage = 20
     var feverGain = 1
     var hidesNotes = false

@@ -35,6 +35,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var showsTimingBar = true
     var showsBeatLines = true
     var showsTimingRing = false
+    var showsGhost = false
     var tintsOffbeats = false
     var countsIn = true
     var slidesToDodge = false
@@ -159,6 +160,7 @@ extension GameSettings {
         noteShape = (try? values.decodeIfPresent(NoteShape.self, forKey: .noteShape)) ?? noteShape
         playerSize = (try? values.decodeIfPresent(PlayerSize.self, forKey: .playerSize)) ?? playerSize
         tintsOffbeats = try values.decodeIfPresent(Bool.self, forKey: .tintsOffbeats) ?? tintsOffbeats
+        showsGhost = try values.decodeIfPresent(Bool.self, forKey: .showsGhost) ?? showsGhost
         showsTimingRing = try values.decodeIfPresent(Bool.self, forKey: .showsTimingRing) ?? showsTimingRing
         chosenTitle = (try? values.decodeIfPresent(String.self, forKey: .chosenTitle)) ?? chosenTitle
         melody = (try? values.decodeIfPresent(Instrument.self, forKey: .melody)) ?? melody
