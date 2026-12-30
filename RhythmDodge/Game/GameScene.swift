@@ -43,6 +43,8 @@ final class GameScene: SKScene {
     private let bigCombo: SKLabelNode?
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
+    private let ghost: SKShapeNode?
+    private var shownGhostLane = Lane.center
     private let tint: PlayerTint
     private let judgementText: JudgementText
     private let shield = SKShapeNode(circleOfRadius: 32)
@@ -92,6 +94,7 @@ final class GameScene: SKScene {
         self.noteColors = noteColors
         cheersMoments = session.intro != nil && !session.isEndless
         player = SKShapeNode(path: skin.path)
+        ghost = session.ghostLane == nil ? nil : SKShapeNode(path: skin.path)
         self.tint = tint
         timingBar = showsTimingBar ? TimingBar(window: session.rules.window) : nil
         self.backdrop = backdrop
@@ -121,6 +124,12 @@ final class GameScene: SKScene {
         player.glowWidth = 4
         player.zPosition = 3
         player.setScale(playerSize.scale)
+        ghost?.fillColor = .white.withAlphaComponent(0.12)
+        ghost?.strokeColor = .white
+        ghost?.lineWidth = 2
+        ghost?.alpha = 0.4
+        ghost?.zPosition = 2.5
+        ghost?.setScale(playerSize.scale)
         shield.strokeColor = noteColors.shield.skColor
         shield.fillColor = noteColors.shield.skColor.withAlphaComponent(0.15)
         shield.lineWidth = 3
@@ -179,6 +188,9 @@ final class GameScene: SKScene {
         field.addChild(hitLine)
         field.addChild(noteLayer)
         field.addChild(player)
+        if let ghost {
+            field.addChild(ghost)
+        }
         if let timingBar {
             timingBar.zPosition = 1
             field.addChild(timingBar)
@@ -342,6 +354,10 @@ final class GameScene: SKScene {
             .map { $0.frame.height }
     }
 
+    var ghostLane: Lane? {
+        ghost == nil ? nil : shownGhostLane
+    }
+
     var playerPosition: CGPoint {
         player.position
     }
@@ -367,6 +383,7 @@ final class GameScene: SKScene {
         placeNotes()
         placeBeatLines()
         updateTimingRing()
+        updateGhost()
         updateHoldRings()
         updateStars()
         updateBackground()
@@ -535,7 +552,17 @@ private extension GameScene {
         updateWarning()
         player.removeAllActions()
         player.position = CGPoint(x: layout.x(of: shownLane), y: layout.hitLineY)
+        ghost?.removeAllActions()
+        ghost?.position = CGPoint(x: layout.x(of: shownGhostLane), y: layout.hitLineY)
         placeNotes()
+    }
+
+    func updateGhost() {
+        guard let ghost, let lane = session.ghostLane, lane != shownGhostLane else {
+            return
+        }
+        shownGhostLane = lane
+        ghost.run(.moveTo(x: layout.x(of: lane), duration: 0.06), withKey: "move")
     }
 
     func updateTimingRing() {

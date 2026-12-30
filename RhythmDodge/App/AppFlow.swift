@@ -468,6 +468,14 @@ final class AppFlow {
         return run
     }
 
+    private func ghost(for selection: Selection) -> GhostPath? {
+        guard settings.showsGhost, selection.noteSeed == nil,
+              let run = bestRun(of: selection.song, selection.difficulty), run.noteSeed == nil else {
+            return nil
+        }
+        return GhostPath(run: run, isMirrored: settings.mirrorsLanes)
+    }
+
     func watchBest(of song: Song, _ difficulty: Difficulty) {
         guard let run = bestRun(of: song, difficulty) else {
             return
@@ -1074,7 +1082,8 @@ final class AppFlow {
                 endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
                 target: isUnranked && selection.duel == nil ? nil : selection.target,
                 watching: selection.isDemo ? .demo : nil,
-                reachedBefore: isUnranked || selection.isEndless ? nil : reachedBefore(in: selection)
+                reachedBefore: isUnranked || selection.isEndless ? nil : reachedBefore(in: selection),
+                ghost: isUnranked || autoPlays ? nil : ghost(for: selection)
             )
         )
     }
@@ -1113,7 +1122,8 @@ final class AppFlow {
         endlessBest: Int? = nil,
         target: FriendTarget? = nil,
         watching: Watching? = nil,
-        reachedBefore: Double? = nil
+        reachedBefore: Double? = nil,
+        ghost: GhostPath? = nil
     ) -> GameSession {
         GameSession(
             chart: chart,
@@ -1131,7 +1141,8 @@ final class AppFlow {
             endlessBest: endlessBest,
             target: target,
             watching: watching,
-            reachedBefore: reachedBefore
+            reachedBefore: reachedBefore,
+            ghost: ghost
         )
     }
 
