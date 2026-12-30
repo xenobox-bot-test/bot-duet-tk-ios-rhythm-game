@@ -505,7 +505,11 @@ final class AppFlow {
             return nil
         }
         if let run = friendRun(of: selection.song, selection.difficulty) {
-            return GhostPath(run: run, isMirrored: settings.mirrorsLanes, isFriend: true)
+            return GhostPath(
+                run: run,
+                isMirrored: settings.mirrorsLanes,
+                friendPace: run.pace(of: selection.song, selection.difficulty)
+            )
         }
         guard let run = bestRun(of: selection.song, selection.difficulty), run.noteSeed == nil else {
             return nil

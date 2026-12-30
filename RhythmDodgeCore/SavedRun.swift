@@ -13,6 +13,23 @@ struct SavedRun: Codable, Equatable, Sendable {
         let original = Chart(playing: song, difficulty: difficulty, noteSeed: noteSeed)
         return (isMirrored ? original.mirrored() : original).paced(by: speed)
     }
+
+    func pace(of song: Song, _ difficulty: Difficulty) -> ScorePace {
+        let notes = chart(of: song, difficulty)
+        var engine = GameEngine(chart: notes, window: rules.window, inputOffset: inputOffset, rules: rules)
+        var pace = ScorePace()
+        var played = 0
+        for step in 1...ScorePace.steps {
+            let time = notes.duration * Double(step) / Double(ScorePace.steps)
+            while played < inputs.count, inputs[played].engineTime <= time {
+                _ = engine.play(inputs[played])
+                played += 1
+            }
+            _ = engine.advance(to: time)
+            pace.record(score: engine.board.score, progress: (Double(step) + 0.01) / Double(ScorePace.steps))
+        }
+        return pace
+    }
 }
 
 struct SavedRunStore: Sendable {

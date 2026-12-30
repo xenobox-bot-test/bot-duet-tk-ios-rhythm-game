@@ -7,6 +7,12 @@ struct GameRules: Codable, Equatable, Sendable {
     var isStrict = false
     var savesFever = false
 
+    var isPlayable: Bool {
+        (0...ScoreBoard.maximumHealth).contains(obstacleDamage)
+            && (0...10).contains(feverGain)
+            && (1...ScoreBoard.maximumHealth).contains(startingHealth)
+    }
+
     var window: JudgementWindow {
         isStrict ? .strict : .standard
     }
