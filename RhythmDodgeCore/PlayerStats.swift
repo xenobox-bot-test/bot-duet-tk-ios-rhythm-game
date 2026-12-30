@@ -34,6 +34,8 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var computerWinCount: Int?
     private var computerRaceCount: Int?
     private(set) var bestInnerBeat: Int?
+    private var partPlays: [String: Int]?
+    private var partAccuracies: [String: Double]?
 
     var fevers: Int {
         feverCount ?? 0
@@ -90,7 +92,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
         lastPlays ?? []
     }
 
-    mutating func remember(_ result: GameResult, on date: Date) {
+    var dayRhythm: DayRhythm? {
+        DayRhythm(plays: partPlays ?? [:], totals: partAccuracies ?? [:])
+    }
+
+    mutating func remember(_ result: GameResult, on date: Date, calendar: Calendar = DailyChallenge.calendar) {
+        let part = DayPart(date: date, calendar: calendar).rawValue
+        partPlays = (partPlays ?? [:]).merging([part: 1], uniquingKeysWith: +)
+        partAccuracies = (partAccuracies ?? [:]).merging([part: result.board.accuracy], uniquingKeysWith: +)
         lastPlays = Array(([RecentPlay(result, on: date)] + recentPlays).prefix(RecentPlay.limit))
     }
 
