@@ -154,6 +154,18 @@ struct SettingsView: View {
                     .accessibilityLabel("노트와 장애물 알아보기")
                     .accessibilityIdentifier("note-guide")
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink {
+                        SettingsSearchView(settings: $settings) {
+                            onCalibrate()
+                            dismiss()
+                        }
+                    } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                    .accessibilityLabel("설정 찾기")
+                    .accessibilityIdentifier("find-setting")
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("완료") {
                         dismiss()
