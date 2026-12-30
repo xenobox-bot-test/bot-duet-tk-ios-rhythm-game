@@ -10,6 +10,10 @@ final class SongActionTests: XCTestCase {
             SongAction.choices(isCleared: true, isPinned: false, hasBestRun: true),
             [.start, .turbo, .demo, .best, .pin]
         )
+        XCTAssertEqual(
+            SongAction.choices(isCleared: false, isPinned: false, hasHardPart: true),
+            [.start, .demo, .hardPart, .pin]
+        )
     }
 
     func testAnActionUsesTheSongThatWasHeld() throws {
