@@ -359,6 +359,7 @@ struct ResultView: View {
                 )
             }
             .font(.subheadline)
+            LostPointsView(lost: result.board.lostPoints)
             LaneAccuracyView(board: result.board)
             if let weak = result.board.weakLane {
                 Text("\(weak.lane.title) 레인에서 \(weak.misses)번 놓쳤어요")

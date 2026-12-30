@@ -45,6 +45,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var feverEnd: TimeInterval?
     private(set) var fevers = 0
     private(set) var feverPoints = 0
+    private(set) var lostPoints = LostPoints()
 
     init(rules: GameRules = GameRules()) {
         self.rules = rules
@@ -152,6 +153,7 @@ struct ScoreBoard: Equatable, Sendable {
         at time: TimeInterval = 0,
         in lane: Lane? = nil
     ) {
+        lostPoints.record(judgement, multiplier: multiplier)
         counts[judgement, default: 0] += 1
         timeline.append(TimingPoint(time: time, judgement: judgement, offset: offset, lane: lane))
         if let offset {
@@ -166,10 +168,10 @@ struct ScoreBoard: Equatable, Sendable {
         bestPerfectStreak = max(bestPerfectStreak, perfectStreak)
         switch judgement {
         case .perfect:
-            extendCombo(points: 1000, healing: 2, at: time)
+            extendCombo(points: judgement.points, healing: 2, at: time)
             chargeFever(by: 2, at: time)
         case .good:
-            extendCombo(points: 600, healing: 1, at: time)
+            extendCombo(points: judgement.points, healing: 1, at: time)
             chargeFever(by: 1, at: time)
         case .miss:
             combo = 0
