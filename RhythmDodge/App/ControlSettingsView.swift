@@ -23,6 +23,12 @@ struct ControlSettingsView: View {
             } footer: {
                 Text("\"이 부분만\" 연습을 하면 결과 화면 없이 바로 다시 시작해요. 실수 없이 세 번 이어서 끝내면 멈추고 결과를 보여 줘요. 그 전에 그만하려면 일시정지를 누르세요.")
             }
+            Section {
+                Toggle("연습에서 틀리면 되감기", isOn: $settings.rewindsOnMistake)
+                    .accessibilityIdentifier("rewinds-on-mistake")
+            } footer: {
+                Text("구간 연습을 하다 놓치거나 부딪히면 \(Int(PracticePart.rewindSeconds))초 앞으로 돌아가서 바로 다시 해 봐요. 틀린 곳을 넘을 때까지 이어져요.")
+            }
         }
         .navigationTitle("조작")
         .navigationBarTitleDisplayMode(.inline)
