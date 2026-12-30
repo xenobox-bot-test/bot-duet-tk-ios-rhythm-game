@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DuelView: View {
     let duel: Duel
+    let history: String?
     let onName: (Int, String) -> Void
     let onLength: (DuelLength) -> Void
     let onContinue: (Bool) -> Void
@@ -74,6 +75,14 @@ struct DuelView: View {
                     .font(.headline)
                     .monospacedDigit()
                     .accessibilityIdentifier("duel-series")
+            }
+            if let history {
+                Text(history)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("duel-history")
             }
             if duel.canChangeLength {
                 Picker("겨루는 길이", selection: Binding { duel.length } set: { onLength($0) }) {

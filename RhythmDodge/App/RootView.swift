@@ -95,6 +95,7 @@ struct RootView: View {
             case .duel(let duel):
                 DuelView(
                     duel: duel,
+                    history: flow.duelHistory.text(for: duel),
                     onName: { flow.nameDuelist($0, $1) },
                     onLength: { flow.setDuel($0) },
                     onContinue: { flow.continueDuel(boostingLoser: $0) },

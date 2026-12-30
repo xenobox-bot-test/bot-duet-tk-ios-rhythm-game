@@ -90,6 +90,7 @@ final class AppFlow {
     private(set) var customSongIDs: [String]
     private(set) var customCourseName: String
     private(set) var duelNames: DuelNames
+    private(set) var duelHistory: DuelHistory
     private(set) var duelLength: DuelLength
     private var memos: [String: String]
 
@@ -187,6 +188,7 @@ final class AppFlow {
         customSongIDs = selectionStore?.customSongIDs ?? []
         customCourseName = selectionStore?.customCourseName ?? ""
         duelNames = selectionStore?.duelNames ?? DuelNames()
+        duelHistory = selectionStore?.duelHistory ?? DuelHistory()
         duelLength = selectionStore?.duelLength ?? .two
         memos = selectionStore?.memos ?? [:]
         songOrder = selectionStore?.songOrder ?? .standard
@@ -798,6 +800,10 @@ final class AppFlow {
         if var duel = current.duel {
             result.isUnranked = true
             duel.add(result)
+            if let winner = duel.winner, let selectionStore {
+                duelHistory.add(winner: winner, names: duel.names)
+                selectionStore.save(duelHistory)
+            }
             screen = .duel(duel)
             return
         }
