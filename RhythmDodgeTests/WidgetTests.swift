@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import RhythmDodge
 
@@ -22,6 +23,7 @@ final class WidgetTests: XCTestCase {
             XCTAssertEqual(glance.hue, challenge.song.hue)
             XCTAssertEqual(glance.rule, challenge.rule.title ?? "특별 규칙 없음")
             XCTAssertFalse(glance.detail.isEmpty)
+            XCTAssertEqual(glance.icon, challenge.rule.icon)
         }
     }
 
@@ -34,6 +36,12 @@ final class WidgetTests: XCTestCase {
         XCTAssertEqual(glance.length, weekly.course.lengthText)
         XCTAssertEqual(glance.deadline, "7일 남음")
         XCTAssertEqual(WeeklyGlance(date: try moment(10), calendar: calendar).deadline, "오늘까지")
+    }
+
+    func testEachRuleHasItsOwnPicture() {
+        let icons = DailyRule.allCases.map(\.icon)
+        XCTAssertEqual(Set(icons).count, icons.count)
+        XCTAssertTrue(icons.allSatisfy { UIImage(systemName: $0) != nil })
     }
 
     func testTheWidgetsChangeAtMidnight() throws {

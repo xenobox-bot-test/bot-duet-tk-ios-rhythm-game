@@ -37,6 +37,16 @@ struct DailyWidgetView: View {
             switch family {
             case .accessoryInline:
                 Text("오늘의 도전 · \(glance.rule)")
+            case .accessoryCircular:
+                VStack(spacing: 2) {
+                    Image(systemName: glance.icon)
+                        .font(.title3)
+                    Text(glance.difficulty)
+                        .font(.caption2.bold())
+                        .minimumScaleFactor(0.7)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("오늘의 도전, \(glance.rule), \(glance.difficulty)")
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 2) {
                     Text("오늘의 도전")
@@ -67,7 +77,7 @@ struct DailyWidgetView: View {
                 .font(.caption.bold())
                 .foregroundStyle(tint)
             Spacer(minLength: 0)
-            Text(glance.rule)
+            Label(glance.rule, systemImage: glance.icon)
                 .font(.headline)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -92,6 +102,8 @@ struct DailyWidget: Widget {
         }
         .configurationDisplayName("오늘의 도전")
         .description("그날의 규칙과 난이도를 보고, 누르면 바로 시작해요.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([
+            .systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline
+        ])
     }
 }
