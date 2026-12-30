@@ -36,6 +36,23 @@ final class FinaleTests: XCTestCase {
         XCTAssertFalse(section.isFinale(note: 1))
     }
 
+    func testPractisingAPartHasNoGoldenNote() throws {
+        let name = "finale-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let flow = AppFlow(settingsStore: SettingsStore(defaults: defaults))
+        flow.start()
+        guard case .playing(let song) = flow.screen else {
+            return XCTFail("expected a song")
+        }
+        XCTAssertEqual(song.intro?.hasFinale, true)
+        flow.practice(PracticePart.parts(of: flow.song, .easy)[0].only)
+        guard case .playing(let part) = flow.screen else {
+            return XCTFail("expected a part")
+        }
+        XCTAssertEqual(part.intro?.hasFinale, false)
+    }
+
     func testHittingTheLastNoteIsCheered() {
         let song = scene()
         song.update(100)

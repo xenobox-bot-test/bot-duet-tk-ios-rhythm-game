@@ -11,6 +11,7 @@ final class GameSession {
         let detail: String
         var hint: String?
         var memo: String?
+        var hasFinale = true
     }
 
     static let mistakeLead: TimeInterval = 2.5

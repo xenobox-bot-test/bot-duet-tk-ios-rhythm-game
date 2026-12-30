@@ -95,7 +95,7 @@ final class GameScene: SKScene {
         self.noteColors = noteColors
         let cheers = session.intro != nil && !session.isEndless
         cheersMoments = cheers
-        finaleID = cheers && session.startTime == 0
+        finaleID = cheers && session.intro?.hasFinale == true && session.startTime == 0
             ? session.chart.notes.last { $0.kind.isHittable }?.id
             : nil
         player = SKShapeNode(path: skin.path)

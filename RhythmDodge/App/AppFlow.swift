@@ -1299,7 +1299,8 @@ final class AppFlow {
                     title: selection.song.title,
                     detail: introDetail(for: selection, rules),
                     hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart),
-                    memo: selection.isDemo || selection.duel != nil ? nil : memo(for: selection.song)
+                    memo: selection.isDemo || selection.duel != nil ? nil : memo(for: selection.song),
+                    hasFinale: selection.sectionStart == nil
                 ),
                 neverFails: isUnranked,
                 startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
