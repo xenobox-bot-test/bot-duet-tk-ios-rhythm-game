@@ -8,6 +8,7 @@ struct RootView: View {
         AppFlow(
             selectionStore: SelectionStore(),
             runStore: SavedRunStore(),
+            friendRunStore: .friends,
             reminders: LiveReminderCenter(),
             preview: LiveSongPreview(),
             makeFeedback: { LiveFeedback(song: $0, settings: $1) }

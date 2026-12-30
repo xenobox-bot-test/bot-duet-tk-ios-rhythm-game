@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct StatsView: View {
     let stats: PlayerStats
@@ -13,6 +14,8 @@ struct StatsView: View {
     let onPractice: (PracticePart) -> Void
     let hasRecords: (Song) -> Bool
     let onForget: (Song) -> Void
+    let sharedRun: (Song, Difficulty) -> SharedRun?
+    let onFriendRun: (Data) -> SharedRun?
     let hasReplay: (Song, Difficulty) -> Bool
     let onReplay: (Song, Difficulty) -> Void
     let settings: GameSettings
@@ -20,6 +23,8 @@ struct StatsView: View {
     @Binding var chosenTitle: String?
     @State private var card: Image?
     @State private var pasteResult = "친구가 공유한 결과 글을 복사한 뒤 눌러 보세요"
+    @State private var picksRun = false
+    @State private var runResult = "친구가 보낸 파일을 고르면 그림자와 함께 달려요"
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -188,6 +193,20 @@ struct StatsView: View {
                     .labelStyle(.iconOnly)
                     .accessibilityIdentifier("paste-rival")
                 }
+                Button {
+                    picksRun = true
+                } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("친구가 보낸 판 가져오기")
+                        Text(runResult)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityIdentifier("import-run")
+                .fileImporter(isPresented: $picksRun, allowedContentTypes: [.propertyList]) { result in
+                    read(result)
+                }
             }
             Section("곡별 기록") {
                 ForEach(records) { record in
@@ -209,6 +228,7 @@ struct StatsView: View {
                                 onForget(record.song)
                                 dismiss()
                             },
+                            sharedRun: sharedRun,
                             hasReplay: hasReplay,
                             onReplay: {
                                 onReplay($0, $1)
@@ -260,6 +280,20 @@ struct StatsView: View {
                 }
             }
         }
+    }
+
+    private func read(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else {
+            return
+        }
+        let isScoped = url.startAccessingSecurityScopedResource()
+        defer {
+            if isScoped {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+        let shared = (try? Data(contentsOf: url)).flatMap(onFriendRun)
+        runResult = shared?.savedText ?? "리듬 회피에서 보낸 판이 아니에요"
     }
 
     private func save(pasted texts: [String]) {

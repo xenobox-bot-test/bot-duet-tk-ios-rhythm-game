@@ -211,6 +211,10 @@ final class GameSession {
         engine.lane
     }
 
+    var isRacingFriend: Bool {
+        ghost?.isFriend == true
+    }
+
     var ghostLane: Lane? {
         ghost?.lane(at: engine.time)
     }

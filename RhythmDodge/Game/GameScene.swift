@@ -125,7 +125,7 @@ final class GameScene: SKScene {
         player.zPosition = 3
         player.setScale(playerSize.scale)
         ghost?.fillColor = .white.withAlphaComponent(0.12)
-        ghost?.strokeColor = .white
+        ghost?.strokeColor = session.isRacingFriend ? .systemOrange : .white
         ghost?.lineWidth = 2
         ghost?.alpha = 0.4
         ghost?.zPosition = 2.5

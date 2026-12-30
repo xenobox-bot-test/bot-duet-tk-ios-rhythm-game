@@ -43,6 +43,15 @@ enum DailyRule: String, CaseIterable, Sendable {
         }
     }
 
+    var icon: String {
+        switch self {
+        case .plain: "music.note"
+        case .hidden: "eye.slash.fill"
+        case .spikes: "exclamationmark.triangle.fill"
+        case .rush: "bolt.fill"
+        }
+    }
+
     var rules: GameRules {
         switch self {
         case .plain: GameRules()

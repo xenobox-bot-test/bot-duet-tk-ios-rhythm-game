@@ -6,9 +6,11 @@ struct GhostPath: Equatable, Sendable {
         let lane: Lane
     }
 
+    let isFriend: Bool
     private let steps: [Step]
 
-    init(run: SavedRun, isMirrored: Bool) {
+    init(run: SavedRun, isMirrored: Bool, isFriend: Bool = false) {
+        self.isFriend = isFriend
         steps = run.inputs.compactMap { input in
             guard input.action == .tap || input.action == .slide else {
                 return nil
