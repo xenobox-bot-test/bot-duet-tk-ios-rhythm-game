@@ -23,6 +23,7 @@ final class GameScene: SKScene {
     private let hitEffect: HitEffect
     private let moveTrail: MoveTrail
     private let timingRing: SKShapeNode?
+    private let tintsOffbeats: Bool
     private var shownStage = Endless.stages[0].difficulty
     private let pulse: BeatPulse
     private let reducesMotion: Bool
@@ -70,6 +71,7 @@ final class GameScene: SKScene {
         showsTimingBar: Bool = true,
         showsBeatLines: Bool = true,
         showsTimingRing: Bool = false,
+        tintsOffbeats: Bool = false,
         showsBigCombo: Bool = false,
         slidesToDodge: Bool = false,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
@@ -81,6 +83,7 @@ final class GameScene: SKScene {
         self.noteShape = noteShape
         self.hitEffect = hitEffect
         self.moveTrail = moveTrail
+        self.tintsOffbeats = tintsOffbeats
         timingRing = showsTimingRing && !session.rules.hidesNotes
             ? SKShapeNode(circleOfRadius: 24 * CGFloat(noteSize.scale))
             : nil
@@ -786,7 +789,8 @@ private extension GameScene {
         switch note.kind {
         case .beat, .shield, .heart, .bolt:
             let radius = min(layout.laneWidth * 0.24, 30) * noteScale
-            let color = noteColors.tone(for: note.kind).skColor
+            let isTinted = tintsOffbeats && note.kind == .beat && session.chart.isOffbeat(note)
+            let color = (isTinted ? noteColors.offbeat : noteColors.tone(for: note.kind)).skColor
             node = SKShapeNode(path: noteShape.path(radius: radius))
             node.fillColor = color.withAlphaComponent(0.35)
             node.strokeColor = color

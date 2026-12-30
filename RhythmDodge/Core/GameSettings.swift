@@ -31,6 +31,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var showsTimingBar = true
     var showsBeatLines = true
     var showsTimingRing = false
+    var tintsOffbeats = false
     var countsIn = true
     var slidesToDodge = false
     var savesFever = false
@@ -59,6 +60,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var remindsDaily = false
     var reminderHour = 20
     var weeklyGoal = WeeklyGoal.off
+    var chosenTitle: String?
     private(set) var inputOffsetMilliseconds = 0
     private(set) var audioOutput = AudioOutput.phone
     private var savedOffsets: [String: Int] = [:]
@@ -112,6 +114,7 @@ struct GameSettings: Codable, Equatable, Sendable {
         fresh.remindsDaily = remindsDaily
         fresh.reminderHour = reminderHour
         fresh.weeklyGoal = weeklyGoal
+        fresh.chosenTitle = chosenTitle
         return fresh
     }
 
@@ -151,7 +154,9 @@ extension GameSettings {
         noteSize = (try? values.decodeIfPresent(NoteSize.self, forKey: .noteSize)) ?? noteSize
         noteShape = (try? values.decodeIfPresent(NoteShape.self, forKey: .noteShape)) ?? noteShape
         playerSize = (try? values.decodeIfPresent(PlayerSize.self, forKey: .playerSize)) ?? playerSize
+        tintsOffbeats = try values.decodeIfPresent(Bool.self, forKey: .tintsOffbeats) ?? tintsOffbeats
         showsTimingRing = try values.decodeIfPresent(Bool.self, forKey: .showsTimingRing) ?? showsTimingRing
+        chosenTitle = (try? values.decodeIfPresent(String.self, forKey: .chosenTitle)) ?? chosenTitle
         melody = (try? values.decodeIfPresent(Instrument.self, forKey: .melody)) ?? melody
         moveTrail = (try? values.decodeIfPresent(MoveTrail.self, forKey: .moveTrail)) ?? moveTrail
         hitEffect = (try? values.decodeIfPresent(HitEffect.self, forKey: .hitEffect)) ?? hitEffect

@@ -206,10 +206,17 @@ final class GameFlowUITests: XCTestCase {
         XCTAssertEqual(music.value as? String, after)
         XCTAssertTrue(fast.isSelected)
 
-        let calibrate = app.buttons["calibrate"]
-        for _ in 0..<8 where !calibrate.isHittable {
-            app.swipeUp(velocity: .fast)
+        let timing = app.buttons["timing-settings"]
+        for _ in 0..<4 where !timing.isHittable {
+            app.swipeUp()
         }
+        app.buttons["display-settings"].tap()
+        XCTAssertTrue(app.switches["timing-bar"].waitForExistence(timeout: 10))
+        capture("18-display-settings", of: app)
+        app.navigationBars["플레이 화면"].buttons.firstMatch.tap()
+        XCTAssertTrue(timing.waitForExistence(timeout: 10))
+        timing.tap()
+        let calibrate = app.buttons["calibrate"]
         XCTAssertTrue(calibrate.waitForExistence(timeout: 10))
         calibrate.tap()
         let guide = app.staticTexts["calibration-guide"]
