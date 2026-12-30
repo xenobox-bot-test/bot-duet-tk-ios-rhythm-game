@@ -673,7 +673,7 @@ private extension GameScene {
     }
 
     func updatePlayerColor() {
-        guard tint.changesColor, !reducesMotion else {
+        guard tint.changesColor, !reducesMotion, !session.isSilent else {
             return
         }
         let beat = max(session.time, 0) / session.chart.beatDuration
@@ -684,7 +684,7 @@ private extension GameScene {
     func updateBackground() {
         let multiplier = session.board.multiplier
         let color = multiplier == 1 ? baseColor : Palette.tiers[min(multiplier - 1, Palette.tiers.count) - 1]
-        let strength = reducesMotion ? 0.3 : pulse.strength(at: session.time)
+        let strength = session.isSilent ? 0 : reducesMotion ? 0.3 : pulse.strength(at: session.time)
         glow.color = color
         glow.alpha = (0.05 + 0.05 * CGFloat(multiplier)) * CGFloat((0.4 + 0.6 * strength) * backdropLight)
         hitLine.strokeColor = color

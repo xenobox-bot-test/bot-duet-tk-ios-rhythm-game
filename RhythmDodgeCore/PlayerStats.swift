@@ -33,6 +33,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var wallHits: [String: Int]?
     private var computerWinCount: Int?
     private var computerRaceCount: Int?
+    private(set) var bestInnerBeat: Int?
 
     var fevers: Int {
         feverCount ?? 0
@@ -231,6 +232,14 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     mutating func addMissions(_ count: Int) {
         missionCount = missions + max(count, 0)
+    }
+
+    mutating func add(_ score: InnerBeat) -> Bool {
+        guard bestInnerBeat.map({ score.average < $0 }) ?? true else {
+            return false
+        }
+        bestInnerBeat = score.average
+        return true
     }
 
     mutating func addCourseClear() {

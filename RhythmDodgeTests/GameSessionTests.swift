@@ -9,6 +9,7 @@ private final class FeedbackSpy: GameFeedback {
     private(set) var applied: [GameSettings] = []
     private(set) var beats = 0
     private(set) var warnings = 0
+    private(set) var hushes = 0
 
     func prepare(at time: TimeInterval) { calls.append("prepare \(time)") }
     func start() { calls.append("start") }
@@ -18,6 +19,7 @@ private final class FeedbackSpy: GameFeedback {
     func play(_ event: GameEvent) { events.append(event) }
     func beat() { beats += 1 }
     func warn(in lane: Lane) { warnings += 1 }
+    func hush() { hushes += 1 }
     func apply(_ settings: GameSettings) { applied.append(settings) }
 }
 
@@ -47,6 +49,25 @@ final class GameSessionTests: XCTestCase {
         XCTAssertEqual(session.time, 1)
         _ = session.frame(at: 153.9)
         XCTAssertEqual(session.tap(.left, at: 154), [.judged(note, .perfect)])
+    }
+
+    func testTheSongGoesSilentOnceAndStopsCountingBeats() {
+        let spy = FeedbackSpy()
+        let chart = Chart(notes: [], approachTime: 1, duration: 6, beatDuration: 0.5)
+        let session = GameSession(chart: chart, feedback: spy, silentFrom: 2.25)
+        _ = session.frame(at: 0)
+        for step in 1...20 {
+            _ = session.frame(at: Double(step) * 0.1)
+        }
+        let heard = spy.beats
+        XCTAssertGreaterThan(heard, 2)
+        XCTAssertFalse(session.isSilent)
+        for step in 23...50 {
+            _ = session.frame(at: Double(step) * 0.1)
+        }
+        XCTAssertTrue(session.isSilent)
+        XCTAssertEqual(spy.hushes, 1)
+        XCTAssertEqual(spy.beats, heard)
     }
 
     func testAWarningComesOnceBeforeAnObstacleInTheLane() {
