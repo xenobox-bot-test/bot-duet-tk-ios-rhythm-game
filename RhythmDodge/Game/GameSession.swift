@@ -15,6 +15,7 @@ final class GameSession {
 
     static let mistakeLead: TimeInterval = 2.5
     static let slowViewRate = 0.5
+    static let stepBackSeconds: TimeInterval = 5
 
     private(set) var board: ScoreBoard
     private(set) var phase = GameEngine.Phase.playing
@@ -37,10 +38,12 @@ final class GameSession {
     @ObservationIgnored let target: FriendTarget?
     @ObservationIgnored let watching: Watching?
     @ObservationIgnored let viewRate: Double
+    @ObservationIgnored let earliestStart: TimeInterval
     @ObservationIgnored let reachedBefore: Double?
     @ObservationIgnored private let ghost: GhostPath?
     @ObservationIgnored let feverSpot: Double?
     @ObservationIgnored private(set) var inputs: [PlayedInput] = []
+    @ObservationIgnored private let recordedInputs: [PlayedInput]
     @ObservationIgnored private var replayedInputs: [PlayedInput]
     @ObservationIgnored private(set) var mistakes: [TimeInterval] = []
     @ObservationIgnored private let mistakesAhead: [TimeInterval]
@@ -77,15 +80,18 @@ final class GameSession {
         ghost: GhostPath? = nil,
         replayedInputs: [PlayedInput] = [],
         mistakesAhead: [TimeInterval] = [],
-        viewRate: Double = 1
+        viewRate: Double = 1,
+        earliestStart: TimeInterval? = nil
     ) {
         self.viewRate = viewRate
+        self.earliestStart = earliestStart ?? startTime
         self.watching = watching
         self.reachedBefore = reachedBefore
         self.ghost = ghost
         feverSpot = rules.savesFever && endlessBest == nil && chart.duration > 0
             ? FeverSpot.bestStart(in: chart, from: startTime).map { $0 / chart.duration }
             : nil
+        recordedInputs = replayedInputs
         self.replayedInputs = replayedInputs
         self.mistakesAhead = mistakesAhead
         self.window = window
@@ -181,12 +187,42 @@ final class GameSession {
             watching: .replay,
             replayedInputs: inputs,
             mistakesAhead: mistakes,
-            viewRate: rate
+            viewRate: rate,
+            earliestStart: startTime
         )
         if time > startTime {
             replay.skip(to: time)
         }
         return replay
+    }
+
+    func continued(at rate: Double, from time: TimeInterval, feedback: GameFeedback?) -> GameSession? {
+        guard watching != nil, engine.phase == .playing else {
+            return nil
+        }
+        let start = max(earliestStart, time)
+        let session = GameSession(
+            chart: chart,
+            feedback: feedback,
+            window: window,
+            inputOffset: inputOffset,
+            autoPlays: autoPlayer != nil,
+            neverFails: neverFails,
+            hue: hue,
+            startTime: start,
+            rules: rules,
+            endlessBest: endlessBest,
+            watching: watching,
+            reachedBefore: reachedBefore,
+            replayedInputs: recordedInputs,
+            mistakesAhead: mistakesAhead,
+            viewRate: rate,
+            earliestStart: earliestStart
+        )
+        if start > earliestStart {
+            session.skip(to: start)
+        }
+        return session
     }
 
     func savedRun(isMirrored: Bool, speed: NoteSpeed, noteSeed: UInt64?) -> SavedRun? {
@@ -350,6 +386,9 @@ final class GameSession {
     }
 
     private func skip(to time: TimeInterval) {
+        for move in autoPlayer?.movesDue(at: time) ?? [] {
+            _ = engine.tap(move.lane, at: move.time)
+        }
         _ = replayInputs(until: time)
         _ = engine.advance(to: time)
         board = engine.board

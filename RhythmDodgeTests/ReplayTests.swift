@@ -202,7 +202,7 @@ final class ReplayTests: XCTestCase {
             playByHand(played, seed: 4, missingEvery: 9)
             flow.finish(cleared: true)
             let finished = try result(in: flow)
-            flow.toggleSlowReplay()
+            flow.toggleSlowView()
             XCTAssertEqual(try result(in: flow), finished)
 
             flow.watchReplay()
@@ -210,7 +210,7 @@ final class ReplayTests: XCTestCase {
             XCTAssertEqual(whole.viewRate, 1)
             _ = whole.frame(at: 0)
             _ = whole.frame(at: 1)
-            flow.toggleSlowReplay()
+            flow.toggleSlowView()
             let slow = try game(in: flow)
             XCTAssertEqual(slow.viewRate, 0.5)
             XCTAssertEqual(slow.time, 1, accuracy: 0.001)
@@ -218,8 +218,37 @@ final class ReplayTests: XCTestCase {
             let skipped = try game(in: flow)
             XCTAssertFalse(skipped === slow)
             XCTAssertEqual(skipped.viewRate, 0.5)
-            flow.toggleSlowReplay()
+            flow.toggleSlowView()
             XCTAssertEqual(try game(in: flow).viewRate, 1)
+            flow.leaveGame()
+            XCTAssertEqual(try result(in: flow), finished)
+        }
+    }
+
+    func testSteppingBackAfterSkippingToAMistake() throws {
+        try withFlow { flow in
+            flow.settings.neverFails = true
+            flow.start()
+            let played = try game(in: flow)
+            playByHand(played, seed: 4, missingEvery: 9)
+            flow.finish(cleared: true)
+            let finished = try result(in: flow)
+            flow.watchReplay()
+            while try game(in: flow).nextMistakeStart != nil {
+                flow.skipToNextMistake()
+            }
+            let last = try game(in: flow).startTime
+            XCTAssertGreaterThan(last, GameSession.stepBackSeconds)
+            flow.stepBack()
+            let back = try game(in: flow)
+            XCTAssertEqual(back.startTime, last - GameSession.stepBackSeconds, accuracy: 0.001)
+            XCTAssertNotNil(back.nextMistakeStart)
+            var now = 0.0
+            while back.phase == .playing, now < back.chart.duration + 1 {
+                _ = back.frame(at: now)
+                now += 1.0 / 60
+            }
+            XCTAssertEqual(back.board, played.board)
             flow.leaveGame()
             XCTAssertEqual(try result(in: flow), finished)
         }

@@ -978,23 +978,38 @@ final class AppFlow {
         guard replayedResult != nil, case .playing(let session) = screen, let start = session.nextMistakeStart else {
             return
         }
-        continueReplay(from: start)
-    }
-
-    func toggleSlowReplay() {
-        guard replayedResult != nil, case .playing(let session) = screen, session.phase == .playing else {
-            return
-        }
-        replayRate = replayRate == 1 ? GameSession.slowViewRate : 1
-        continueReplay(from: session.time)
-    }
-
-    private func continueReplay(from time: TimeInterval) {
         stopCurrentGame()
-        guard let replay = makeReplay(from: time) else {
+        guard let replay = makeReplay(from: start) else {
             return
         }
         screen = .playing(replay)
+    }
+
+    func toggleSlowView() {
+        guard case .playing(let session) = screen else {
+            return
+        }
+        keepWatching(session, at: session.viewRate == 1 ? GameSession.slowViewRate : 1, from: session.time)
+    }
+
+    func stepBack() {
+        guard case .playing(let session) = screen else {
+            return
+        }
+        keepWatching(session, at: session.viewRate, from: session.time - GameSession.stepBackSeconds)
+    }
+
+    private func keepWatching(_ session: GameSession, at rate: Double, from time: TimeInterval) {
+        guard session.watching != nil, session.phase == .playing, let current else {
+            return
+        }
+        stopCurrentGame()
+        let feedback = replayFeedback(for: current, at: rate)
+        guard let continued = session.continued(at: rate, from: time, feedback: feedback) else {
+            return
+        }
+        replayRate = rate
+        screen = .playing(continued)
     }
 
     private func makeReplay(from time: TimeInterval, introDetail: String? = nil) -> GameSession? {
@@ -1005,11 +1020,12 @@ final class AppFlow {
             from: time,
             rate: replayRate,
             intro: introDetail.map { GameSession.Intro(title: current.song.title, detail: $0) },
-            feedback: makeFeedback(
-                current.song.played(at: current.rate * replayRate).voiced(by: settings.melody),
-                settings
-            )
+            feedback: replayFeedback(for: current, at: replayRate)
         )
+    }
+
+    private func replayFeedback(for selection: Selection, at rate: Double) -> GameFeedback? {
+        makeFeedback(selection.song.played(at: selection.rate * rate).voiced(by: settings.melody), settings)
     }
 
     func leaveGame() {
