@@ -225,6 +225,35 @@ final class ReplayTests: XCTestCase {
         }
     }
 
+    func testSteppingBackAfterSkippingToAMistake() throws {
+        try withFlow { flow in
+            flow.settings.neverFails = true
+            flow.start()
+            let played = try game(in: flow)
+            playByHand(played, seed: 4, missingEvery: 9)
+            flow.finish(cleared: true)
+            let finished = try result(in: flow)
+            flow.watchReplay()
+            while try game(in: flow).nextMistakeStart != nil {
+                flow.skipToNextMistake()
+            }
+            let last = try game(in: flow).startTime
+            XCTAssertGreaterThan(last, GameSession.stepBackSeconds)
+            flow.stepBack()
+            let back = try game(in: flow)
+            XCTAssertEqual(back.startTime, last - GameSession.stepBackSeconds, accuracy: 0.001)
+            XCTAssertNotNil(back.nextMistakeStart)
+            var now = 0.0
+            while back.phase == .playing, now < back.chart.duration + 1 {
+                _ = back.frame(at: now)
+                now += 1.0 / 60
+            }
+            XCTAssertEqual(back.board, played.board)
+            flow.leaveGame()
+            XCTAssertEqual(try result(in: flow), finished)
+        }
+    }
+
     func testAutomaticGamesHaveNothingToReplay() throws {
         try withFlow { flow in
             flow.start(autoPlays: true)

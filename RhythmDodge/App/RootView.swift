@@ -45,6 +45,7 @@ struct RootView: View {
                     onPracticeHere: flow.isDueling ? nil : { flow.practiceFromHere() },
                     onNextMistake: { flow.skipToNextMistake() },
                     onToggleSpeed: { flow.toggleSlowView() },
+                    onStepBack: { flow.stepBack() },
                     showsTarget: true
                 )
                     .id(ObjectIdentifier(session))

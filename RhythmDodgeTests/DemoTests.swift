@@ -94,6 +94,35 @@ final class DemoTests: XCTestCase {
         }
     }
 
+    func testSteppingBackKeepsTheSpeedAndStopsAtTheStart() throws {
+        try withFlow { flow in
+            flow.start()
+            let played = try self.session(of: flow)
+            flow.stepBack()
+            XCTAssertTrue(try self.session(of: flow) === played)
+
+            flow.watchDemo()
+            let demo = try self.session(of: flow)
+            _ = demo.frame(at: 0)
+            _ = demo.frame(at: 12)
+            flow.toggleSlowView()
+            flow.stepBack()
+            let back = try self.session(of: flow)
+            XCTAssertEqual(back.time, 7, accuracy: 0.001)
+            XCTAssertEqual(back.viewRate, 0.5)
+            XCTAssertLessThan(back.board.score, demo.board.score)
+            flow.stepBack()
+            flow.stepBack()
+            let first = try self.session(of: flow)
+            XCTAssertEqual(first.time, 0)
+            XCTAssertEqual(first.board, ScoreBoard())
+            _ = first.frame(at: 0)
+            _ = first.frame(at: first.chart.duration * 2)
+            XCTAssertEqual(first.phase, .cleared)
+            XCTAssertEqual(first.board.count(of: .miss), 0)
+        }
+    }
+
     func testThePlayerCanTakeOverOrWatchAgain() throws {
         try withFlow { flow in
             flow.watchDemo()

@@ -11,6 +11,7 @@ struct GameView: View {
     let onPracticeHere: (() -> Void)?
     let onNextMistake: () -> Void
     let onToggleSpeed: () -> Void
+    let onStepBack: () -> Void
     let showsTarget: Bool
     @State private var scene: GameScene
     @Environment(\.scenePhase) private var scenePhase
@@ -28,6 +29,7 @@ struct GameView: View {
         onPracticeHere: (() -> Void)? = nil,
         onNextMistake: @escaping () -> Void = {},
         onToggleSpeed: @escaping () -> Void = {},
+        onStepBack: @escaping () -> Void = {},
         showsTarget: Bool = false
     ) {
         self.session = session
@@ -38,6 +40,7 @@ struct GameView: View {
         self.onPracticeHere = onPracticeHere
         self.onNextMistake = onNextMistake
         self.onToggleSpeed = onToggleSpeed
+        self.onStepBack = onStepBack
         self.showsTarget = showsTarget
         let scene = GameScene(
             session: session,
@@ -97,7 +100,8 @@ struct GameView: View {
                 onTakeOver: onTakeOver,
                 onNextMistake: session.nextMistakeStart == nil ? nil : onNextMistake,
                 isSlow: session.viewRate < 1,
-                onToggleSpeed: session.watching == nil ? nil : onToggleSpeed,
+                onToggleSpeed: onToggleSpeed,
+                onStepBack: onStepBack,
                 onPause: { session.pause() }
             )
             if let intro = session.intro, session.state.phase == .running {

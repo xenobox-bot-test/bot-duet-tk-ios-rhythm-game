@@ -986,12 +986,26 @@ final class AppFlow {
     }
 
     func toggleSlowView() {
-        guard case .playing(let session) = screen, session.watching != nil, let current else {
+        guard case .playing(let session) = screen else {
             return
         }
-        let rate = session.viewRate == 1 ? GameSession.slowViewRate : 1
+        keepWatching(session, at: session.viewRate == 1 ? GameSession.slowViewRate : 1, from: session.time)
+    }
+
+    func stepBack() {
+        guard case .playing(let session) = screen else {
+            return
+        }
+        keepWatching(session, at: session.viewRate, from: session.time - GameSession.stepBackSeconds)
+    }
+
+    private func keepWatching(_ session: GameSession, at rate: Double, from time: TimeInterval) {
+        guard session.watching != nil, session.phase == .playing, let current else {
+            return
+        }
         stopCurrentGame()
-        guard let continued = session.continued(at: rate, feedback: replayFeedback(for: current, at: rate)) else {
+        let feedback = replayFeedback(for: current, at: rate)
+        guard let continued = session.continued(at: rate, from: time, feedback: feedback) else {
             return
         }
         replayRate = rate

@@ -17,7 +17,8 @@ struct HUDView: View {
     let onTakeOver: () -> Void
     let onNextMistake: (() -> Void)?
     let isSlow: Bool
-    let onToggleSpeed: (() -> Void)?
+    let onToggleSpeed: () -> Void
+    let onStepBack: () -> Void
     let onPause: () -> Void
     @State private var pops = false
     @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
@@ -42,24 +43,31 @@ struct HUDView: View {
                 .accessibilityIdentifier("pause")
             }
             if let watching {
-                HStack {
-                    Label(watching.title, systemImage: "play.rectangle.fill")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(Color.accentColor)
-                    Spacer()
-                    if let onToggleSpeed {
+                VStack(spacing: 8) {
+                    HStack {
+                        Label(watching.title, systemImage: "play.rectangle.fill")
+                            .foregroundStyle(Color.accentColor)
+                        Spacer()
+                        Button(watching.leaveTitle, action: onTakeOver)
+                            .accessibilityIdentifier("take-over")
+                    }
+                    HStack {
+                        Button(action: onStepBack) {
+                            Image(systemName: "gobackward.5")
+                        }
+                        .accessibilityLabel("5초 뒤로")
+                        .accessibilityIdentifier("step-back")
                         Button(action: onToggleSpeed) {
                             Image(systemName: isSlow ? "hare.fill" : "tortoise.fill")
                         }
                         .accessibilityLabel(isSlow ? "원래 속도로 보기" : "절반 속도로 보기")
                         .accessibilityIdentifier("replay-speed")
+                        if let onNextMistake {
+                            Button("다음 실수", action: onNextMistake)
+                                .accessibilityIdentifier("next-mistake")
+                        }
+                        Spacer()
                     }
-                    if let onNextMistake {
-                        Button("다음 실수", action: onNextMistake)
-                            .accessibilityIdentifier("next-mistake")
-                    }
-                    Button(watching.leaveTitle, action: onTakeOver)
-                        .accessibilityIdentifier("take-over")
                 }
                 .font(.subheadline.bold())
                 .buttonStyle(.bordered)

@@ -15,6 +15,7 @@ final class GameSession {
 
     static let mistakeLead: TimeInterval = 2.5
     static let slowViewRate = 0.5
+    static let stepBackSeconds: TimeInterval = 5
 
     private(set) var board: ScoreBoard
     private(set) var phase = GameEngine.Phase.playing
@@ -37,6 +38,7 @@ final class GameSession {
     @ObservationIgnored let target: FriendTarget?
     @ObservationIgnored let watching: Watching?
     @ObservationIgnored let viewRate: Double
+    @ObservationIgnored let earliestStart: TimeInterval
     @ObservationIgnored let reachedBefore: Double?
     @ObservationIgnored private let ghost: GhostPath?
     @ObservationIgnored let feverSpot: Double?
@@ -78,9 +80,11 @@ final class GameSession {
         ghost: GhostPath? = nil,
         replayedInputs: [PlayedInput] = [],
         mistakesAhead: [TimeInterval] = [],
-        viewRate: Double = 1
+        viewRate: Double = 1,
+        earliestStart: TimeInterval? = nil
     ) {
         self.viewRate = viewRate
+        self.earliestStart = earliestStart ?? startTime
         self.watching = watching
         self.reachedBefore = reachedBefore
         self.ghost = ghost
@@ -183,7 +187,8 @@ final class GameSession {
             watching: .replay,
             replayedInputs: inputs,
             mistakesAhead: mistakes,
-            viewRate: rate
+            viewRate: rate,
+            earliestStart: startTime
         )
         if time > startTime {
             replay.skip(to: time)
@@ -191,10 +196,11 @@ final class GameSession {
         return replay
     }
 
-    func continued(at rate: Double, feedback: GameFeedback?) -> GameSession? {
+    func continued(at rate: Double, from time: TimeInterval, feedback: GameFeedback?) -> GameSession? {
         guard watching != nil, engine.phase == .playing else {
             return nil
         }
+        let start = max(earliestStart, time)
         let session = GameSession(
             chart: chart,
             feedback: feedback,
@@ -203,17 +209,18 @@ final class GameSession {
             autoPlays: autoPlayer != nil,
             neverFails: neverFails,
             hue: hue,
-            startTime: max(startTime, time),
+            startTime: start,
             rules: rules,
             endlessBest: endlessBest,
             watching: watching,
             reachedBefore: reachedBefore,
             replayedInputs: recordedInputs,
             mistakesAhead: mistakesAhead,
-            viewRate: rate
+            viewRate: rate,
+            earliestStart: earliestStart
         )
-        if time > startTime {
-            session.skip(to: time)
+        if start > earliestStart {
+            session.skip(to: start)
         }
         return session
     }
