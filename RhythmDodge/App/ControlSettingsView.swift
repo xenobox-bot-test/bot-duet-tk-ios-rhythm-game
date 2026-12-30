@@ -17,6 +17,12 @@ struct ControlSettingsView: View {
             } footer: {
                 Text("번개 게이지가 다 차도 바로 시작하지 않아요. 누른 손가락을 위로 밀면 피버가 시작돼요. 진행 바의 번개 표시가 노트가 가장 몰린 곳이에요. 그 전에 놓치면 게이지가 줄어요. 오늘의 도전과 둘이서 겨루기에서는 평소처럼 바로 시작해요.")
             }
+            Section {
+                Toggle("고른 부분 반복해서 연습", isOn: $settings.repeatsPart)
+                    .accessibilityIdentifier("repeats-part")
+            } footer: {
+                Text("\"이 부분만\" 연습을 하면 결과 화면 없이 바로 다시 시작해요. 실수 없이 세 번 이어서 끝내면 멈추고 결과를 보여 줘요. 그 전에 그만하려면 일시정지를 누르세요.")
+            }
         }
         .navigationTitle("조작")
         .navigationBarTitleDisplayMode(.inline)

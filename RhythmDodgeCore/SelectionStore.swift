@@ -10,6 +10,7 @@ struct SelectionStore {
     private static let wordsKey = "selection.words"
     private static let duelLengthKey = "selection.duel-length"
     private static let duelNamesKey = "selection.duel-names"
+    private static let duelHistoryKey = "selection.duel-history"
     private static let rivalsKey = "selection.rivals"
     private static let memosKey = "selection.memos"
     private static let hintsKey = "selection.hints"
@@ -63,6 +64,14 @@ struct SelectionStore {
 
     var duelNames: DuelNames {
         DuelNames(typed: defaults.stringArray(forKey: Self.duelNamesKey) ?? [])
+    }
+
+    var duelHistory: DuelHistory {
+        DuelHistory(wins: defaults.dictionary(forKey: Self.duelHistoryKey) as? [String: [Int]] ?? [:])
+    }
+
+    func save(_ history: DuelHistory) {
+        defaults.set(history.wins, forKey: Self.duelHistoryKey)
     }
 
     func rival(for song: Song, difficulty: Difficulty) -> Int? {

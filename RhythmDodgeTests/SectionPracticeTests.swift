@@ -170,7 +170,7 @@ final class SectionPracticeTests: XCTestCase {
         }
     }
 
-    private func playPerfectly(_ flow: AppFlow) throws -> GameResult {
+    private func finishPerfectly(_ flow: AppFlow) throws {
         let session = try game(in: flow)
         _ = session.frame(at: 0)
         for move in AutoPlayer(chart: session.chart).moves {
@@ -178,7 +178,42 @@ final class SectionPracticeTests: XCTestCase {
         }
         _ = session.frame(at: session.chart.duration)
         flow.finish(cleared: true)
+    }
+
+    private func playPerfectly(_ flow: AppFlow) throws -> GameResult {
+        try finishPerfectly(flow)
         return try outcome(in: flow)
+    }
+
+    func testAPartRepeatsUntilItIsCleanThreeTimes() throws {
+        try withFlow { flow, _ in
+            flow.settings.repeatsPart = true
+            flow.practice(PracticePart.parts(of: Song.library[0], .easy)[2].only)
+            XCTAssertEqual(try game(in: flow).intro?.detail, CleanStreak.repeatText(attempt: 1, count: 0))
+            try finishPerfectly(flow)
+            XCTAssertEqual(try game(in: flow).intro?.detail, CleanStreak.repeatText(attempt: 2, count: 1))
+            flow.finish(cleared: true)
+            XCTAssertEqual(try game(in: flow).intro?.detail, CleanStreak.repeatText(attempt: 3, count: 0))
+            try finishPerfectly(flow)
+            try finishPerfectly(flow)
+            XCTAssertEqual(try playPerfectly(flow).cleanRuns, CleanStreak.goal)
+        }
+    }
+
+    func testOnlyAChosenPartRepeats() throws {
+        try withFlow { flow, _ in
+            flow.settings.repeatsPart = true
+            flow.practice(PracticePart.parts(of: Song.library[0], .easy)[2])
+            XCTAssertNotEqual(try game(in: flow).intro?.detail, CleanStreak.repeatText(attempt: 1, count: 0))
+            flow.finish(cleared: true)
+            XCTAssertTrue(try outcome(in: flow).isSection)
+        }
+    }
+
+    func testTheRepeatSaysHowFarTheStreakIs() {
+        XCTAssertEqual(CleanStreak.repeatText(attempt: 1, count: 2), "실수 없이 3번 이어서 끝낼 때까지 반복해요")
+        XCTAssertEqual(CleanStreak.repeatText(attempt: 4, count: 2), "4번째 · 실수 없이 2번 이어졌어요")
+        XCTAssertEqual(CleanStreak.repeatText(attempt: 5, count: 0), "5번째 · 다시 처음부터 이어 봐요")
     }
 
     func testCleanRunsOfTheSamePartAreCounted() throws {

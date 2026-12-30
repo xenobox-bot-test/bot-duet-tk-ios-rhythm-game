@@ -23,6 +23,17 @@ struct CleanStreak: Sendable {
         count = board.hitCount > 0 && board.mistakes == 0 ? count + 1 : 0
     }
 
+    var isDone: Bool {
+        count >= Self.goal
+    }
+
+    static func repeatText(attempt: Int, count: Int) -> String {
+        if attempt < 2 {
+            return "실수 없이 \(goal)번 이어서 끝낼 때까지 반복해요"
+        }
+        return count > 0 ? "\(attempt)번째 · 실수 없이 \(count)번 이어졌어요" : "\(attempt)번째 · 다시 처음부터 이어 봐요"
+    }
+
     static func text(for count: Int, rate: Double) -> String? {
         switch count {
         case ..<1:
