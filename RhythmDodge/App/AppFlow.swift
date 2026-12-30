@@ -237,9 +237,29 @@ final class AppFlow {
         pinnedSongIDs.contains(song.id)
     }
 
-    func togglePin() {
-        pinnedSongIDs.formSymmetricDifference([song.id])
+    func togglePin(_ chosen: Song? = nil) {
+        pinnedSongIDs.formSymmetricDifference([(chosen ?? song).id])
         selectionStore?.save(pinnedSongIDs: pinnedSongIDs)
+    }
+
+    func actions(for song: Song) -> [SongAction] {
+        SongAction.choices(isCleared: isCleared(song), isPinned: isPinned(song))
+    }
+
+    func perform(_ action: SongAction, on chosen: Song) {
+        switch action {
+        case .start:
+            song = chosen
+            start()
+        case .turbo:
+            song = chosen
+            startTurbo(chosen)
+        case .demo:
+            song = chosen
+            watchDemo()
+        case .pin, .unpin:
+            togglePin(chosen)
+        }
     }
 
     func stopPreview() {
@@ -980,6 +1000,7 @@ final class AppFlow {
         rules.endsOnMistake = settings.endsOnMistake && !isUnranked
         rules.hidesNotes = rules.hidesNotes || settings.hidesNotes && selection.followsPlayerRules
         rules.isStrict = settings.judgesStrictly && selection.followsPlayerRules
+        rules.savesFever = settings.savesFever && selection.followsPlayerRules && !autoPlays
         screen = .playing(
             makeSession(
                 chart: chart,

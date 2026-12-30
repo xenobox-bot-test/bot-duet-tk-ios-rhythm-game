@@ -5,6 +5,7 @@ struct PlayedInput: Equatable, Sendable {
         case tap
         case release
         case slide
+        case fever
     }
 
     let action: Action

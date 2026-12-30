@@ -4,9 +4,10 @@ enum KeyboardPlay {
     enum Action: Equatable, Sendable {
         case lane(Lane)
         case pause
+        case fever
     }
 
-    static let guideText = "블루투스 키보드를 연결하면 A·S·D, J·K·L이나 화살표 ←·↓·→로 치고, 스페이스로 멈추고 다시 시작해요."
+    static let guideText = "블루투스 키보드를 연결하면 A·S·D, J·K·L이나 화살표 ←·↓·→로 치고, 스페이스로 멈추고 다시 시작해요. 피버를 모아 두었으면 F나 ↑로 써요."
 
     static func action(for code: GCKeyCode) -> Action? {
         if code == .keyA || code == .keyJ || code == .leftArrow {
@@ -17,6 +18,9 @@ enum KeyboardPlay {
         }
         if code == .keyD || code == .keyL || code == .rightArrow {
             return .lane(.right)
+        }
+        if code == .keyF || code == .upArrow {
+            return .fever
         }
         return code == .spacebar ? .pause : nil
     }

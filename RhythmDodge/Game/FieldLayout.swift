@@ -2,6 +2,7 @@ import CoreGraphics
 
 struct FieldLayout: Equatable {
     static let slideMargin = 0.2
+    static let feverSwipe: CGFloat = 60
 
     var size: CGSize
     var hitLine = HitLineHeight.normal
@@ -53,6 +54,10 @@ struct FieldLayout: Equatable {
         }
         let index = Int(((x - minX) / laneWidth).rounded(.down))
         return Lane(rawValue: min(max(index, 0), Lane.allCases.count - 1)) ?? .center
+    }
+
+    func isFeverSwipe(from start: CGFloat, to end: CGFloat) -> Bool {
+        end - start >= Self.feverSwipe
     }
 
     func slideLane(from lane: Lane, toX x: CGFloat) -> Lane? {

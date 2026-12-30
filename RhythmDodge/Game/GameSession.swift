@@ -245,6 +245,17 @@ final class GameSession {
         return events
     }
 
+    func startFever(at now: TimeInterval) -> [GameEvent] {
+        guard state.acceptsInput, autoPlayer == nil, watching == nil, engine.board.isFeverReady else {
+            return []
+        }
+        let time = clock.elapsed(at: now)
+        remember(.fever, engine.lane, at: time)
+        let events = engine.startFever(at: time)
+        publish(events)
+        return events
+    }
+
     func release(_ lane: Lane, at now: TimeInterval) -> [GameEvent] {
         guard state.acceptsInput, autoPlayer == nil, watching == nil else {
             return []
@@ -312,6 +323,7 @@ final class GameSession {
             case .tap: return events + engine.tap(input.lane, at: input.inputTime)
             case .release: return events + engine.release(input.lane, at: input.inputTime)
             case .slide: return events + engine.slide(to: input.lane, at: input.inputTime)
+            case .fever: return events + engine.startFever(at: input.inputTime)
             }
         }
     }

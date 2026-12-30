@@ -11,6 +11,7 @@ final class GameScene: SKScene {
     private(set) var holdRings = 0
     private var touchLanes: [ObjectIdentifier: Lane] = [:]
     private var keyLanes: [GCKeyCode: Lane] = [:]
+    private var touchHeights: [ObjectIdentifier: CGFloat] = [:]
     private var shownLane = Lane.center
     private var shownMultiplier = 1
     private var shownCombo = 0
@@ -351,11 +352,19 @@ final class GameScene: SKScene {
         for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
             let lane = layout.lane(atX: touch.location(in: self).x)
             touchLanes[ObjectIdentifier(touch)] = lane
+            touchHeights[ObjectIdentifier(touch)] = touch.location(in: self).y
             tap(lane, at: touch.timestamp)
         }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches {
+            let id = ObjectIdentifier(touch)
+            if let start = touchHeights[id], layout.isFeverSwipe(from: start, to: touch.location(in: self).y) {
+                touchHeights[id] = nil
+                startFever(at: touch.timestamp)
+            }
+        }
         guard slidesToDodge, !session.isHolding else {
             return
         }
@@ -395,6 +404,10 @@ final class GameScene: SKScene {
         render(session.slide(to: lane, at: timestamp))
     }
 
+    func startFever(at timestamp: TimeInterval) {
+        render(session.startFever(at: timestamp))
+    }
+
     func release(_ lane: Lane, at timestamp: TimeInterval) {
         render(session.release(lane, at: timestamp))
     }
@@ -409,6 +422,8 @@ final class GameScene: SKScene {
                 fadeLight(of: lane)
                 release(lane, at: timestamp)
             }
+        case .fever where isDown:
+            startFever(at: timestamp)
         case .pause where isDown:
             if session.state.phase == .paused {
                 session.resume()
@@ -426,6 +441,7 @@ final class GameScene: SKScene {
 
     private func endTouches(_ touches: Set<UITouch>) {
         for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
+            touchHeights[ObjectIdentifier(touch)] = nil
             guard let lane = touchLanes.removeValue(forKey: ObjectIdentifier(touch)), !isPressed(lane) else {
                 continue
             }
