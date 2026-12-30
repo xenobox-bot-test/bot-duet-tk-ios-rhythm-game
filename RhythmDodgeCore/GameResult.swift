@@ -82,6 +82,8 @@ struct GameResult: Equatable, Sendable {
     var usualAccuracy: Double?
     var target: FriendTarget?
     var strongerRival: Rank?
+    var beatsComputer: Bool?
+    var computerRecord: String?
     var reachesWeeklyGoal = false
     var restMinutes: Int?
 

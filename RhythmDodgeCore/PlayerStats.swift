@@ -31,6 +31,8 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var lastPlays: [RecentPlay]?
     private var songAccuracies: [String: [Double]]?
     private var wallHits: [String: Int]?
+    private var computerWinCount: Int?
+    private var computerRaceCount: Int?
 
     var fevers: Int {
         feverCount ?? 0
@@ -54,6 +56,17 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var strictClears: Int {
         strictCount ?? 0
+    }
+
+    var computerWins: Int {
+        computerWinCount ?? 0
+    }
+
+    var computerRecord: String? {
+        guard let races = computerRaceCount else {
+            return nil
+        }
+        return "\(computerWins.formatted())승 \((races - computerWins).formatted())패"
     }
 
     var bestPerfectStreak: Int {
@@ -187,6 +200,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
         }
         if result.cleared, result.challenges.contains(.strict) {
             strictCount = strictClears + 1
+        }
+        if let wins = result.beatsComputer {
+            computerRaceCount = (computerRaceCount ?? 0) + 1
+            computerWinCount = computerWins + (wins ? 1 : 0)
         }
         fullCombos += result.isFullCombo ? 1 : 0
     }
