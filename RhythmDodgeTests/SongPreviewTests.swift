@@ -158,4 +158,19 @@ final class SongPreviewTests: XCTestCase {
             XCTAssertLessThanOrEqual(samples.map(abs).max() ?? 2, 1)
         }
     }
+
+    func testACourseAndADuelEndWithAChime() throws {
+        try withFlow { flow, spy in
+            let failed = "chime-\(ResultChime(rank: .failed).semitones.count)"
+            flow.start(Course.library[0])
+            flow.finish(cleared: false)
+            XCTAssertEqual(spy.calls, [failed])
+            flow.startDuel()
+            flow.finish(cleared: true)
+            XCTAssertEqual(spy.calls, [failed, "stop"])
+            flow.continueDuel()
+            flow.finish(cleared: true)
+            XCTAssertEqual(spy.calls, [failed, "stop", "chime-\(ResultChime(rank: .b).semitones.count)"])
+        }
+    }
 }
