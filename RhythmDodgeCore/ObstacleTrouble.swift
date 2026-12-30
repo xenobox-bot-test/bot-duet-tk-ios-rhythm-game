@@ -1,11 +1,19 @@
-struct ObstacleTrouble: Equatable, Sendable {
+struct ObstacleTrouble: Identifiable, Equatable, Sendable {
     static let minimumHits = 2
 
     let guide: NoteGuide
     let hits: Int
 
+    var id: NoteGuide { guide }
+
     var practiceTitle: String {
         "\(guide.title) 피하기 연습 · \(hits)번 부딪힘"
+    }
+
+    static func sorted(hits: (NoteGuide) -> Int?) -> [ObstacleTrouble] {
+        NoteGuide.allCases
+            .compactMap { guide in hits(guide).map { ObstacleTrouble(guide: guide, hits: $0) } }
+            .sorted { $0.hits > $1.hits }
     }
 }
 
@@ -25,9 +33,7 @@ extension NoteGuide {
 
 extension ScoreBoard {
     var obstacleTroubles: [ObstacleTrouble] {
-        NoteGuide.allCases
-            .compactMap { guide in obstacleHitsByGuide[guide].map { ObstacleTrouble(guide: guide, hits: $0) } }
-            .sorted { $0.hits > $1.hits }
+        ObstacleTrouble.sorted { obstacleHitsByGuide[$0] }
     }
 
     var hardestObstacle: ObstacleTrouble? {

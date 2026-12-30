@@ -19,6 +19,7 @@ struct StatsView: View {
     let onFriendRun: (Data) -> SharedRun?
     let hasReplay: (Song, Difficulty) -> Bool
     let onReplay: (Song, Difficulty) -> Void
+    let onPracticeObstacle: (NoteGuide) -> Void
     let settings: GameSettings
     @Binding var weeklyGoal: WeeklyGoal
     @Binding var chosenTitle: String?
@@ -176,6 +177,7 @@ struct StatsView: View {
                 row("끝없는 도전 최고 기록", Endless.timeText(stats.longestEndless), icon: "infinity")
                 row("아슬아슬하게 피함", "\(stats.closeDodges.formatted())번", icon: "wind")
             }
+            obstacles
             recentPlays
             Section("친구와 겨루기") {
                 HStack {
@@ -252,6 +254,39 @@ struct StatsView: View {
                 ForEach(Achievement.allCases) { achievement in
                     row(for: achievement)
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var obstacles: some View {
+        let troubles = stats.obstacleTroubles
+        if !troubles.isEmpty {
+            Section {
+                ForEach(troubles) { trouble in
+                    Button {
+                        onPracticeObstacle(trouble.guide)
+                        dismiss()
+                    } label: {
+                        HStack {
+                            Text(trouble.guide.title)
+                                .foregroundStyle(.white)
+                            Spacer()
+                            Text("\(trouble.hits.formatted())번")
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "play.fill")
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .accessibilityHint("이것만 따로 연습해요")
+                    .accessibilityIdentifier("obstacle-\(trouble.guide.rawValue)")
+                }
+            } header: {
+                Text("많이 부딪힌 장애물")
+            } footer: {
+                Text("하나를 누르면 그것만 따로 연습해요. 이 기능이 생긴 뒤에 한 판부터 세요.")
             }
         }
     }

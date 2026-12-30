@@ -55,6 +55,25 @@ final class ObstacleTroubleTests: XCTestCase {
         )
     }
 
+    func testHitsAddUpOverEveryPlayAndAreKept() throws {
+        var stats = PlayerStats()
+        XCTAssertTrue(stats.obstacleTroubles.isEmpty)
+        for hits in [[NoteGuide.wall: 1, .slide: 2], [.slide: 1, .longWall: 2]] {
+            stats.add(
+                GameResult(song: Song.library[0], difficulty: .hard, cleared: true, board: board(hits)),
+                seconds: 60
+            )
+        }
+        let expected = [
+            ObstacleTrouble(guide: .slide, hits: 3),
+            ObstacleTrouble(guide: .longWall, hits: 2),
+            ObstacleTrouble(guide: .wall, hits: 1)
+        ]
+        XCTAssertEqual(stats.obstacleTroubles, expected)
+        let copy = try JSONDecoder().decode(PlayerStats.self, from: JSONEncoder().encode(stats))
+        XCTAssertEqual(copy.obstacleTroubles, expected)
+    }
+
     func testSectionPracticeDoesNotSuggestIt() {
         var result = GameResult(song: Song.library[0], difficulty: .hard, cleared: true, board: board([.slide: 2]))
         XCTAssertEqual(result.practiceObstacle?.guide, .slide)
