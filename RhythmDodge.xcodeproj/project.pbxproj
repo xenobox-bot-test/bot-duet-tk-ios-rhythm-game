@@ -6,6 +6,41 @@
 	objectVersion = 77;
 	objects = {
 
+		A1D000000000000000000045 /* RhythmDodgeWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1D000000000000000000042 /* RhythmDodgeWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A1D000000000000000000046 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1D000000000000000000045 /* RhythmDodgeWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D000000000000000000043 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1D000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1D00000000000000000004A;
+			remoteInfo = RhythmDodgeWidget;
+		};
+		A1D000000000000000000044 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1D00000000000000000004A /* RhythmDodgeWidget */;
+			targetProxy = A1D000000000000000000043 /* PBXContainerItemProxy */;
+		};
+		A1D000000000000000000042 /* RhythmDodgeWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RhythmDodgeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1D000000000000000000040 /* RhythmDodgeCore */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RhythmDodgeCore;
+			sourceTree = "<group>";
+		};
+		A1D000000000000000000041 /* RhythmDodgeWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RhythmDodgeWidget;
+			sourceTree = "<group>";
+		};
 		A1D000000000000000000003 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A1D000000000000000000000 /* Project object */;
@@ -52,6 +87,8 @@
 			isa = PBXGroup;
 			children = (
 				A1D000000000000000000007 /* RhythmDodge */,
+				A1D000000000000000000040 /* RhythmDodgeCore */,
+				A1D000000000000000000041 /* RhythmDodgeWidget */,
 				A1D000000000000000000008 /* RhythmDodgeTests */,
 				A1D00000000000000000000F /* RhythmDodgeUITests */,
 				A1D00000000000000000000A /* Products */,
@@ -62,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				A1D000000000000000000005 /* RhythmDodge.app */,
+				A1D000000000000000000042 /* RhythmDodgeWidget.appex */,
 				A1D000000000000000000006 /* RhythmDodgeTests.xctest */,
 				A1D00000000000000000000E /* RhythmDodgeUITests.xctest */,
 			);
@@ -131,6 +169,48 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1D000000000000000000047 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D000000000000000000048 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D000000000000000000049 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1D00000000000000000004A /* RhythmDodgeWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1D00000000000000000004D;
+			buildPhases = (
+				A1D000000000000000000047 /* Sources */,
+				A1D000000000000000000048 /* Frameworks */,
+				A1D000000000000000000049 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1D000000000000000000040 /* RhythmDodgeCore */,
+				A1D000000000000000000041 /* RhythmDodgeWidget */,
+			);
+			name = RhythmDodgeWidget;
+			productName = RhythmDodgeWidget;
+			productReference = A1D000000000000000000042;
+			productType = "com.apple.product-type.app-extension";
+		};
 		A1D000000000000000000001 /* RhythmDodge */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A1D000000000000000000029;
@@ -138,13 +218,16 @@
 				A1D000000000000000000014 /* Sources */,
 				A1D000000000000000000015 /* Frameworks */,
 				A1D000000000000000000016 /* Resources */,
+				A1D000000000000000000046 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A1D000000000000000000044 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A1D000000000000000000007 /* RhythmDodge */,
+				A1D000000000000000000040 /* RhythmDodgeCore */,
 			);
 			name = RhythmDodge;
 			productName = RhythmDodge;
@@ -203,6 +286,9 @@
 					A1D000000000000000000001 = {
 						CreatedOnToolsVersion = 27.0;
 					};
+					A1D00000000000000000004A = {
+						CreatedOnToolsVersion = 27.0;
+					};
 					A1D000000000000000000002 = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = A1D000000000000000000001;
@@ -228,6 +314,7 @@
 			projectRoot = "";
 			targets = (
 				A1D000000000000000000001 /* RhythmDodge */,
+				A1D00000000000000000004A /* RhythmDodgeWidget */,
 				A1D000000000000000000002 /* RhythmDodgeTests */,
 				A1D00000000000000000000B /* RhythmDodgeUITests */,
 			);
@@ -368,6 +455,49 @@
 				TEST_TARGET_NAME = RhythmDodge;
 			};
 			name = Release;
+		};
+		A1D00000000000000000004B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/RhythmDodgeWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Rhythm Dodge";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xenoboxbottest.rhythmdodge.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		A1D00000000000000000004C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/RhythmDodgeWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Rhythm Dodge";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xenoboxbottest.rhythmdodge.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		A1D00000000000000000004D /* Build configuration list for PBXNativeTarget "RhythmDodgeWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1D00000000000000000004B /* Debug */,
+				A1D00000000000000000004C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 		A1D000000000000000000028 /* Build configuration list for PBXProject "RhythmDodge" */ = {
 			isa = XCConfigurationList;

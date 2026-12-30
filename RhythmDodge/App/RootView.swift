@@ -119,6 +119,11 @@ struct RootView: View {
                 flow.startDemo(LaunchOptions.demoSong)
             }
         }
+        .onOpenURL { url in
+            if let action = DailyGlance.action(for: url) {
+                _ = QuickAction.ask(for: action)
+            }
+        }
         .onChange(of: flow.keepsScreenOn, initial: true) { _, keepsScreenOn in
             UIApplication.shared.isIdleTimerDisabled = keepsScreenOn
         }
