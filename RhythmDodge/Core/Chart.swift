@@ -95,6 +95,14 @@ struct Chart: Equatable, Sendable {
         )
     }
 
+    func isOffbeat(_ note: Note) -> Bool {
+        guard beatDuration > 0 else {
+            return false
+        }
+        let position = note.time / beatDuration
+        return abs(position - position.rounded()) > 0.1
+    }
+
     func beatLines(at time: TimeInterval) -> [BeatLine] {
         guard let beatsPerBar, beatDuration > 0 else {
             return []

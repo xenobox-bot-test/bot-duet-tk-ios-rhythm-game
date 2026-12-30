@@ -39,6 +39,14 @@ enum NoteColors: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
+    var offbeat: Tone {
+        switch self {
+        case .standard: Tone(red: 0.55, green: 0.55, blue: 1.00)
+        case .blueOrange: Tone(red: 0.10, green: 0.90, blue: 0.70)
+        case .violetYellow: Tone(red: 0.20, green: 0.60, blue: 1.00)
+        }
+    }
+
     var heart: Tone {
         Tone(red: 1.00, green: 0.60, blue: 0.80)
     }

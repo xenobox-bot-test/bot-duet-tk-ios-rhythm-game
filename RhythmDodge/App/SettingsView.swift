@@ -237,11 +237,16 @@ struct SettingsView: View {
                     .accessibilityIdentifier("note-colors")
                     HStack(spacing: 16) {
                         sample("노트", icon: "circle.fill", tone: settings.noteColors.beat)
+                        if settings.tintsOffbeats {
+                            sample("엇박자", icon: "circle.fill", tone: settings.noteColors.offbeat)
+                        }
                         sample("장애물", icon: "xmark.square.fill", tone: settings.noteColors.obstacle)
                         sample("보호막", icon: "shield.fill", tone: settings.noteColors.shield)
                     }
                     .font(.caption)
                     .accessibilityHidden(true)
+                    Toggle("엇박자 노트 색 다르게", isOn: $settings.tintsOffbeats)
+                        .accessibilityIdentifier("offbeat-colors")
                     Picker("노트 크기", selection: $settings.noteSize) {
                         ForEach(NoteSize.allCases) { size in
                             Text(size.title).tag(size)
