@@ -178,4 +178,22 @@ final class GameSessionTests: XCTestCase {
         flow.showSelection()
         XCTAssertEqual(spy.calls, ["prepare 0.0", "stop"])
     }
+
+    func testASlowReplayPreparesTheMusicForItsOwnSpeed() throws {
+        let session = makeSession()
+        _ = session.frame(at: 0)
+        _ = session.tap(.left, at: 0.5)
+        _ = session.frame(at: 4)
+        let spy = FeedbackSpy()
+        let replay = try XCTUnwrap(session.makeReplay(from: 1, rate: 0.5, intro: nil, feedback: spy))
+        _ = replay.frame(at: 50)
+        XCTAssertEqual(replay.time, 1, accuracy: 0.0001)
+        _ = replay.frame(at: 51)
+        XCTAssertEqual(replay.time, 1.5, accuracy: 0.0001)
+        replay.pause()
+        replay.resume()
+        _ = replay.frame(at: 54)
+        XCTAssertEqual(Array(spy.calls.prefix(4)), ["prepare 2.0", "start", "pause", "resume 3.0"])
+        XCTAssertEqual(replay.time, 1.5, accuracy: 0.0001)
+    }
 }

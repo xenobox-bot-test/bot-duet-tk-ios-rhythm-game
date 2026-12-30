@@ -44,6 +44,7 @@ struct RootView: View {
                     onTakeOver: { session.isDemo ? flow.start() : flow.leaveGame() },
                     onPracticeHere: flow.isDueling ? nil : { flow.practiceFromHere() },
                     onNextMistake: { flow.skipToNextMistake() },
+                    onToggleSpeed: { flow.toggleSlowReplay() },
                     showsTarget: true
                 )
                     .id(ObjectIdentifier(session))

@@ -14,6 +14,7 @@ final class GameSession {
     }
 
     static let mistakeLead: TimeInterval = 2.5
+    static let slowViewRate = 0.5
 
     private(set) var board: ScoreBoard
     private(set) var phase = GameEngine.Phase.playing
@@ -35,6 +36,7 @@ final class GameSession {
     @ObservationIgnored let endlessBest: Int?
     @ObservationIgnored let target: FriendTarget?
     @ObservationIgnored let watching: Watching?
+    @ObservationIgnored let viewRate: Double
     @ObservationIgnored let reachedBefore: Double?
     @ObservationIgnored private let ghost: GhostPath?
     @ObservationIgnored let feverSpot: Double?
@@ -74,8 +76,10 @@ final class GameSession {
         reachedBefore: Double? = nil,
         ghost: GhostPath? = nil,
         replayedInputs: [PlayedInput] = [],
-        mistakesAhead: [TimeInterval] = []
+        mistakesAhead: [TimeInterval] = [],
+        viewRate: Double = 1
     ) {
+        self.viewRate = viewRate
         self.watching = watching
         self.reachedBefore = reachedBefore
         self.ghost = ghost
@@ -112,7 +116,7 @@ final class GameSession {
         feedback?.onInterruption = { [weak self] in
             self?.interrupt()
         }
-        feedback?.prepare(at: startTime)
+        feedback?.prepare(at: startTime / viewRate)
     }
 
     var time: TimeInterval {
@@ -159,7 +163,7 @@ final class GameSession {
         mistakesAhead.map { $0 - Self.mistakeLead }.first { $0 > engine.time }
     }
 
-    func makeReplay(from time: TimeInterval = 0, intro: Intro?, feedback: GameFeedback?) -> GameSession? {
+    func makeReplay(from time: TimeInterval = 0, rate: Double = 1, intro: Intro?, feedback: GameFeedback?) -> GameSession? {
         guard !inputs.isEmpty else {
             return nil
         }
@@ -176,7 +180,8 @@ final class GameSession {
             endlessBest: endlessBest,
             watching: .replay,
             replayedInputs: inputs,
-            mistakesAhead: mistakes
+            mistakesAhead: mistakes,
+            viewRate: rate
         )
         if time > startTime {
             replay.skip(to: time)
@@ -233,7 +238,7 @@ final class GameSession {
         guard state.acceptsInput else {
             return []
         }
-        let time = clock.elapsed(at: now)
+        let time = clock.elapsed(at: now) * viewRate
         var events: [GameEvent] = []
         for move in autoPlayer?.movesDue(at: time) ?? [] {
             events += engine.tap(move.lane, at: move.time)
@@ -362,14 +367,14 @@ final class GameSession {
         switch state.phase {
         case .ready:
             if state.start() {
-                clock.start(at: now - startTime)
+                clock.start(at: now - startTime / viewRate)
                 feedback?.start()
             }
         case .resuming(let end):
             if now >= end, state.completeResume(at: now) {
                 clock.resume(at: now)
                 countdown = nil
-                feedback?.resume(at: engine.time)
+                feedback?.resume(at: engine.time / viewRate)
             } else if countdown != state.countdown(at: now) {
                 countdown = state.countdown(at: now)
             }
