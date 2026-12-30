@@ -818,6 +818,10 @@ final class AppFlow {
                 )
             )
             result.cleanRuns = cleanStreak.count
+            if repeats(current), !cleanStreak.isDone {
+                play(current, autoPlays: false, attempt: attempts + 1)
+                return
+            }
             show(result)
             return
         }
@@ -1155,7 +1159,7 @@ final class AppFlow {
                 rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
                 intro: GameSession.Intro(
                     title: selection.song.title,
-                    detail: rules.endsOnMistake ? oneMistakeText : selection.introDetail,
+                    detail: introDetail(for: selection, rules),
                     hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart),
                     memo: selection.isDemo || selection.duel != nil ? nil : memo(for: selection.song)
                 ),
@@ -1170,6 +1174,19 @@ final class AppFlow {
                 ghost: isUnranked || autoPlays ? nil : ghost(for: selection)
             )
         )
+    }
+
+    private func repeats(_ selection: Selection) -> Bool {
+        settings.repeatsPart && selection.sectionEnd != nil
+    }
+
+    private func introDetail(for selection: Selection, _ rules: GameRules) -> String {
+        if rules.endsOnMistake {
+            return oneMistakeText
+        }
+        return repeats(selection)
+            ? CleanStreak.repeatText(attempt: attempts, count: cleanStreak.count)
+            : selection.introDetail
     }
 
     private var oneMistakeText: String {
