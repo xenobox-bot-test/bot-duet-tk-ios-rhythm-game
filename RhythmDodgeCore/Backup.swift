@@ -6,7 +6,7 @@ struct Backup {
     private static let versionKey = "rhythm-dodge-backup"
     private static let recordsKey = "records"
     private static let statsKey = "player-stats"
-    private static let keys: Set = ["settings", statsKey, "daily-missions"]
+    private static let keys: Set = ["settings", SettingsStore.mineKey, statsKey, "daily-missions"]
     private static let prefixes = [
         "daily.", "selection.", "progress.", "endless-", "course-best.", "top-runs.", "farthest-percent.",
         "best-pace.", "all-perfect.", "full-combo.", "best-rank.", "best-score."

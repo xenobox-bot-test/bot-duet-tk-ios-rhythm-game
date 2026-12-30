@@ -112,15 +112,19 @@ struct GameSettings: Codable, Equatable, Sendable {
     }
 
     var restored: GameSettings {
-        var fresh = GameSettings()
-        fresh.audioOutput = audioOutput
-        fresh.savedOffsets = savedOffsets
-        fresh.setInputOffset(milliseconds: inputOffsetMilliseconds)
-        fresh.remindsDaily = remindsDaily
-        fresh.reminderHour = reminderHour
-        fresh.weeklyGoal = weeklyGoal
-        fresh.chosenTitle = chosenTitle
-        return fresh
+        applying(GameSettings())
+    }
+
+    func applying(_ other: GameSettings) -> GameSettings {
+        var changed = other
+        changed.audioOutput = audioOutput
+        changed.savedOffsets = savedOffsets
+        changed.setInputOffset(milliseconds: inputOffsetMilliseconds)
+        changed.remindsDaily = remindsDaily
+        changed.reminderHour = reminderHour
+        changed.weeklyGoal = weeklyGoal
+        changed.chosenTitle = chosenTitle
+        return changed
     }
 
     func suggestedOffset(for board: ScoreBoard) -> Int? {
@@ -189,6 +193,8 @@ extension GameSettings {
 }
 
 struct SettingsStore {
+    static let mineKey = "my-settings"
+
     private static let key = "settings"
 
     private let defaults: UserDefaults
@@ -207,5 +213,13 @@ struct SettingsStore {
 
     func save(_ settings: GameSettings) {
         defaults.set(try? JSONEncoder().encode(settings), forKey: Self.key)
+    }
+
+    var mine: GameSettings? {
+        defaults.data(forKey: Self.mineKey).flatMap { try? JSONDecoder().decode(GameSettings.self, from: $0) }
+    }
+
+    func save(mine settings: GameSettings) {
+        defaults.set(try? JSONEncoder().encode(settings), forKey: Self.mineKey)
     }
 }
