@@ -286,7 +286,7 @@ final class GameSession {
             feedback?.beat()
         }
         if engine.phase == .playing, alarm.warns(at: engine.time, in: engine.lane) {
-            feedback?.warn()
+            feedback?.warn(in: engine.lane)
         }
         updateProgress()
         updateFever()

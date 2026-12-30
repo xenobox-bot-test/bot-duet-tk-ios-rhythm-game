@@ -11,7 +11,7 @@ protocol GameFeedback: AnyObject {
     func stop()
     func play(_ event: GameEvent)
     func beat()
-    func warn()
+    func warn(in lane: Lane)
     func apply(_ settings: GameSettings)
 }
 
@@ -143,6 +143,7 @@ final class LiveFeedback: GameFeedback {
     }
 
     func play(_ event: GameEvent) {
+        effects.pan = settings.pan(for: event.lane)
         switch event {
         case .judged(let note, .perfect, _) where note.kind != .beat,
              .judged(let note, .good, _) where note.kind != .beat:
@@ -186,10 +187,11 @@ final class LiveFeedback: GameFeedback {
         }
     }
 
-    func warn() {
+    func warn(in lane: Lane) {
         guard settings.warnsBySound, settings.playsEffects, engine.isRunning, let buffer = effectBuffers[.warning] else {
             return
         }
+        warnings.pan = settings.pan(for: lane)
         warnings.scheduleBuffer(buffer, at: nil, options: .interrupts)
     }
 

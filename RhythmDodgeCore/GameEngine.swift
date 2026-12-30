@@ -16,6 +16,16 @@ enum GameEvent: Equatable, Sendable {
         default: false
         }
     }
+
+    var lane: Lane {
+        switch self {
+        case .judged(let note, _, _), .obstacleHit(let note), .obstacleBlocked(let note), .obstacleDodged(let note, _),
+             .holdCompleted(let note), .holdBroken(let note):
+            note.lane
+        case .feverStarted, .finished:
+            .center
+        }
+    }
 }
 
 struct GameEngine: Sendable {

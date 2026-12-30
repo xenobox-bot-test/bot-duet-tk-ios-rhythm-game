@@ -64,6 +64,13 @@ struct SoundSettingsView: View {
             } footer: {
                 Text("지금 있는 레인으로 장애물이 오면 부딪히기 조금 전에 짧은 소리가 나요. 효과음이 켜져 있어야 해요.")
             }
+            Section {
+                Toggle("레인 쪽에서 들리는 소리", isOn: $settings.pansByLane)
+                    .disabled(!settings.playsEffects)
+                    .accessibilityIdentifier("lane-pan")
+            } footer: {
+                Text("왼쪽 레인의 소리는 왼쪽에서, 오른쪽 레인의 소리는 오른쪽에서 들려요. 양쪽 이어폰을 끼면 잘 느껴져요.")
+            }
         }
         .navigationTitle("소리와 박자")
         .navigationBarTitleDisplayMode(.inline)
