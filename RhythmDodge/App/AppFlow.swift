@@ -291,13 +291,13 @@ final class AppFlow {
         preview?.stop()
     }
 
-    private func chime(for result: GameResult) {
+    private func chime(_ rank: GameResult.Rank) {
         guard settings.playsEffects, let preview else {
             return
         }
         isChiming = true
         preview.volume = settings.effectsVolume
-        preview.play(ResultChime(rank: result.rank))
+        preview.play(ResultChime(rank: rank))
     }
 
     func start(autoPlays: Bool = false) {
@@ -810,6 +810,9 @@ final class AppFlow {
                 selectionStore.save(duelHistory)
             }
             screen = .duel(duel)
+            if duel.isFinished {
+                chime(duel.champion == nil ? .b : .s)
+            }
             return
         }
         if let start = current.sectionStart {
@@ -907,7 +910,7 @@ final class AppFlow {
                 return
             }
             screen = .result(result)
-            chime(for: result)
+            chime(result.rank)
             return
         }
         run.add(result)
@@ -924,6 +927,7 @@ final class AppFlow {
         }
         run.best = store.best(for: run.course, difficulty: run.difficulty)
         screen = .course(run)
+        chime(run.isCleared ? .s : .failed)
     }
 
     private func retriesAtOnce(after result: GameResult) -> Bool {

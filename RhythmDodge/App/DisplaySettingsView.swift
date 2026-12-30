@@ -39,16 +39,6 @@ struct DisplaySettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("note-colors")
-                HStack(spacing: 16) {
-                    sample("노트", icon: "circle.fill", tone: settings.noteColors.beat)
-                    if settings.tintsOffbeats {
-                        sample("엇박자", icon: "circle.fill", tone: settings.noteColors.offbeat)
-                    }
-                    sample("장애물", icon: "xmark.square.fill", tone: settings.noteColors.obstacle)
-                    sample("보호막", icon: "shield.fill", tone: settings.noteColors.shield)
-                }
-                .font(.caption)
-                .accessibilityHidden(true)
                 Toggle("엇박자 노트 색 다르게", isOn: $settings.tintsOffbeats)
                     .accessibilityIdentifier("offbeat-colors")
                 Picker("노트 크기", selection: $settings.noteSize) {
@@ -105,16 +95,10 @@ struct DisplaySettingsView: View {
                 Text("배경의 움직임, 퍼지는 효과, 깜빡임, 색종이를 줄여요. 어지럽거나 눈이 피로할 때 켜 보세요. 옆에서 미끄러져 오는 장애물은 처음부터 제자리에 나와요. 판정은 그대로예요.")
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            DisplayPreview(settings: settings)
+        }
         .navigationTitle("플레이 화면")
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func sample(_ title: String, icon: String, tone: NoteColors.Tone) -> some View {
-        Label {
-            Text(title)
-        } icon: {
-            Image(systemName: icon)
-                .foregroundStyle(tone.color)
-        }
     }
 }
