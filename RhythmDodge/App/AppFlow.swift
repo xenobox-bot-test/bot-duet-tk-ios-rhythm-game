@@ -1269,6 +1269,7 @@ final class AppFlow {
         let finished = Set(missions(on: date).filter(\.isDone).map(\.mission))
         let before = level
         result.usualAccuracy = stats.usualAccuracy
+        result.previousCombo = stats.bestCombo
         stats.add(result, seconds: seconds)
         let hadReachedGoal = settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         stats.addPlay(on: date)

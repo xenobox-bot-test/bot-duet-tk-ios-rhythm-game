@@ -56,6 +56,50 @@ final class ComboRecordTests: XCTestCase {
         XCTAssertEqual(usual.shownMilestone, "50 콤보!")
     }
 
+    func testTheResultNamesANewRecord() {
+        var board = ScoreBoard()
+        (0..<31).forEach { _ in board.record(.perfect) }
+        board.record(.miss)
+        var result = GameResult(song: Song.library[0], difficulty: .easy, cleared: false, board: board)
+        XCTAssertFalse(result.breaksComboRecord)
+        for (previous, isRecord) in [(0, false), (30, true), (31, false)] {
+            result.previousCombo = previous
+            XCTAssertEqual(result.breaksComboRecord, isRecord, "\(previous)")
+            XCTAssertEqual(result.summaryText.hasSuffix("최대 31콤보 신기록!"), isRecord, result.summaryText)
+        }
+        result.previousCombo = 30
+        XCTAssertTrue(result.deservesCelebration)
+        result.isUnranked = true
+        XCTAssertFalse(result.breaksComboRecord)
+        XCTAssertFalse(result.deservesCelebration)
+    }
+
+    func testTheResultKeepsTheRecordFromBeforeThePlay() throws {
+        let name = "combo-result-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        var board = ScoreBoard()
+        (0..<25).forEach { _ in board.record(.perfect) }
+        var stats = PlayerStats()
+        stats.add(GameResult(song: Song.library[0], difficulty: .easy, cleared: false, board: board), seconds: 10)
+        let store = PlayerStatsStore(defaults: defaults)
+        store.save(stats)
+        let flow = AppFlow(
+            store: HighScoreStore(defaults: defaults),
+            settingsStore: SettingsStore(defaults: defaults),
+            progressStore: PlayerProgressStore(defaults: defaults),
+            statsStore: store,
+            missionStore: DailyMissionStore(defaults: defaults)
+        )
+        flow.start()
+        flow.finish(cleared: false)
+        guard case .result(let result) = flow.screen else {
+            return XCTFail("\(flow.screen)")
+        }
+        XCTAssertEqual(result.previousCombo, 25)
+        XCTAssertFalse(result.breaksComboRecord)
+    }
+
     func testOnlyMyOwnRankedPlaysChaseTheRecord() throws {
         let name = "combo-record-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

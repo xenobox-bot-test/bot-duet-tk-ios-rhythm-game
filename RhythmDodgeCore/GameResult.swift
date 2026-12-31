@@ -80,6 +80,7 @@ struct GameResult: Equatable, Sendable {
     var finishesAllMissions = false
     var newLevel: PlayerLevel?
     var usualAccuracy: Double?
+    var previousCombo: Int?
     var target: FriendTarget?
     var strongerRival: Rank?
     var beatsComputer: Bool?
@@ -134,6 +135,14 @@ struct GameResult: Equatable, Sendable {
         return board.count(of: .good) == 0 ? .allPerfect : .fullCombo
     }
 
+    var breaksComboRecord: Bool {
+        guard !isUnranked else {
+            return false
+        }
+        var record = ComboRecord(best: previousCombo)
+        return record.breaks(at: board.maxCombo)
+    }
+
     var hasNews: Bool {
         rewardText != nil || newLevel != nil || restMinutes != nil
     }
@@ -142,7 +151,7 @@ struct GameResult: Equatable, Sendable {
         !newAchievements.isEmpty
             || !finishedMissions.isEmpty
             || newLevel != nil
-            || !isUnranked && (isNewRecord || isFullCombo || isFarthest || !unlockedSkins.isEmpty)
+            || !isUnranked && (isNewRecord || breaksComboRecord || isFullCombo || isFarthest || !unlockedSkins.isEmpty)
     }
 
     var confettiCount: Int {
@@ -252,7 +261,7 @@ struct GameResult: Equatable, Sendable {
 
     var summaryText: String {
         let accuracy = board.accuracy.formatted(.percent.precision(.fractionLength(1)))
-        return "정확도 \(accuracy) · 최대 \(board.maxCombo)콤보"
+        return "정확도 \(accuracy) · 최대 \(board.maxCombo)콤보\(breaksComboRecord ? " 신기록!" : "")"
     }
 
     var nextRankText: String? {
