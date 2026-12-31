@@ -374,6 +374,7 @@ struct SongSelectView: View {
                 MissionCard(
                     missions: flow.missions(on: context.date),
                     weeklyGoal: flow.weeklyGoalText(on: context.date),
+                    streak: flow.stats.playCalendar(endingOn: context.date).streakText,
                     today: flow.stats.daySummary(on: context.date)
                 )
             }

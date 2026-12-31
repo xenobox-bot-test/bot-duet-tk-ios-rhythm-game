@@ -47,6 +47,40 @@ final class PlayCalendarTests: XCTestCase {
         XCTAssertEqual(text([20_261_228: 2, 20_270_104: 2]), "이번 주 2판 · 지난주 이맘때와 같아요")
     }
 
+    func testDaysInARowAreCountedAcrossTheNewYear() throws {
+        func page(_ plays: [Int: Int]) throws -> PlayCalendar {
+            PlayCalendar(plays: plays, endingOn: try date(2027, 1, 2), calendar: calendar)
+        }
+        let played = try page([20_261_229: 4, 20_261_231: 1, 20_270_101: 2, 20_270_102: 1])
+        XCTAssertEqual(played.streak, 3)
+        XCTAssertEqual(played.streakText, "3일째 이어서 플레이 중이에요")
+        let waiting = try page([20_261_231: 1, 20_270_101: 2])
+        XCTAssertFalse(waiting.hasPlayedToday)
+        XCTAssertEqual(waiting.streak, 2)
+        XCTAssertEqual(waiting.streakText, "오늘 한 판 하면 3일째 이어져요")
+    }
+
+    func testOneDayOrABrokenRunIsNotAStreak() throws {
+        let today = try date(2027, 1, 2)
+        for plays in [[:], [20_270_102: 5], [20_270_101: 1], [20_261_230: 1, 20_261_231: 1]] as [[Int: Int]] {
+            XCTAssertNil(PlayCalendar(plays: plays, endingOn: today, calendar: calendar).streakText)
+        }
+    }
+
+    func testAFullCalendarOnlySaysAtLeast() throws {
+        let today = try date(2027, 1, 2)
+        var plays: [Int: Int] = [:]
+        for offset in (1..<40).reversed() {
+            let day = try XCTUnwrap(calendar.date(byAdding: .day, value: -offset, to: today))
+            plays = PlayCalendar.adding(day, to: plays, calendar: calendar)
+        }
+        let waiting = PlayCalendar(plays: plays, endingOn: today, calendar: calendar)
+        XCTAssertEqual(waiting.streakText, "오늘도 한 판 하면 계속 이어져요")
+        plays = PlayCalendar.adding(today, to: plays, calendar: calendar)
+        let played = PlayCalendar(plays: plays, endingOn: today, calendar: calendar)
+        XCTAssertEqual(played.streakText, "35일 이상 이어서 플레이 중이에요")
+    }
+
     func testMorePlaysMakeADayBrighter() {
         XCTAssertEqual([0, 1, 2, 3, 5, 6, 40].map { PlayCalendar.Day(number: 20_270_101, plays: $0).level }, [0, 1, 1, 2, 2, 3, 3])
         XCTAssertEqual(PlayCalendar.Day(number: 20_270_109, plays: 0).dayOfMonth, 9)

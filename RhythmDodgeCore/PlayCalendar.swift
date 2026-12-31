@@ -52,6 +52,32 @@ struct PlayCalendar: Equatable, Sendable {
         7 - thisWeek.count + (thisWeek.last?.plays == 0 ? 1 : 0)
     }
 
+    var hasPlayedToday: Bool {
+        (thisWeek.last?.plays ?? 0) > 0
+    }
+
+    var streak: Int {
+        let days = daysBeforeToday
+        let lastBreak = days.lastIndex { $0.plays == 0 } ?? -1
+        return days.count - 1 - lastBreak + (hasPlayedToday ? 1 : 0)
+    }
+
+    var streakText: String? {
+        let streak = self.streak
+        guard streak >= 2 else {
+            return nil
+        }
+        let isOpen = daysBeforeToday.allSatisfy { $0.plays > 0 }
+        if hasPlayedToday {
+            return isOpen ? "\(streak)일 이상 이어서 플레이 중이에요" : "\(streak)일째 이어서 플레이 중이에요"
+        }
+        return isOpen ? "오늘도 한 판 하면 계속 이어져요" : "오늘 한 판 하면 \(streak + 1)일째 이어져요"
+    }
+
+    private var daysBeforeToday: [Day] {
+        Array(weeks.joined().compactMap { $0 }.dropLast())
+    }
+
     private var thisWeek: [Day] {
         weeks[Self.weekCount - 1].compactMap { $0 }
     }

@@ -123,6 +123,11 @@ struct StatsView: View {
                     Label(calendar.weekText, systemImage: "calendar")
                         .font(.subheadline)
                         .accessibilityIdentifier("week-text")
+                    if let streak = calendar.streakText {
+                        Label(streak, systemImage: "flame.fill")
+                            .font(.subheadline)
+                            .accessibilityIdentifier("stats-streak")
+                    }
                     Picker("한 주에 플레이할 날", selection: $weeklyGoal) {
                         ForEach(WeeklyGoal.allCases) { goal in
                             Text(goal.title).tag(goal)

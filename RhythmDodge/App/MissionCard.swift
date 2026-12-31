@@ -3,6 +3,7 @@ import SwiftUI
 struct MissionCard: View {
     let missions: [MissionStatus]
     let weeklyGoal: String?
+    let streak: String?
     let today: DaySummary?
 
     var body: some View {
@@ -43,6 +44,12 @@ struct MissionCard: View {
                 Label(weeklyGoal, systemImage: "calendar")
                     .font(.subheadline)
                     .accessibilityIdentifier("weekly-goal")
+            }
+            if let streak {
+                Divider()
+                Label(streak, systemImage: "flame.fill")
+                    .font(.subheadline)
+                    .accessibilityIdentifier("play-streak")
             }
             if let today {
                 Divider()
