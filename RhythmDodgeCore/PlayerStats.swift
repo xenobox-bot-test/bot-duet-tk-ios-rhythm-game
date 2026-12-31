@@ -36,6 +36,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private(set) var bestInnerBeat: Int?
     private var partPlays: [String: Int]?
     private var partAccuracies: [String: Double]?
+    private var lastDays: [DaySummary.Day]?
 
     var fevers: Int {
         feverCount ?? 0
@@ -96,10 +97,20 @@ struct PlayerStats: Codable, Equatable, Sendable {
         DayRhythm(plays: partPlays ?? [:], totals: partAccuracies ?? [:])
     }
 
+    func daySummary(on date: Date, calendar: Calendar = DailyChallenge.calendar) -> DaySummary? {
+        DaySummary(days: lastDays ?? [], on: date, calendar: calendar)
+    }
+
     mutating func remember(_ result: GameResult, on date: Date, calendar: Calendar = DailyChallenge.calendar) {
         let part = DayPart(date: date, calendar: calendar).rawValue
         partPlays = (partPlays ?? [:]).merging([part: 1], uniquingKeysWith: +)
         partAccuracies = (partAccuracies ?? [:]).merging([part: result.board.accuracy], uniquingKeysWith: +)
+        lastDays = DaySummary.adding(
+            accuracy: result.board.accuracy,
+            to: lastDays ?? [],
+            on: date,
+            calendar: calendar
+        )
         lastPlays = Array(([RecentPlay(result, on: date)] + recentPlays).prefix(RecentPlay.limit))
     }
 
@@ -220,6 +231,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     func playCalendar(endingOn date: Date, calendar: Calendar = DailyChallenge.calendar) -> PlayCalendar {
         PlayCalendar(plays: playsByDay ?? [:], endingOn: date, calendar: calendar)
+    }
+
+    func yearReview(on date: Date, calendar: Calendar = DailyChallenge.calendar) -> YearReview? {
+        YearReview(plays: playsByMonth ?? [:], on: date, calendar: calendar)
     }
 
     func monthlyPlays(endingOn date: Date, calendar: Calendar = DailyChallenge.calendar) -> MonthlyPlays? {

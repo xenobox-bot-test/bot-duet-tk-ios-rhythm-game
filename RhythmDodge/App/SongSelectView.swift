@@ -345,7 +345,8 @@ struct SongSelectView: View {
             TimelineView(.everyMinute) { context in
                 MissionCard(
                     missions: flow.missions(on: context.date),
-                    weeklyGoal: flow.weeklyGoalText(on: context.date)
+                    weeklyGoal: flow.weeklyGoalText(on: context.date),
+                    today: flow.stats.daySummary(on: context.date)
                 )
             }
 

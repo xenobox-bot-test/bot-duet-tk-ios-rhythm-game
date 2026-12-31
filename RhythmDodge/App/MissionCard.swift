@@ -3,6 +3,7 @@ import SwiftUI
 struct MissionCard: View {
     let missions: [MissionStatus]
     let weeklyGoal: String?
+    let today: DaySummary?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -42,6 +43,23 @@ struct MissionCard: View {
                 Label(weeklyGoal, systemImage: "calendar")
                     .font(.subheadline)
                     .accessibilityIdentifier("weekly-goal")
+            }
+            if let today {
+                Divider()
+                HStack {
+                    Label(today.text, systemImage: "sun.max.fill")
+                    Spacer()
+                    if let change = today.changeText {
+                        Text(change)
+                            .foregroundStyle(today.isBetter ? Color.green : Color.secondary)
+                    }
+                }
+                .font(.subheadline)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("today-summary")
             }
         }
         .padding(16)

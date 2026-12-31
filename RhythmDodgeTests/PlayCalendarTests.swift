@@ -80,10 +80,14 @@ final class PlayCalendarTests: XCTestCase {
         XCTAssertEqual(started, [202_612: 4, 202_701: 3])
         let next = MonthlyPlays.adding(january, to: started, days: days, calendar: calendar)
         XCTAssertEqual(next, [202_612: 4, 202_701: 4])
-        let year = Dictionary(uniqueKeysWithValues: (1...12).map { (202_600 + $0, 1) })
+        var year = [202_512: 1]
+        for month in 202_601...202_612 {
+            year[month] = 1
+        }
         let kept = MonthlyPlays.adding(january, to: year, days: [:], calendar: calendar)
         XCTAssertEqual(kept.count, MonthlyPlays.keptCount)
-        XCTAssertNil(kept[202_601])
+        XCTAssertNil(kept[202_512])
+        XCTAssertEqual(kept[202_601], 1)
         var stats = PlayerStats()
         stats.addPlay(on: try date(2026, 12, 31), calendar: calendar)
         XCTAssertNil(stats.monthlyPlays(endingOn: january, calendar: calendar))
