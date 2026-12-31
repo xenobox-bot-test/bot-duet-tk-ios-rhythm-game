@@ -1252,11 +1252,11 @@ private extension GameScene {
             return
         }
         let reach = layout.laneWidth * 0.45
+        let path = hitEffect.piecePath
         for direction in HitEffect.directions(count: count) {
-            let piece = hitEffect == .star
-                ? SKShapeNode(path: HitEffect.starPath(radius: 9))
-                : SKShapeNode(circleOfRadius: 3.5)
+            let piece = SKShapeNode(path: path)
             piece.name = "hit-piece"
+            piece.zRotation = hitEffect.rotation(toward: direction)
             piece.position = position
             piece.fillColor = color
             piece.strokeColor = .clear
