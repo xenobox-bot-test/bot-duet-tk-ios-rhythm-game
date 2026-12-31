@@ -37,6 +37,18 @@ final class MoveTrailTests: XCTestCase {
         XCTAssertNil(MoveTrail.star.hue(at: 2))
     }
 
+    func testOnlyShapedTrailsBringTheirOwnPath() throws {
+        for trail in [MoveTrail.shadow, .rainbow, .off] {
+            XCTAssertNil(trail.piecePath, trail.title)
+        }
+        for trail in [MoveTrail.star, .heart, .petal] {
+            let box = try XCTUnwrap(trail.piecePath, trail.title).boundingBox
+            XCTAssertLessThanOrEqual(max(box.width, box.height), 24, trail.title)
+        }
+        XCTAssertEqual(MoveTrail.heart.rotation(at: 3), 0)
+        XCTAssertNotEqual(MoveTrail.petal.rotation(at: 0), MoveTrail.petal.rotation(at: 1))
+    }
+
     func testTheTrailIsSavedAndUnknownOnesFallBack() throws {
         var settings = GameSettings()
         XCTAssertEqual(settings.moveTrail, .shadow)
