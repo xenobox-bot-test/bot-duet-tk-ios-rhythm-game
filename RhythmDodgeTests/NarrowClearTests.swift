@@ -30,6 +30,18 @@ final class NarrowClearTests: XCTestCase {
         XCTAssertNil(result(board(hits: 1, recovers: 10)).narrowClearText)
     }
 
+    func testFiveNarrowClearsEarnAnAchievement() {
+        var stats = PlayerStats()
+        stats.add(result(board(hits: 1)), seconds: 1)
+        XCTAssertEqual(stats.narrowClears, 0)
+        for count in 1...5 {
+            XCTAssertFalse(Achievement.earned(with: stats, PlayerProgress()).contains(.narrow))
+            stats.add(result(board(hits: 4)), seconds: 1)
+            XCTAssertEqual(stats.narrowClears, count)
+        }
+        XCTAssertTrue(Achievement.earned(with: stats, PlayerProgress()).contains(.narrow))
+    }
+
     func testPracticeIsNotANarrowClear() {
         var practice = result(board(hits: 4))
         XCTAssertNotNil(practice.narrowClearText)
