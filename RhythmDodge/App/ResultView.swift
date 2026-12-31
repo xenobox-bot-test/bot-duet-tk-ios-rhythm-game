@@ -25,10 +25,12 @@ struct ResultView: View {
     @State private var appliedOffset: Int?
     @State private var appliedFix: TipFix?
     @State private var isRevealed = false
+    @State private var playOnSeconds: Int?
     @State private var card: Image?
     @AppStorage("result.details") private var showsDetails = false
     @Environment(\.accessibilityReduceMotion) private var systemReducesMotion
     @Environment(\.calmsMotion) private var calmsMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     private var reduceMotion: Bool {
         systemReducesMotion || calmsMotion
@@ -54,12 +56,40 @@ struct ResultView: View {
         .sensoryFeedback(trigger: isRevealed) { _, _ in
             settings.usesHaptics && result.deservesCelebration ? .success : nil
         }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0).onChanged { _ in
+                playOnSeconds = nil
+            },
+            including: playOnSeconds == nil ? .subviews : .all
+        )
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active {
+                playOnSeconds = nil
+            }
+        }
+        .task {
+            await playOn()
+        }
         .onAppear {
             card = ResultCard.image(for: result, skin: skin).map { Image(uiImage: $0) }
             withAnimation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.25)) {
                 isRevealed = true
             }
         }
+    }
+
+    private func playOn() async {
+        guard settings.playsOn, result.canPlayOn else {
+            return
+        }
+        for left in (1...GameResult.playOnSeconds).reversed() {
+            playOnSeconds = left
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, playOnSeconds == left else {
+                return
+            }
+        }
+        onNextSong()
     }
 
     private var summary: some View {
@@ -433,6 +463,14 @@ struct ResultView: View {
                     }
                     .accessibilityIdentifier("replay")
                 }
+            }
+            if let playOnSeconds {
+                Text("\(playOnSeconds)초 뒤에 \(nextSong.title) 시작 · 누르면 멈춰요")
+                    .font(.subheadline.bold())
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("play-on")
             }
             Button(action: onRetry) {
                 Text("다시 하기").frame(maxWidth: .infinity)

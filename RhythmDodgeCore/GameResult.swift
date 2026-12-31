@@ -157,6 +157,12 @@ struct GameResult: Equatable, Sendable {
         return holidayText == nil ? 0 : Holiday.confettiCount
     }
 
+    static let playOnSeconds = 7
+
+    var canPlayOn: Bool {
+        cleared && !isSection && !isUnranked && survivedSeconds == nil
+    }
+
     var holidayText: String? {
         cleared && !isSection && !isUnranked ? holiday?.clearText : nil
     }

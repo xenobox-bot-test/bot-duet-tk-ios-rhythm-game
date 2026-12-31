@@ -24,6 +24,12 @@ struct ControlSettingsView: View {
                 Text("\"이 부분만\" 연습을 하면 결과 화면 없이 바로 다시 시작해요. 실수 없이 세 번 이어서 끝내면 멈추고 결과를 보여 줘요. 그 전에 그만하려면 일시정지를 누르세요.")
             }
             Section {
+                Toggle("깨면 다음 곡 이어서 하기", isOn: $settings.playsOn)
+                    .accessibilityIdentifier("plays-on")
+            } footer: {
+                Text("곡을 깨고 결과 화면을 \(GameResult.playOnSeconds)초 동안 건드리지 않으면 다음 곡이 시작돼요. 화면을 누르면 멈춰요.")
+            }
+            Section {
                 Toggle("연습에서 틀리면 되감기", isOn: $settings.rewindsOnMistake)
                     .accessibilityIdentifier("rewinds-on-mistake")
             } footer: {
