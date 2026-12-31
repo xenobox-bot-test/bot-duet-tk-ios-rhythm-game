@@ -118,8 +118,8 @@ extension Song {
     var backdrop: Backdrop {
         switch original?.id ?? id {
         case "summer-rain", "thunder": .rain
-        case "carousel", "last-train", "cathedral": .snow
-        case "dawn-walk": .petals
+        case "carousel", "last-train", "cathedral", "snowy-night": .snow
+        case "dawn-walk", "forest-run": .petals
         case "seaside", "red-wave": .bubbles
         case "fireworks", "market": .embers
         case "firefly": .fireflies
