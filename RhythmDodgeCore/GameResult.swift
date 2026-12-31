@@ -89,6 +89,8 @@ struct GameResult: Equatable, Sendable {
     var reachesWeeklyGoal = false
     var holiday: Holiday?
     var clearsPick = false
+    var isFirstClear = false
+    var songPlays = 0
     var restMinutes: Int?
 
     var outcomeText: String {
@@ -142,6 +144,16 @@ struct GameResult: Equatable, Sendable {
             return nil
         }
         return "체력이 \(board.lowestHealth)까지 떨어졌는데도 버텨 냈어요!"
+    }
+
+    var firstClearText: String? {
+        guard isFirstClear, cleared, !isSection, !isUnranked, survivedSeconds == nil, canKeepMemo else {
+            return nil
+        }
+        guard songPlays > 1 else {
+            return "이 곡을 첫 판에 바로 깼어요!"
+        }
+        return "\(difficulty.title) 첫 클리어! 이 곡 \(songPlays.formatted())번째 판이에요"
     }
 
     var breaksComboRecord: Bool {

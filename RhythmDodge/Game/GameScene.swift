@@ -741,7 +741,7 @@ private extension GameScene {
             if !breaksRecord {
                 showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
             }
-            showFireworks(combo: milestone)
+            launch(Firework.show(combo: milestone, isHoliday: isHoliday))
         }
         if let lost = ScoreBoard.lostCombo(from: shownCombo, to: session.board.combo) {
             showLostCombo(lost)
@@ -840,11 +840,11 @@ private extension GameScene {
         }
     }
 
-    func showFireworks(combo: Int) {
+    func launch(_ fireworks: [Firework]) {
         guard !reducesMotion, backdrop != .plain else {
             return
         }
-        for firework in Firework.show(combo: combo, isHoliday: isHoliday) {
+        for firework in fireworks {
             let node = SKNode()
             node.name = "firework"
             node.position = CGPoint(x: size.width * firework.x, y: size.height * firework.y)
@@ -1080,6 +1080,7 @@ private extension GameScene {
             if note.id == finaleID {
                 let text = session.board.mistakes == 0 ? "끝까지 완벽해요!" : "마지막 노트까지 쳤어요!"
                 showBanner(text, name: "finale", color: Palette.good, height: 0.58)
+                launch(Firework.finale(isPerfect: session.board.mistakes == 0, isHoliday: isHoliday))
             }
             if note.kind == .heart {
                 showBonus("체력 +\(ScoreBoard.heartHealing)", named: "heart", color: noteColors.heart.skColor)
