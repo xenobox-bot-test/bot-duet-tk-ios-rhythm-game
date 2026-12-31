@@ -10,6 +10,8 @@ final class SettingsTopicTests: XCTestCase {
     func testSettingsAreFoundByTheirNamesAndByOtherWords() {
         XCTAssertEqual(SettingsTopic.matching("노트 숨"), [.hidden])
         XCTAssertEqual(SettingsTopic.matching("볼륨"), [.volume])
+        XCTAssertEqual(SettingsTopic.matching("박수"), [.hitSound])
+        XCTAssertEqual(SettingsTopic.matching("하트"), [.hitEffect])
         XCTAssertEqual(SettingsTopic.matching("이어폰"), [.offset])
         XCTAssertEqual(SettingsTopic.matching("멀미"), [.calm])
         XCTAssertEqual(SettingsTopic.matching("메트로놈"), [.ticks])
