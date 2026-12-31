@@ -1298,12 +1298,14 @@ final class AppFlow {
         result.previousCombo = stats.bestCombo
         stats.add(result, seconds: seconds)
         result.songPlays = stats.plays(of: result.song.original ?? result.song)
-        let hadReachedGoal = settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
+        let earlier = stats.playCalendar(endingOn: date)
         stats.addPlay(on: date)
+        let page = stats.playCalendar(endingOn: date)
+        result.dayStreakText = earlier.hasPlayedToday ? nil : page.streakText
         stats.remember(result, on: date)
         result.holiday = Holiday(date: date)
-        result.reachesWeeklyGoal = !hadReachedGoal
-            && settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
+        result.reachesWeeklyGoal = !settings.weeklyGoal.isReached(in: earlier)
+            && settings.weeklyGoal.isReached(in: page)
         result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
         result.nextMission = MissionStatus.nearest(in: missions(on: date))
         stats.addMissions(result.finishedMissions.count)

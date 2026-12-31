@@ -32,7 +32,7 @@ final class WeeklyGoalTests: XCTestCase {
         XCTAssertEqual(try page([20_270_103: 2], day: 3).openDaysThisWeek, 6)
     }
 
-    func testOnlyTheGameThatReachesTheGoalSaysSo() throws {
+    func testOnlyTheFirstGameOfADayTellsTheGoalAndTheStreak() throws {
         let name = "weekly-goal-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
@@ -48,6 +48,7 @@ final class WeeklyGoalTests: XCTestCase {
             DailyChallenge.calendar.date(from: DateComponents(year: 2027, month: 1, day: 3, hour: 12))
         )
         var reached: [Bool] = []
+        var streaks: [String?] = []
         for day in [0, 0, 1, 1, 2, 7] {
             let date = try XCTUnwrap(DailyChallenge.calendar.date(byAdding: .day, value: day, to: sunday))
             flow.start(autoPlays: true)
@@ -57,9 +58,11 @@ final class WeeklyGoalTests: XCTestCase {
             }
             XCTAssertEqual(result.rewardText?.hasPrefix("이번 주 목표 달성") ?? false, result.reachesWeeklyGoal)
             reached.append(result.reachesWeeklyGoal)
+            streaks.append(result.dayStreakText)
             flow.showSelection()
         }
         XCTAssertEqual(reached, [false, false, true, false, false, false])
+        XCTAssertEqual(streaks, [nil, nil, "2일째 이어서 플레이 중이에요", nil, "3일째 이어서 플레이 중이에요", nil])
     }
 
     func testTheGoalIsKeptAndOldSettingsStillOpen() throws {
