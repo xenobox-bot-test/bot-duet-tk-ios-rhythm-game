@@ -47,7 +47,7 @@ struct GameView: View {
             size: CGSize(width: 390, height: 844),
             skin: skin,
             tint: tint,
-            backdrop: backdrop ?? settings.wrappedValue.backdrop,
+            backdrop: backdrop ?? settings.wrappedValue.backdrop.resolved(for: nil),
             backdropLight: settings.wrappedValue.backdropLight,
             noteSize: settings.wrappedValue.noteSize,
             noteShape: settings.wrappedValue.noteShape,

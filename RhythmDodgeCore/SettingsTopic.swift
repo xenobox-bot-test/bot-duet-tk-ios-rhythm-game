@@ -112,7 +112,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .countIn: "준비 카운트"
         case .ghost: "친구 고스트"
         case .hiddenScore: "집중 등급"
-        case .backdrop: "눈 별 꽃잎 어둡게"
+        case .backdrop: "눈 별 꽃잎 단풍 계절 어둡게"
         case .noteColors: "색약 색맹 구별"
         case .noteLook: "크게 작게 플레이어"
         case .playSide: "한 손 왼손 오른손"
