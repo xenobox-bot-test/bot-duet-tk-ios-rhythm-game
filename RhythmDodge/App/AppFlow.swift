@@ -991,6 +991,7 @@ final class AppFlow {
         result.previousPercent = store.farthestPercent(for: current.song, difficulty: current.difficulty)
         result.previousBest = store.best(for: current.song, difficulty: current.difficulty)
         result.previousPace = store.pace(for: current.song, difficulty: current.difficulty)
+        result.isFirstClear = cleared && store.bestRank(for: current.song, difficulty: current.difficulty) == nil
         result.place = store.addRun(result, on: date)
         result.topRuns = store.topRuns(for: current.song, difficulty: current.difficulty)
         result.isNewRecord = store.record(result)
@@ -1279,6 +1280,7 @@ final class AppFlow {
         result.usualAccuracy = stats.usualAccuracy
         result.previousCombo = stats.bestCombo
         stats.add(result, seconds: seconds)
+        result.songPlays = stats.plays(of: result.song.original ?? result.song)
         let hadReachedGoal = settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         stats.addPlay(on: date)
         stats.remember(result, on: date)

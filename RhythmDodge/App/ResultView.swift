@@ -146,6 +146,14 @@ struct ResultView: View {
                     .foregroundStyle(.yellow)
                     .accessibilityIdentifier("pick-clear")
             }
+            if let first = result.firstClearText {
+                Label(first, systemImage: "flag.checkered")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.green)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("first-clear")
+            }
             if let narrow = result.narrowClearText {
                 Label(narrow, systemImage: "heart.fill")
                     .font(.subheadline.bold())
