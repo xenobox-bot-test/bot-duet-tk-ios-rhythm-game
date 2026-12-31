@@ -1282,6 +1282,7 @@ final class AppFlow {
         result.reachesWeeklyGoal = !hadReachedGoal
             && settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
+        result.nextMission = MissionStatus.nearest(in: missions(on: date))
         stats.addMissions(result.finishedMissions.count)
         if !result.finishedMissions.isEmpty, missions(on: date).allSatisfy(\.isDone) {
             result.finishesAllMissions = true

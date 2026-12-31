@@ -337,6 +337,20 @@ struct ResultView: View {
             if showsDetails {
                 details
             }
+            if let next = result.nextMission {
+                VStack(spacing: 6) {
+                    Label(next.nearText, systemImage: next.mission.kind.icon)
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    ProgressView(value: next.ratio)
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: 260)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("next-mission")
+            }
         }
         .frame(maxWidth: .infinity)
     }

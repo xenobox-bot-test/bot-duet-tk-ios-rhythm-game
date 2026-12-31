@@ -78,6 +78,7 @@ struct GameResult: Equatable, Sendable {
     var closeAchievement: AchievementProgress?
     var finishedMissions: [DailyMission] = []
     var finishesAllMissions = false
+    var nextMission: MissionStatus?
     var newLevel: PlayerLevel?
     var usualAccuracy: Double?
     var previousCombo: Int?

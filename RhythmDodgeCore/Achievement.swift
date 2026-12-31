@@ -214,6 +214,20 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
             .max { $0.ratio < $1.ratio }
     }
 
+    static func nearestFirst(with stats: PlayerStats, _ progress: PlayerProgress) -> [Achievement] {
+        let earned = Self.earned(with: stats, progress)
+        let waiting = allCases
+            .filter { !earned.contains($0) }
+            .enumerated()
+            .map { index, achievement in
+                let count = achievement.count(in: stats, progress)
+                return (index: index, progress: AchievementProgress(achievement: achievement, count: count))
+            }
+            .sorted { ($1.progress.ratio, $0.index) < ($0.progress.ratio, $1.index) }
+            .map { $0.progress.achievement }
+        return waiting + earned
+    }
+
     static func earned(with stats: PlayerStats, _ progress: PlayerProgress) -> [Achievement] {
         allCases.filter { $0.count(in: stats, progress) >= $0.target }
     }

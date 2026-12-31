@@ -88,6 +88,20 @@ struct MissionStatus: Identifiable, Equatable, Sendable {
         count >= mission.target
     }
 
+    var ratio: Double {
+        Double(count) / Double(mission.target)
+    }
+
+    var nearText: String {
+        "거의 다 된 미션 · \(mission.title) \(count.formatted())/\(mission.target.formatted())"
+    }
+
+    static let closeRatio = 0.6
+
+    static func nearest(in missions: [MissionStatus]) -> MissionStatus? {
+        missions.filter { !$0.isDone && $0.ratio >= closeRatio }.max { $0.ratio < $1.ratio }
+    }
+
     static func progressText(for missions: [MissionStatus]) -> String {
         let done = missions.filter(\.isDone).count
         return done == missions.count ? "오늘의 미션을 모두 끝냈어요!" : "오늘의 미션 \(done)/\(missions.count)"
