@@ -168,6 +168,12 @@ struct ResultView: View {
                     .foregroundStyle(.pink)
                     .accessibilityIdentifier("holiday-clear")
             }
+            if let streak = result.dayStreakText {
+                Label(streak, systemImage: "flame.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("day-streak")
+            }
             if let achieved = settings.rankTarget.resultText(for: result) {
                 Label(achieved, systemImage: "target")
                     .font(.subheadline.bold())

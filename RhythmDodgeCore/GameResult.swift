@@ -87,6 +87,7 @@ struct GameResult: Equatable, Sendable {
     var beatsComputer: Bool?
     var computerRecord: String?
     var reachesWeeklyGoal = false
+    var dayStreakText: String?
     var holiday: Holiday?
     var clearsPick = false
     var isFirstClear = false
