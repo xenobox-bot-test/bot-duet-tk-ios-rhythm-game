@@ -32,7 +32,7 @@ struct LostPoints: Equatable, Sendable {
     private var notes = 0
 
     mutating func record(_ judgement: Judgement, multiplier: Int) {
-        let whole = min(1 + notes / 10, 4)
+        let whole = min(1 + notes / ScoreBoard.multiplierStep, ScoreBoard.maximumMultiplier)
         notes += 1
         switch judgement {
         case .perfect:

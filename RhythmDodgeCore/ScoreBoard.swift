@@ -93,7 +93,15 @@ struct ScoreBoard: Equatable, Sendable {
     }
 
     var multiplier: Int {
-        min(1 + combo / 10, 4)
+        min(1 + combo / Self.multiplierStep, Self.maximumMultiplier)
+    }
+
+    var nextMultiplier: Int? {
+        multiplier < Self.maximumMultiplier ? multiplier + 1 : nil
+    }
+
+    var multiplierProgress: Double {
+        nextMultiplier == nil ? 1 : Double(combo % Self.multiplierStep) / Double(Self.multiplierStep)
     }
 
     var accuracy: Double {
@@ -111,6 +119,8 @@ struct ScoreBoard: Equatable, Sendable {
 
     static let liveRankMinimum = 10
     static let notableCombo = 20
+    static let multiplierStep = 10
+    static let maximumMultiplier = 4
 
     var rank: GameResult.Rank {
         let reached = GameResult.Rank.allCases.first { accuracy >= $0.requiredAccuracy } ?? .c
