@@ -10,15 +10,17 @@ final class SongFilterTests: XCTestCase {
         try body(
             AppFlow(
                 store: HighScoreStore(defaults: defaults),
+                streaks: DailyStreakStore(defaults: defaults),
                 settingsStore: SettingsStore(defaults: defaults),
                 progressStore: PlayerProgressStore(defaults: defaults),
-                statsStore: PlayerStatsStore(defaults: defaults)
+                statsStore: PlayerStatsStore(defaults: defaults),
+                missionStore: DailyMissionStore(defaults: defaults)
             )
         )
     }
 
     func testEveryFilterShowsSomeSongs() {
-        for filter in SongFilter.allCases {
+        for filter in SongFilter.allCases where filter != .untried {
             let songs = Song.library.filter(filter.includes)
             XCTAssertGreaterThan(songs.count, 1, filter.title)
             XCTAssertEqual(songs.count == Song.library.count, filter == .all, filter.title)
@@ -37,6 +39,37 @@ final class SongFilterTests: XCTestCase {
                 flow.selectRandom()
                 XCTAssertTrue(flow.song.isWaltz)
             }
+        }
+    }
+
+    func testUntriedSongsLeaveTheListOnceTheyArePlayed() throws {
+        try withFlow { flow in
+            XCTAssertTrue(flow.songFilters.contains(.untried))
+            flow.songFilter = .untried
+            XCTAssertEqual(flow.songs.count, Song.library.count)
+            for left in (0..<Song.library.count).reversed() {
+                let song = try XCTUnwrap(flow.songs.first)
+                flow.select(song)
+                flow.start()
+                flow.finish(cleared: false)
+                XCTAssertEqual(flow.untriedSongs.count, left)
+                XCTAssertFalse(flow.untriedSongs.contains(song))
+                flow.showSelection()
+            }
+            XCTAssertFalse(flow.songFilters.contains(.untried))
+            XCTAssertEqual(flow.songFilter, .all)
+            XCTAssertEqual(flow.songs.count, Song.library.count)
+        }
+    }
+
+    func testTheNextSongAfterAnUntriedOneIsUntriedToo() throws {
+        try withFlow { flow in
+            flow.songFilter = .untried
+            flow.select(try XCTUnwrap(flow.songs.first))
+            flow.start()
+            flow.finish(cleared: true)
+            XCTAssertTrue(flow.untriedSongs.contains(flow.nextSong))
+            flow.showSelection()
         }
     }
 
