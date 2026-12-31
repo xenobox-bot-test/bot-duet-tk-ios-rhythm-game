@@ -91,6 +91,7 @@ struct GameView: View {
                 scoreToBeat: session.target?.score ?? session.best,
                 isAhead: session.isAhead,
                 isFever: session.isFever,
+                feverLeft: session.feverLeft,
                 progress: session.progress,
                 mistakes: session.mistakeMarks,
                 reachedBefore: session.reachedBefore,

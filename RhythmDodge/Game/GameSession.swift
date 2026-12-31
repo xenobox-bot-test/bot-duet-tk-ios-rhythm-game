@@ -24,6 +24,7 @@ final class GameSession {
     private(set) var countdown: Int?
     private(set) var progress = 0.0
     private(set) var isFever = false
+    private(set) var feverLeft: FeverLeft?
     private(set) var survivedSeconds = 0
     private(set) var isInterrupted = false
     private(set) var intro: Intro?
@@ -457,6 +458,10 @@ final class GameSession {
         let isActive = engine.board.isFever(at: engine.time)
         if isActive != isFever {
             isFever = isActive
+        }
+        let left = FeverLeft(board: engine.board, at: engine.time)
+        if left != feverLeft {
+            feverLeft = left
         }
     }
 
