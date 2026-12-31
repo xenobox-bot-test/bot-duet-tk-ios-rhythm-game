@@ -9,6 +9,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
         case closeDodges
         case holds
         case bonusNotes
+        case fullCombos
+        case picks
 
         var targets: [Int] {
             switch self {
@@ -19,6 +21,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
             case .closeDodges: [5, 10]
             case .holds: [10, 20]
             case .bonusNotes: [10, 20]
+            case .fullCombos: [1, 2]
+            case .picks: [1]
             }
         }
 
@@ -31,6 +35,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
             case .closeDodges: "wind"
             case .holds: "hand.tap.fill"
             case .bonusNotes: "gift.fill"
+            case .fullCombos: "crown.fill"
+            case .picks: "star.circle.fill"
             }
         }
 
@@ -43,6 +49,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
             case .closeDodges: stats.closeDodges
             case .holds: stats.holds
             case .bonusNotes: stats.bonusNotes
+            case .fullCombos: stats.fullCombos
+            case .picks: stats.picks
             }
         }
     }
@@ -65,6 +73,8 @@ struct DailyMission: Identifiable, Hashable, Sendable {
         case .closeDodges: "아슬아슬하게 \(target)번 피하기"
         case .holds: "길게 \(target)번 누르기"
         case .bonusNotes: "하트·방패·번개 \(target)개 치기"
+        case .fullCombos: "풀콤보 \(target)번"
+        case .picks: "오늘의 추천 곡 깨기"
         }
     }
 
