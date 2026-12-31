@@ -196,28 +196,27 @@ struct SongSelectView: View {
                     .accessibilityIdentifier("settings")
                 }
                 TimelineView(.everyMinute) { context in
-                    Text(
-                        flow.isNewcomer
-                            ? "박자에 맞춰 레인을 탭하고, X 표시 블록은 피하세요"
-                            : MissionStatus.progressText(for: flow.missions(on: context.date))
-                    )
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("tagline")
+                    if let holiday = Holiday(date: context.date), !flow.isNewcomer {
+                        Label(holiday.greeting, systemImage: holiday.icon)
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.pink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .accessibilityIdentifier("holiday")
+                    } else {
+                        Text(
+                            flow.isNewcomer
+                                ? "박자에 맞춰 레인을 탭하고, X 표시 블록은 피하세요"
+                                : MissionStatus.progressText(for: flow.missions(on: context.date))
+                        )
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("tagline")
+                    }
                 }
                 if !flow.isNewcomer {
                     LevelRow(title: flow.playerTitle)
                 }
-            }
-
-            if let holiday = Holiday(date: .now) {
-                Label(holiday.greeting, systemImage: holiday.icon)
-                    .font(.subheadline.bold())
-                    .foregroundStyle(.pink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(.pink.opacity(0.12), in: .rect(cornerRadius: 14))
-                    .accessibilityIdentifier("holiday")
             }
 
             TimelineView(.everyMinute) { context in
