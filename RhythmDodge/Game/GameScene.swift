@@ -345,6 +345,10 @@ final class GameScene: SKScene {
         (field.childNode(withName: "moment") as? SKLabelNode)?.text
     }
 
+    var shownNewGround: String? {
+        (field.childNode(withName: "new-ground") as? SKLabelNode)?.text
+    }
+
     var shownFinale: String? {
         (field.childNode(withName: "finale") as? SKLabelNode)?.text
     }
@@ -378,7 +382,8 @@ final class GameScene: SKScene {
     }
 
     var bannerWidths: [CGFloat] {
-        ["comeback", "combo-record", "finale", "milestone", "moment"].compactMap { field.childNode(withName: $0)?.frame.width }
+        ["comeback", "combo-record", "finale", "milestone", "moment", "new-ground"]
+            .compactMap { field.childNode(withName: $0)?.frame.width }
     }
 
     var shownStageBanner: String? {
@@ -832,11 +837,27 @@ private extension GameScene {
     func updateMoment() {
         let old = shownTime ?? session.time
         shownTime = session.time
-        guard cheersMoments,
-              let moment = SongMoment.passed(from: old, to: session.time, duration: session.chart.duration) else {
+        guard cheersMoments else {
             return
         }
-        showBanner(moment.text, name: "moment", color: .white, height: 0.52)
+        if NewGround.isEntered(
+            from: old,
+            to: session.time,
+            reachedBefore: session.reachedBefore,
+            duration: session.chart.duration
+        ) {
+            showBanner(NewGround.text, name: "new-ground", color: Palette.good, height: 0.45)
+        }
+        guard let moment = SongMoment.passed(from: old, to: session.time, duration: session.chart.duration) else {
+            return
+        }
+        let isFlawless = session.board.hitCount > 0 && session.board.mistakes == 0
+        showBanner(
+            moment.text(isFlawless: isFlawless),
+            name: "moment",
+            color: isFlawless ? Palette.good : .white,
+            height: 0.52
+        )
     }
 
     func showBanner(_ text: String, name: String, color: SKColor, height: CGFloat) {
