@@ -25,6 +25,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case strict
     case missionDays
     case computer
+    case narrow
+    case picks
 
     var id: String { rawValue }
 
@@ -56,6 +58,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .strict: "빈틈없는 손끝"
         case .missionDays: "하루를 꽉 채워"
         case .computer: "기계보다 정확하게"
+        case .narrow: "벼랑 끝에서"
+        case .picks: "오늘은 이 곡"
         }
     }
 
@@ -87,6 +91,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .strict: "엄격한 판정으로 5번 클리어"
         case .missionDays: "하루 미션을 모두 끝낸 날 10일"
         case .computer: "컴퓨터에게 10번 이기기"
+        case .narrow: "체력 \(ScoreBoard.dangerHealth) 이하에서 살아나 5번 클리어"
+        case .picks: "오늘의 추천 곡 7일 깨기"
         }
     }
 
@@ -118,6 +124,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .strict: "ruler.fill"
         case .missionDays: "checklist.checked"
         case .computer: "cpu"
+        case .narrow: "heart.fill"
+        case .picks: "star.circle.fill"
         }
     }
 
@@ -125,8 +133,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .firstClear, .fullCombo, .course, .turbo, .hidden: 1
         case .turbos, .hiddens: 15
-        case .topRanks, .strict: 5
-        case .streak: 7
+        case .topRanks, .strict, .narrow: 5
+        case .streak, .picks: 7
         case .flawless, .courses, .shuffled, .missionDays, .computer: 10
         case .fevers: 30
         case .endless: 60
@@ -163,6 +171,8 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .strict: stats.strictClears
         case .missionDays: stats.missionDays
         case .computer: stats.computerWins
+        case .narrow: stats.narrowClears
+        case .picks: stats.picks
         }
         return min(count, target)
     }

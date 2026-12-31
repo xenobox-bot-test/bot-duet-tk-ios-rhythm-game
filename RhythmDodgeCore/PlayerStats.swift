@@ -23,6 +23,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var hiddenCount: Int?
     private var shuffledCount: Int?
     private var strictCount: Int?
+    private var narrowCount: Int?
     private var holdCount: Int?
     private var bonusCount: Int?
     private var perfectStreak: Int?
@@ -62,6 +63,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var strictClears: Int {
         strictCount ?? 0
+    }
+
+    var narrowClears: Int {
+        narrowCount ?? 0
     }
 
     var computerWins: Int {
@@ -223,6 +228,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
         }
         if result.cleared, result.challenges.contains(.strict) {
             strictCount = strictClears + 1
+        }
+        if result.narrowClearText != nil {
+            narrowCount = narrowClears + 1
         }
         if let wins = result.beatsComputer {
             computerRaceCount = (computerRaceCount ?? 0) + 1

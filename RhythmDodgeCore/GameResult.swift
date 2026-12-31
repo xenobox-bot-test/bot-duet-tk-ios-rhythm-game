@@ -135,6 +135,14 @@ struct GameResult: Equatable, Sendable {
         return board.count(of: .good) == 0 ? .allPerfect : .fullCombo
     }
 
+    var narrowClearText: String? {
+        guard cleared, !isSection, !isUnranked, survivedSeconds == nil,
+              (1...ScoreBoard.dangerHealth).contains(board.lowestHealth) else {
+            return nil
+        }
+        return "체력이 \(board.lowestHealth)까지 떨어졌는데도 버텨 냈어요!"
+    }
+
     var breaksComboRecord: Bool {
         guard !isUnranked else {
             return false
