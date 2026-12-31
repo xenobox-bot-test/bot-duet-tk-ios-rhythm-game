@@ -317,7 +317,8 @@ struct GameResult: Equatable, Sendable {
         if isUnranked {
             return "\(text)\n\(isSection ? "구간 연습" : "실패 없이 하기")"
         }
-        let extra = [PlayChallenge.text(for: challenges), reachedPercent.map { "곡의 \($0)%까지" }].compactMap { $0 }
+        let first: String? = firstClearText == nil ? nil : songPlays > 1 ? "첫 클리어" : "첫 판에 클리어"
+        let extra = [first, PlayChallenge.text(for: challenges), reachedPercent.map { "곡의 \($0)%까지" }].compactMap { $0 }
         return extra.isEmpty ? text : "\(text)\n\(extra.joined(separator: " · "))"
     }
 
