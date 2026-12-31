@@ -233,6 +233,7 @@ private extension GameEngine {
         case .passObstacle(let index, let end):
             let note = obstacles.remove(at: index)
             let isClose = isCloseDodge(note)
+            board.recordDodge()
             if isClose {
                 board.recordCloseDodge(at: end)
             }

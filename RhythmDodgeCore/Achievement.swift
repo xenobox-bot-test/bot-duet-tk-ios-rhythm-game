@@ -28,6 +28,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case narrow
     case picks
     case habit
+    case untouched
 
     var id: String { rawValue }
 
@@ -62,6 +63,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .narrow: "벼랑 끝에서"
         case .picks: "오늘은 이 곡"
         case .habit: "몸에 밴 박자"
+        case .untouched: "옷깃도 안 스치고"
         }
     }
 
@@ -96,6 +98,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .narrow: "체력 \(ScoreBoard.dangerHealth) 이하에서 살아나 5번 클리어"
         case .picks: "오늘의 추천 곡 7일 깨기"
         case .habit: "14일 이어서 플레이"
+        case .untouched: "장애물을 모두 피하고 10번 클리어"
         }
     }
 
@@ -130,6 +133,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .narrow: "heart.fill"
         case .picks: "star.circle.fill"
         case .habit: "calendar.badge.checkmark"
+        case .untouched: "figure.run"
         }
     }
 
@@ -140,7 +144,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .turbos, .hiddens: 15
         case .topRanks, .strict, .narrow: 5
         case .streak, .picks: 7
-        case .flawless, .courses, .shuffled, .missionDays, .computer: 10
+        case .flawless, .courses, .shuffled, .missionDays, .computer, .untouched: 10
         case .fevers: 30
         case .endless: 60
         case .endurance: 180
@@ -179,6 +183,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .narrow: stats.narrowClears
         case .picks: stats.picks
         case .habit: stats.bestDayStreak
+        case .untouched: stats.untouchedClears
         }
         return min(count, target)
     }

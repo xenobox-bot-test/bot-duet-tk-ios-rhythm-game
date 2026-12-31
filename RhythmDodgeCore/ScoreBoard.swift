@@ -37,6 +37,7 @@ struct ScoreBoard: Equatable, Sendable {
     private(set) var obstacleHits = 0
     private(set) var obstacleHitsByGuide: [NoteGuide: Int] = [:]
     private(set) var blockedObstacles = 0
+    private(set) var dodgedObstacles = 0
     private(set) var closeDodges = 0
     private(set) var completedHolds = 0
     private(set) var brokenHolds = 0
@@ -226,6 +227,10 @@ struct ScoreBoard: Equatable, Sendable {
             combo = 0
             perfectStreak = 0
         }
+    }
+
+    mutating func recordDodge() {
+        dodgedObstacles += 1
     }
 
     mutating func recordCloseDodge(at time: TimeInterval = .infinity) {
