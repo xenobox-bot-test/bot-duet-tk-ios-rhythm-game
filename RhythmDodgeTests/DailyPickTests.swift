@@ -58,28 +58,58 @@ final class DailyPickTests: XCTestCase {
         XCTAssertTrue(today.isCleared(by: result(of: turbo)))
     }
 
-    func testTheFlowMarksAndRewardsThePick() throws {
+    private func withFlow(_ body: (AppFlow) throws -> Void) throws {
         let name = "pick-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        let flow = AppFlow(
-            store: HighScoreStore(defaults: defaults),
-            streaks: DailyStreakStore(defaults: defaults),
-            settingsStore: SettingsStore(defaults: defaults),
-            progressStore: PlayerProgressStore(defaults: defaults),
-            statsStore: PlayerStatsStore(defaults: defaults),
-            missionStore: DailyMissionStore(defaults: defaults)
+        try body(
+            AppFlow(
+                store: HighScoreStore(defaults: defaults),
+                streaks: DailyStreakStore(defaults: defaults),
+                settingsStore: SettingsStore(defaults: defaults),
+                progressStore: PlayerProgressStore(defaults: defaults),
+                statsStore: PlayerStatsStore(defaults: defaults),
+                missionStore: DailyMissionStore(defaults: defaults)
+            )
         )
-        let day = Date(timeIntervalSince1970: 1_798_000_000)
-        let song = DailyPick(date: day).song
-        XCTAssertEqual(Song.library.filter { flow.isPick($0, on: day) }, [song])
+    }
+
+    private func finish(_ flow: AppFlow, _ song: Song, on day: Date) throws -> GameResult {
         flow.select(song)
         flow.start()
         flow.finish(cleared: true, on: day)
         guard case .result(let result) = flow.screen else {
-            return XCTFail("expected a result")
+            throw CocoaError(.coderValueNotFound)
         }
-        XCTAssertTrue(result.clearsPick)
-        XCTAssertFalse(flow.isPick(song, on: day))
+        flow.showSelection()
+        return result
+    }
+
+    func testClearingThePickFinishesItsMissionInTheSameGame() throws {
+        let start = Date(timeIntervalSince1970: 1_798_000_000)
+        let day = try XCTUnwrap(
+            (0..<60)
+                .map { start.addingTimeInterval(Double($0) * 86_400) }
+                .first { day in
+                    DailyMission.missions(on: DailyPick(date: day).day).contains { $0.kind == .picks }
+                }
+        )
+        let song = DailyPick(date: day).song
+        let other = try XCTUnwrap(Song.library.first { $0.id != song.id })
+        try withFlow { flow in
+            XCTAssertFalse(try finish(flow, other, on: day).finishedMissions.contains { $0.kind == .picks })
+            XCTAssertTrue(try finish(flow, song, on: day).finishedMissions.contains { $0.kind == .picks })
+            XCTAssertFalse(try finish(flow, song, on: day).finishedMissions.contains { $0.kind == .picks })
+        }
+    }
+
+    func testTheFlowMarksAndRewardsThePick() throws {
+        try withFlow { flow in
+            let day = Date(timeIntervalSince1970: 1_798_000_000)
+            let song = DailyPick(date: day).song
+            XCTAssertEqual(Song.library.filter { flow.isPick($0, on: day) }, [song])
+            XCTAssertTrue(try finish(flow, song, on: day).clearsPick)
+            XCTAssertFalse(flow.isPick(song, on: day))
+        }
     }
 }

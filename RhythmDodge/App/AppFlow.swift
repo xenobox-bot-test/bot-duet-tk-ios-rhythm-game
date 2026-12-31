@@ -1306,6 +1306,7 @@ final class AppFlow {
         result.holiday = Holiday(date: date)
         result.reachesWeeklyGoal = !settings.weeklyGoal.isReached(in: earlier)
             && settings.weeklyGoal.isReached(in: page)
+        result.clearsPick = stats.addPick(DailyPick(date: date), clearedBy: result)
         result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }
         result.nextMission = MissionStatus.nearest(in: missions(on: date))
         stats.addMissions(result.finishedMissions.count)
@@ -1313,7 +1314,6 @@ final class AppFlow {
             result.finishesAllMissions = true
             stats.addMissionDay()
         }
-        result.clearsPick = stats.addPick(DailyPick(date: date), clearedBy: result)
         statsStore.save(stats)
         result.newLevel = level.number > before.number ? level : nil
     }
