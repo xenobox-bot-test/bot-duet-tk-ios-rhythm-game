@@ -18,7 +18,7 @@ final class FireworkTests: XCTestCase {
             size: CGSize(width: 300, height: 600),
             backdrop: backdrop,
             showsFireworks: isShown,
-            isHoliday: isHoliday,
+            holiday: isHoliday ? .newYearsEve : nil,
             reducesMotion: reducesMotion
         )
         scene.update(100)
