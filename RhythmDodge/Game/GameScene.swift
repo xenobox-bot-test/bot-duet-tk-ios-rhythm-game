@@ -43,6 +43,7 @@ final class GameScene: SKScene {
     private var starField: StarField
     private let backdrop: Backdrop
     private let backdropLight: Double
+    private let isHoliday: Bool
     private let bigCombo: SKLabelNode?
     private let starNodes: [SKShapeNode]
     private let player: SKShapeNode
@@ -79,6 +80,7 @@ final class GameScene: SKScene {
         tintsOffbeats: Bool = false,
         showsBigCombo: Bool = false,
         slidesToDodge: Bool = false,
+        isHoliday: Bool = false,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
@@ -107,6 +109,7 @@ final class GameScene: SKScene {
         timingBar = showsTimingBar ? TimingBar(window: session.rules.window) : nil
         self.backdrop = backdrop
         backdropLight = light.level
+        self.isHoliday = isHoliday
         bigCombo = showsBigCombo ? SKLabelNode(fontNamed: "AvenirNext-Heavy") : nil
         let stars = StarField(
             count: backdrop.count,
@@ -234,6 +237,14 @@ final class GameScene: SKScene {
 
     var bursts: Int {
         field.children.filter { $0.name == "burst" }.count
+    }
+
+    var fireworks: Int {
+        field.children.filter { $0.name == "firework" }.count
+    }
+
+    var fireworkHeights: [CGFloat] {
+        field.children.filter { $0.name == "firework" }.map(\.position.y)
     }
 
     var lostComboText: String? {
@@ -726,8 +737,11 @@ private extension GameScene {
         if breaksRecord {
             showBanner(ComboRecord.text, name: "combo-record", color: Palette.fever, height: 0.38)
         }
-        if let milestone = ScoreBoard.milestone(from: shownCombo, to: session.board.combo), !breaksRecord {
-            showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
+        if let milestone = ScoreBoard.milestone(from: shownCombo, to: session.board.combo) {
+            if !breaksRecord {
+                showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
+            }
+            showFireworks(combo: milestone)
         }
         if let lost = ScoreBoard.lostCombo(from: shownCombo, to: session.board.combo) {
             showLostCombo(lost)
@@ -821,6 +835,43 @@ private extension GameScene {
             field.addChild(ring)
             ring.run(.sequence([
                 .group([.scale(to: 3, duration: 0.5), .fadeOut(withDuration: 0.5)]),
+                .removeFromParent()
+            ]))
+        }
+    }
+
+    func showFireworks(combo: Int) {
+        guard !reducesMotion, backdrop != .plain else {
+            return
+        }
+        for firework in Firework.show(combo: combo, isHoliday: isHoliday) {
+            let node = SKNode()
+            node.name = "firework"
+            node.position = CGPoint(x: size.width * firework.x, y: size.height * firework.y)
+            node.zPosition = -1.5
+            node.alpha = 0
+            let color = SKColor(hue: firework.hue, saturation: 0.6, brightness: 1, alpha: 1)
+            let reach = Double(size.width) * firework.reach
+            for index in 0..<Firework.sparks {
+                let angle = Firework.angle(ofSpark: index)
+                let spark = SKShapeNode(circleOfRadius: 3)
+                spark.fillColor = color
+                spark.strokeColor = .clear
+                spark.blendMode = .add
+                node.addChild(spark)
+                let flight = SKAction.moveBy(
+                    x: reach * cos(angle),
+                    y: reach * sin(angle),
+                    duration: Firework.duration
+                )
+                flight.timingMode = .easeOut
+                spark.run(.sequence([.wait(forDuration: firework.delay), flight]))
+            }
+            field.addChild(node)
+            node.run(.sequence([
+                .wait(forDuration: firework.delay),
+                .fadeAlpha(to: 0.7 * backdropLight, duration: 0.05),
+                .fadeOut(withDuration: Firework.duration),
                 .removeFromParent()
             ]))
         }
