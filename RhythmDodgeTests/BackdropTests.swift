@@ -68,15 +68,31 @@ final class BackdropTests: XCTestCase {
         XCTAssertGreaterThan(bubbles.map(\.width).min() ?? 0, embers.map(\.height).max() ?? .infinity)
     }
 
-    func testOnlyPetalsTurnAndOnlyFirefliesTwinkle() {
+    func testOnlyPetalsAndLeavesTurnAndOnlyFirefliesTwinkle() {
         for backdrop in Backdrop.allCases {
-            XCTAssertEqual(backdrop.turn(at: 0.3) != 0, backdrop == .petals)
+            XCTAssertEqual(backdrop.turn(at: 0.3) != 0, backdrop == .petals || backdrop == .leaves)
             let levels = stride(from: 0.0, to: 1, by: 0.01).map(backdrop.brightness)
             XCTAssertEqual(Set(levels).count > 1, backdrop == .fireflies)
             XCTAssertTrue(levels.allSatisfy { (0.19...1.01).contains($0) })
         }
         XCTAssertEqual(scene(.petals).backdropSizes.count, Backdrop.petals.count)
         XCTAssertEqual(scene(.fireflies).backdropSizes.count, Backdrop.fireflies.count)
+    }
+
+    func testTheBackdropFollowsTheSeason() throws {
+        let expected: [Int: Backdrop] = [
+            1: .snow, 2: .snow, 3: .petals, 5: .petals, 6: .fireflies,
+            8: .fireflies, 9: .leaves, 11: .leaves, 12: .snow
+        ]
+        for (month, backdrop) in expected {
+            XCTAssertEqual(Backdrop.seasonal(month: month), backdrop, "\(month)")
+        }
+        let calendar = DailyChallenge.calendar
+        let october = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 10, day: 9)))
+        let rainy = try XCTUnwrap(Song.library.first { $0.id == "summer-rain" })
+        XCTAssertEqual(Backdrop.season.resolved(for: rainy, on: october, calendar: calendar), .leaves)
+        XCTAssertEqual(Backdrop.automatic.resolved(for: rainy, on: october, calendar: calendar), .rain)
+        XCTAssertEqual(scene(.leaves).backdropSizes.count, Backdrop.leaves.count)
     }
 
     func testAutomaticFollowsTheSong() throws {
