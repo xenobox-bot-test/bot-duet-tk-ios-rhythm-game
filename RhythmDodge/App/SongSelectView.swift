@@ -210,6 +210,16 @@ struct SongSelectView: View {
                 }
             }
 
+            if let holiday = Holiday(date: .now) {
+                Label(holiday.greeting, systemImage: holiday.icon)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.pink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(.pink.opacity(0.12), in: .rect(cornerRadius: 14))
+                    .accessibilityIdentifier("holiday")
+            }
+
             TimelineView(.everyMinute) { context in
                 DailyCard(status: flow.dailyStatus(on: context.date), date: context.date) {
                     flow.startDaily(on: context.date)

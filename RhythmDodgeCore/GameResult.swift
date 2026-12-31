@@ -85,6 +85,7 @@ struct GameResult: Equatable, Sendable {
     var beatsComputer: Bool?
     var computerRecord: String?
     var reachesWeeklyGoal = false
+    var holiday: Holiday?
     var restMinutes: Int?
 
     var outcomeText: String {
@@ -150,7 +151,14 @@ struct GameResult: Equatable, Sendable {
         if let comboBadge {
             return comboBadge == .allPerfect ? 120 : 80
         }
-        return isNewRecord && (cleared || survivedSeconds != nil) ? 40 : 0
+        if isNewRecord && (cleared || survivedSeconds != nil) {
+            return 40
+        }
+        return holidayText == nil ? 0 : Holiday.confettiCount
+    }
+
+    var holidayText: String? {
+        cleared && !isSection && !isUnranked ? holiday?.clearText : nil
     }
 
     var rewardText: String? {
