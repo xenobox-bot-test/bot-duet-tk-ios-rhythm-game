@@ -37,6 +37,8 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var partPlays: [String: Int]?
     private var partAccuracies: [String: Double]?
     private var lastDays: [DaySummary.Day]?
+    private var pickCount: Int?
+    private var lastPickDay: Int?
 
     var fevers: Int {
         feverCount ?? 0
@@ -252,6 +254,23 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     mutating func addMissionDay() {
         missionDayCount = missionDays + 1
+    }
+
+    var picks: Int {
+        pickCount ?? 0
+    }
+
+    func hasCleared(_ pick: DailyPick) -> Bool {
+        lastPickDay == pick.day
+    }
+
+    mutating func addPick(_ pick: DailyPick, clearedBy result: GameResult) -> Bool {
+        guard pick.isCleared(by: result), !hasCleared(pick) else {
+            return false
+        }
+        lastPickDay = pick.day
+        pickCount = picks + 1
+        return true
     }
 
     mutating func addMissions(_ count: Int) {

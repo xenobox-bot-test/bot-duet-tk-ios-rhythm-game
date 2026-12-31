@@ -297,6 +297,7 @@ struct SongSelectView: View {
                         rivalGap: flow.rivalGap(for: song),
                         rankGap: flow.songOrder == .closest ? flow.rankGap(for: song) : nil,
                         isPinned: flow.isPinned(song),
+                        isPick: flow.isPick(song),
                         isSelected: song == flow.song,
                         isPreviewing: song == flow.previewedSong
                     ) {
@@ -576,6 +577,7 @@ private struct SongRow: View {
     let rivalGap: Int?
     let rankGap: RankGap?
     let isPinned: Bool
+    let isPick: Bool
     let isSelected: Bool
     let isPreviewing: Bool
     let onSelect: () -> Void
@@ -603,6 +605,13 @@ private struct SongRow: View {
                             Image(systemName: "pin.fill")
                                 .foregroundStyle(Color.accentColor)
                                 .accessibilityLabel("고정됨")
+                        }
+                        if isPick {
+                            Label("추천 +\(DailyPick.reward)", systemImage: "star.fill")
+                                .labelStyle(.titleAndIcon)
+                                .bold()
+                                .foregroundStyle(.yellow)
+                                .accessibilityLabel("오늘의 추천 곡, 깨면 경험치 \(DailyPick.reward)")
                         }
                         Text("난도 \(level) · \(song.tempoText)")
                         if let badge {

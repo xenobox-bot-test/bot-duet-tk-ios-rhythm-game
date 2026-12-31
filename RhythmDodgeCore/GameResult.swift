@@ -86,6 +86,7 @@ struct GameResult: Equatable, Sendable {
     var computerRecord: String?
     var reachesWeeklyGoal = false
     var holiday: Holiday?
+    var clearsPick = false
     var restMinutes: Int?
 
     var outcomeText: String {
