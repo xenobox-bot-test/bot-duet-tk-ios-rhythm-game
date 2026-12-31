@@ -146,6 +146,14 @@ struct ResultView: View {
                     .foregroundStyle(.yellow)
                     .accessibilityIdentifier("pick-clear")
             }
+            if let narrow = result.narrowClearText {
+                Label(narrow, systemImage: "heart.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.red)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("narrow-clear")
+            }
             if let holiday = result.holiday, let text = result.holidayText {
                 Label(text, systemImage: holiday.icon)
                     .font(.subheadline.bold())
