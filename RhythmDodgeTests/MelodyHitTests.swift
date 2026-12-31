@@ -29,6 +29,17 @@ final class MelodyHitTests: XCTestCase {
         }
     }
 
+    func testTheClapAndTheDropFadeAwayQuickly() {
+        let shared = synthesizer()
+        for samples in [shared.clap(volume: 0.6), shared.drop(frequency: 620, volume: 0.6)] {
+            let start = samples.prefix(samples.count / 4).map(abs).max() ?? 0
+            let end = samples.suffix(samples.count / 10).map(abs).max() ?? 1
+            XCTAssertGreaterThan(start, 0.4)
+            XCTAssertLessThan(end, start / 10)
+        }
+        XCTAssertEqual(shared.clap(volume: 0.6), shared.clap(volume: 0.6))
+    }
+
     func testThePreviewPlaysEveryLaneOnlyForTheMelody() {
         let shared = synthesizer()
         for sound in HitSound.allCases {

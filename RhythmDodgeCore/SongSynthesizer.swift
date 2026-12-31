@@ -68,6 +68,24 @@ struct SongSynthesizer: Sendable {
         }
     }
 
+    func drop(frequency: Double, volume: Double) -> [Float] {
+        render(duration: 0.11) { time in
+            let bend = time + 5.5 * time * time
+            return sin(2 * .pi * frequency * bend) * exp(-time * 30) * volume
+        }
+    }
+
+    func clap(volume: Double) -> [Float] {
+        var generator = SeededGenerator(seed: 7)
+        return render(duration: 0.12) { time in
+            let noise = Double.random(in: -1...1, using: &generator)
+            let fade = time < 0.024
+                ? exp(-time.truncatingRemainder(dividingBy: 0.012) * 180)
+                : exp(-(time - 0.024) * 45)
+            return noise * fade * volume
+        }
+    }
+
     private func kick() -> [Float] {
         render(duration: 0.18) { time in
             let phase = 2 * .pi * (50 * time + 6 * (1 - exp(-time * 30)))

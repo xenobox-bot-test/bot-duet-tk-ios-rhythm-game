@@ -104,7 +104,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .hidden, .shuffled: "어렵게 도전"
         case .rankTarget: "S A B"
         case .reminder: "시간 알람"
-        case .hitSound: "종 나무 북 멜로디"
+        case .hitSound: "종 나무 북 손뼉 박수 물방울 멜로디"
         case .instrument: "신시사이저 오르골 오르간 기타"
         case .ticks: "메트로놈"
         case .warning: "경고 피하기"
@@ -125,7 +125,8 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .rewind: "실수 다시 뒤로"
         case .playOn: "자동 연속 재생"
         case .offset: "싱크 지연 이어폰 블루투스 박자가 안 맞아요"
-        case .mirror, .beatLines, .bigCombo, .offbeats, .hitEffect, .judgementText, .hitLine: ""
+        case .hitEffect: "고리 불꽃 별 하트 꽃잎 잔상 무지개"
+        case .mirror, .beatLines, .bigCombo, .offbeats, .judgementText, .hitLine: ""
         }
     }
 
