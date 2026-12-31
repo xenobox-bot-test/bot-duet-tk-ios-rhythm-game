@@ -836,7 +836,13 @@ private extension GameScene {
               let moment = SongMoment.passed(from: old, to: session.time, duration: session.chart.duration) else {
             return
         }
-        showBanner(moment.text, name: "moment", color: .white, height: 0.52)
+        let isFlawless = session.board.hitCount > 0 && session.board.mistakes == 0
+        showBanner(
+            moment.text(isFlawless: isFlawless),
+            name: "moment",
+            color: isFlawless ? Palette.good : .white,
+            height: 0.52
+        )
     }
 
     func showBanner(_ text: String, name: String, color: SKColor, height: CGFloat) {

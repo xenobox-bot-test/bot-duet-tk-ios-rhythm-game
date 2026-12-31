@@ -3,8 +3,8 @@ import XCTest
 
 @MainActor
 final class SongMomentTests: XCTestCase {
-    private func scene(duration: TimeInterval, intro: GameSession.Intro?) -> GameScene {
-        let chart = Chart(notes: [], approachTime: 1, duration: duration)
+    private func scene(duration: TimeInterval, intro: GameSession.Intro?, notes: [Note] = []) -> GameScene {
+        let chart = Chart(notes: notes, approachTime: 1, duration: duration)
         return GameScene(session: GameSession(chart: chart, intro: intro), size: CGSize(width: 300, height: 600))
     }
 
@@ -33,5 +33,24 @@ final class SongMomentTests: XCTestCase {
         practice.update(131)
         XCTAssertEqual(song.shownMoment, "절반 왔어요!")
         XCTAssertNil(practice.shownMoment)
+    }
+
+    func testASongWithoutAMistakeSaysSo() {
+        let notes = [Note(id: 0, kind: .beat, lane: .left, time: 2)]
+        let clean = scene(duration: 60, intro: GameSession.Intro(title: "곡", detail: "보통"), notes: notes)
+        let missed = scene(duration: 60, intro: GameSession.Intro(title: "곡", detail: "보통"), notes: notes)
+        for time in [100.0, 102] {
+            clean.update(time)
+            missed.update(time)
+        }
+        clean.tap(.left, at: 102)
+        for time in [129.0, 131] {
+            clean.update(time)
+            missed.update(time)
+        }
+        XCTAssertEqual(clean.shownMoment, "절반까지 실수 없어요!")
+        XCTAssertEqual(missed.shownMoment, "절반 왔어요!")
+        XCTAssertLessThanOrEqual(clean.bannerWidths.max() ?? 0, clean.size.width * 0.91)
+        XCTAssertEqual(SongMoment.finalStretch.text(isFlawless: true), "실수 없이 마지막 10초!")
     }
 }

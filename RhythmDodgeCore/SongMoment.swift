@@ -7,10 +7,10 @@ enum SongMoment: Equatable, Sendable {
     static let shortestSong: TimeInterval = 30
     static let finalSeconds: TimeInterval = 10
 
-    var text: String {
+    func text(isFlawless: Bool) -> String {
         switch self {
-        case .halfway: "절반 왔어요!"
-        case .finalStretch: "마지막 10초!"
+        case .halfway: isFlawless ? "절반까지 실수 없어요!" : "절반 왔어요!"
+        case .finalStretch: isFlawless ? "실수 없이 마지막 10초!" : "마지막 10초!"
         }
     }
 
