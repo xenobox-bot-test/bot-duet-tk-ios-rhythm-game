@@ -168,6 +168,8 @@ struct HUDView: View {
                 .monospacedDigit()
             Text("COMBO")
                 .font(.caption.bold())
+            MultiplierBar(progress: board.multiplierProgress, next: board.nextMultiplier)
+                .padding(.top, 4)
             if let streak = board.perfectStreakText {
                 Text(streak)
                     .font(.caption.bold())
@@ -189,6 +191,33 @@ struct HUDView: View {
                 pops = false
             }
         }
+    }
+}
+
+private struct MultiplierBar: View {
+    let progress: Double
+    let next: Int?
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Capsule()
+                .fill(.white.opacity(0.2))
+                .frame(width: 60, height: 4)
+                .overlay(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.accentColor)
+                        .frame(width: 60 * progress, height: 4)
+                }
+            Text(next.map { "×\($0)" } ?? "최대")
+                .font(.caption2.bold())
+                .monospacedDigit()
+        }
+        .accessibilityElement()
+        .accessibilityLabel("다음 배율")
+        .accessibilityValue(
+            next.map { "×\($0)까지 \(progress.formatted(.percent.precision(.fractionLength(0))))" } ?? "최대 배율"
+        )
+        .accessibilityIdentifier("next-multiplier")
     }
 }
 
