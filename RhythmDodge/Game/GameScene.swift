@@ -16,6 +16,7 @@ final class GameScene: SKScene {
     private var shownMultiplier = 1
     private var shownCombo = 0
     private var comeback = Comeback()
+    private var comboRecord: ComboRecord
     private var shownTime: TimeInterval?
     private let cheersMoments: Bool
     private let finaleID: Int?
@@ -81,6 +82,7 @@ final class GameScene: SKScene {
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
+        comboRecord = ComboRecord(best: session.bestCombo)
         self.reducesMotion = reducesMotion
         self.showsBeatLines = showsBeatLines
         noteScale = noteSize.scale
@@ -346,8 +348,12 @@ final class GameScene: SKScene {
         (field.childNode(withName: "comeback") as? SKLabelNode)?.text
     }
 
+    var shownComboRecord: String? {
+        (field.childNode(withName: "combo-record") as? SKLabelNode)?.text
+    }
+
     var bannerWidths: [CGFloat] {
-        ["comeback", "finale", "milestone", "moment"].compactMap { field.childNode(withName: $0)?.frame.width }
+        ["comeback", "combo-record", "finale", "milestone", "moment"].compactMap { field.childNode(withName: $0)?.frame.width }
     }
 
     var shownStageBanner: String? {
@@ -716,13 +722,17 @@ private extension GameScene {
             showTier(multiplier, color: color)
         }
         shownMultiplier = multiplier
-        if let milestone = ScoreBoard.milestone(from: shownCombo, to: session.board.combo) {
+        let breaksRecord = comboRecord.breaks(at: session.board.combo)
+        if breaksRecord {
+            showBanner(ComboRecord.text, name: "combo-record", color: Palette.fever, height: 0.38)
+        }
+        if let milestone = ScoreBoard.milestone(from: shownCombo, to: session.board.combo), !breaksRecord {
             showBanner("\(milestone) 콤보!", name: "milestone", color: Palette.good, height: 0.38)
         }
         if let lost = ScoreBoard.lostCombo(from: shownCombo, to: session.board.combo) {
             showLostCombo(lost)
         }
-        if comeback.reaches(from: shownCombo, to: session.board.combo) {
+        if comeback.reaches(from: shownCombo, to: session.board.combo), !breaksRecord {
             showBanner(Comeback.text, name: "comeback", color: Palette.good, height: 0.38)
         }
         shownCombo = session.board.combo

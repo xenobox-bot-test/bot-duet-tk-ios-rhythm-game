@@ -33,6 +33,7 @@ final class GameSession {
     @ObservationIgnored let chart: Chart
     @ObservationIgnored let hue: Double
     @ObservationIgnored let best: Int
+    @ObservationIgnored let bestCombo: Int?
     @ObservationIgnored let startTime: TimeInterval
     @ObservationIgnored let noteCount: Int
     @ObservationIgnored let rules: GameRules
@@ -73,6 +74,7 @@ final class GameSession {
         neverFails: Bool = false,
         hue: Double = 0.51,
         best: Int = 0,
+        bestCombo: Int? = nil,
         rival: ScorePace? = nil,
         intro: Intro? = nil,
         startTime: TimeInterval = 0,
@@ -111,6 +113,7 @@ final class GameSession {
         self.intro = intro
         self.chart = chart
         self.best = best
+        self.bestCombo = bestCombo
         self.rival = rival
         self.hue = hue
         self.feedback = feedback

@@ -1332,6 +1332,7 @@ final class AppFlow {
             song: selection.song.played(at: selection.rate),
             autoPlays: autoPlays,
             best: best,
+            bestCombo: isUnranked || autoPlays ? nil : stats.bestCombo,
             rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
             intro: selection.rewoundTo != nil ? nil : GameSession.Intro(
                 title: selection.song.title,
@@ -1395,6 +1396,7 @@ final class AppFlow {
         song: Song,
         autoPlays: Bool,
         best: Int = 0,
+        bestCombo: Int? = nil,
         rival: ScorePace? = nil,
         intro: GameSession.Intro? = nil,
         neverFails: Bool? = nil,
@@ -1418,6 +1420,7 @@ final class AppFlow {
             neverFails: neverFails ?? settings.neverFails,
             hue: song.hue,
             best: best,
+            bestCombo: bestCombo,
             rival: rival,
             intro: intro,
             startTime: startTime,
