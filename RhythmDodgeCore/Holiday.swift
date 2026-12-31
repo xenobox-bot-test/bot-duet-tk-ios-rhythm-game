@@ -29,6 +29,17 @@ enum Holiday: String, CaseIterable, Sendable {
         }
     }
 
+    var name: String {
+        switch self {
+        case .newYear: "새해"
+        case .childrensDay: "어린이날"
+        case .hangulDay: "한글날"
+        case .halloween: "핼러윈"
+        case .christmas: "크리스마스"
+        case .newYearsEve: "올해의 마지막 날"
+        }
+    }
+
     var greeting: String {
         switch self {
         case .newYear: "새해 복 많이 받으세요! 올해도 신나게 달려요"
