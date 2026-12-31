@@ -664,8 +664,10 @@ private extension GameScene {
             return
         }
         let count = moveTrail.pieceCount
+        let piecePath = moveTrail.piecePath ?? path
         for index in 0..<count {
-            let ghost = SKShapeNode(path: moveTrail == .star ? HitEffect.starPath(radius: 11) : path)
+            let ghost = SKShapeNode(path: piecePath)
+            ghost.zRotation = moveTrail.rotation(at: index)
             ghost.setScale(player.xScale)
             let part = CGFloat(index) / CGFloat(count)
             ghost.name = "trail"
