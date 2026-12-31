@@ -20,6 +20,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
     case fish
     case butterfly
     case snowman
+    case rabbit
+    case cloud
 
     var id: String { rawValue }
 
@@ -37,6 +39,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .fish: "물고기"
         case .butterfly: "나비"
         case .snowman: "눈사람"
+        case .rabbit: "토끼"
+        case .cloud: "구름"
         }
     }
 
@@ -54,6 +58,8 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .fish: "오늘의 도전 14일 연속"
         case .butterfly: "곡 100번 클리어"
         case .snowman: "S등급 60번"
+        case .rabbit: "오늘의 도전 21일 연속"
+        case .cloud: "곡 150번 클리어"
         }
     }
 
@@ -70,15 +76,17 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
         case .fish: 14
         case .butterfly: 100
         case .snowman: 60
+        case .rabbit: 21
+        case .cloud: 150
         }
     }
 
     func count(in progress: PlayerProgress) -> Int {
         let count = switch self {
         case .arrow: 0
-        case .diamond, .heart, .cat, .butterfly: progress.clears
+        case .diamond, .heart, .cat, .butterfly, .cloud: progress.clears
         case .bolt, .crown, .rocket, .snowman: progress.topRanks
-        case .star, .moon, .fish: progress.bestStreak
+        case .star, .moon, .fish, .rabbit: progress.bestStreak
         }
         return min(count, target)
     }
@@ -152,7 +160,23 @@ enum PlayerSkin: String, CaseIterable, Identifiable, Sendable {
             ]
         case .snowman:
             Self.arc(height: 12, radius: 10, from: -49, to: 229) + Self.arc(height: -9, radius: 15, from: 116, to: 424)
+        case .rabbit:
+            [
+                CGPoint(x: -14, y: 22), CGPoint(x: -9, y: 25), CGPoint(x: -5, y: 18), CGPoint(x: -4, y: 6),
+                CGPoint(x: 4, y: 6), CGPoint(x: 5, y: 18), CGPoint(x: 9, y: 25), CGPoint(x: 14, y: 22),
+                CGPoint(x: 13, y: 6), CGPoint(x: 17, y: -4), CGPoint(x: 15, y: -14), CGPoint(x: 7, y: -21),
+                CGPoint(x: -7, y: -21), CGPoint(x: -15, y: -14), CGPoint(x: -17, y: -4), CGPoint(x: -13, y: 6)
+            ]
+        case .cloud:
+            Self.cloudPoints
         }
+    }
+
+    private static var cloudPoints: [CGPoint] {
+        let right = arc(center: 15, height: -6, radius: 9, from: -90, to: 84)
+        let top = arc(center: 2, height: 4, radius: 14, from: -4, to: 177)
+        let left = arc(center: -14, height: -5, radius: 10, from: 78, to: 270)
+        return right + top + left
     }
 
     private static func arc(center: CGFloat = 0, height: CGFloat = 0, radius: CGFloat, from start: CGFloat, to end: CGFloat) -> [CGPoint] {
