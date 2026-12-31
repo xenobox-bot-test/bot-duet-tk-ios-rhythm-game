@@ -6,6 +6,7 @@ struct CourseListView: View {
     let customSongIDs: [String]
     let customName: String
     let best: (Course) -> Int
+    let pinned: Course?
     let weak: Course?
     let timeCourse: (Int) -> Course
     let onMakeCustom: ([String], String) -> Void
@@ -39,6 +40,12 @@ struct CourseListView: View {
                 } header: {
                     Text("시간에 맞춰 하기")
                 }
+                if let pinned {
+                    Section("목록 맨 위에 고정한 곡") {
+                        button(for: pinned)
+                            .accessibilityIdentifier("course-pinned")
+                    }
+                }
                 if let weak {
                     Section("\(difficulty.title)에서 정확도가 낮은 세 곡") {
                         button(for: weak)
@@ -66,7 +73,7 @@ struct CourseListView: View {
                     }
                     .accessibilityIdentifier("make-course")
                 } footer: {
-                    Text("곡을 쉬지 않고 이어서 해요. 체력도 이어지고, 곡 사이에 \(CourseRun.restHealing)만큼 회복돼요. 시간에 맞춰 하기와 약한 곡 코스는 곡이 달라져서 코스 점수는 남지 않고, 곡마다의 기록은 그대로 저장돼요.")
+                    Text("곡을 쉬지 않고 이어서 해요. 체력도 이어지고, 곡 사이에 \(CourseRun.restHealing)만큼 회복돼요. 시간에 맞춰 하기, 고정한 곡 코스, 약한 곡 코스는 곡이 달라져서 코스 점수는 남지 않고, 곡마다의 기록은 그대로 저장돼요.")
                 }
             }
             .navigationTitle("코스")

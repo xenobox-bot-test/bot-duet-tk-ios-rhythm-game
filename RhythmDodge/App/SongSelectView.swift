@@ -48,6 +48,7 @@ struct SongSelectView: View {
                 customSongIDs: flow.customSongIDs,
                 customName: flow.customCourseName,
                 best: { flow.best(for: $0) },
+                pinned: flow.pinnedCourse,
                 weak: flow.weakCourse,
                 timeCourse: { flow.timeCourse(minutes: $0) },
                 onMakeCustom: { flow.makeCustomCourse(of: $0, name: $1) }

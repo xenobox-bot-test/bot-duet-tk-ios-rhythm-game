@@ -447,6 +447,10 @@ final class AppFlow {
         )
     }
 
+    var pinnedCourse: Course? {
+        PinnedCourse.course(of: pinnedSongIDs)
+    }
+
     var weakCourse: Course? {
         WeakCourse.course(on: difficulty) { stats.averageAccuracy(of: $0, on: difficulty) }
     }
