@@ -70,6 +70,7 @@ final class FinaleTests: XCTestCase {
         song.update(101.6)
         song.tap(.right, at: 101.6)
         XCTAssertEqual(song.shownFinale, "마지막 노트까지 쳤어요!")
+        XCTAssertLessThanOrEqual(song.bannerWidths.max() ?? 0, song.size.width * 0.91)
     }
 
     func testMissingTheLastNoteIsNotCheered() {

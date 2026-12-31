@@ -110,6 +110,12 @@ struct ResultView: View {
                 }
             }
             .font(.headline)
+            if let holiday = result.holiday, let text = result.holidayText {
+                Label(text, systemImage: holiday.icon)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.pink)
+                    .accessibilityIdentifier("holiday-clear")
+            }
             if let achieved = settings.rankTarget.resultText(for: result) {
                 Label(achieved, systemImage: "target")
                     .font(.subheadline.bold())

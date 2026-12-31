@@ -1263,6 +1263,7 @@ final class AppFlow {
         let hadReachedGoal = settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         stats.addPlay(on: date)
         stats.remember(result, on: date)
+        result.holiday = Holiday(date: date)
         result.reachesWeeklyGoal = !hadReachedGoal
             && settings.weeklyGoal.isReached(in: stats.playCalendar(endingOn: date))
         result.finishedMissions = missions(on: date).filter(\.isDone).map(\.mission).filter { !finished.contains($0) }

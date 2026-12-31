@@ -15,6 +15,7 @@ final class GameScene: SKScene {
     private var shownLane = Lane.center
     private var shownMultiplier = 1
     private var shownCombo = 0
+    private var comeback = Comeback()
     private var shownTime: TimeInterval?
     private let cheersMoments: Bool
     private let finaleID: Int?
@@ -339,6 +340,14 @@ final class GameScene: SKScene {
 
     var shownMilestone: String? {
         (field.childNode(withName: "milestone") as? SKLabelNode)?.text
+    }
+
+    var shownComeback: String? {
+        (field.childNode(withName: "comeback") as? SKLabelNode)?.text
+    }
+
+    var bannerWidths: [CGFloat] {
+        ["comeback", "finale", "milestone", "moment"].compactMap { field.childNode(withName: $0)?.frame.width }
     }
 
     var shownStageBanner: String? {
@@ -713,6 +722,9 @@ private extension GameScene {
         if let lost = ScoreBoard.lostCombo(from: shownCombo, to: session.board.combo) {
             showLostCombo(lost)
         }
+        if comeback.reaches(from: shownCombo, to: session.board.combo) {
+            showBanner(Comeback.text, name: "comeback", color: Palette.good, height: 0.38)
+        }
         shownCombo = session.board.combo
         updateBigCombo(color: session.isFever ? Palette.fever : color)
     }
@@ -782,6 +794,9 @@ private extension GameScene {
         label.fontColor = color
         label.position = CGPoint(x: size.width / 2, y: size.height * height)
         label.zPosition = 4
+        if label.frame.width > size.width * 0.9 {
+            label.setScale(size.width * 0.9 / label.frame.width)
+        }
         field.addChild(label)
         label.run(.sequence([.wait(forDuration: 0.5), .fadeOut(withDuration: 0.5), .removeFromParent()]))
         guard !reducesMotion else {
