@@ -27,6 +27,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
     case computer
     case narrow
     case picks
+    case habit
 
     var id: String { rawValue }
 
@@ -60,6 +61,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .computer: "기계보다 정확하게"
         case .narrow: "벼랑 끝에서"
         case .picks: "오늘은 이 곡"
+        case .habit: "몸에 밴 박자"
         }
     }
 
@@ -93,6 +95,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .computer: "컴퓨터에게 10번 이기기"
         case .narrow: "체력 \(ScoreBoard.dangerHealth) 이하에서 살아나 5번 클리어"
         case .picks: "오늘의 추천 곡 7일 깨기"
+        case .habit: "14일 이어서 플레이"
         }
     }
 
@@ -126,12 +129,14 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .computer: "cpu"
         case .narrow: "heart.fill"
         case .picks: "star.circle.fill"
+        case .habit: "calendar.badge.checkmark"
         }
     }
 
     var target: Int {
         switch self {
         case .firstClear, .fullCombo, .course, .turbo, .hidden: 1
+        case .habit: 14
         case .turbos, .hiddens: 15
         case .topRanks, .strict, .narrow: 5
         case .streak, .picks: 7
@@ -173,6 +178,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .computer: stats.computerWins
         case .narrow: stats.narrowClears
         case .picks: stats.picks
+        case .habit: stats.bestDayStreak
         }
         return min(count, target)
     }

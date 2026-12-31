@@ -81,6 +81,23 @@ final class PlayCalendarTests: XCTestCase {
         XCTAssertEqual(played.streakText, "35일 이상 이어서 플레이 중이에요")
     }
 
+    func testTheLongestStreakIsKeptAndEarnsAnAchievement() throws {
+        var stats = PlayerStats()
+        XCTAssertEqual(stats.bestDayStreak, 0)
+        for day in 1...13 {
+            stats.addPlay(on: try date(2027, 1, day), calendar: calendar)
+            stats.addPlay(on: try date(2027, 1, day), calendar: calendar)
+        }
+        XCTAssertEqual(stats.bestDayStreak, 13)
+        XCTAssertFalse(Achievement.earned(with: stats, PlayerProgress()).contains(.habit))
+        stats.addPlay(on: try date(2027, 1, 14), calendar: calendar)
+        stats.addPlay(on: try date(2027, 1, 20), calendar: calendar)
+        XCTAssertEqual(stats.bestDayStreak, 14)
+        XCTAssertTrue(Achievement.earned(with: stats, PlayerProgress()).contains(.habit))
+        let copy = try JSONDecoder().decode(PlayerStats.self, from: JSONEncoder().encode(stats))
+        XCTAssertEqual(copy.bestDayStreak, 14)
+    }
+
     func testMorePlaysMakeADayBrighter() {
         XCTAssertEqual([0, 1, 2, 3, 5, 6, 40].map { PlayCalendar.Day(number: 20_270_101, plays: $0).level }, [0, 1, 1, 2, 2, 3, 3])
         XCTAssertEqual(PlayCalendar.Day(number: 20_270_109, plays: 0).dayOfMonth, 9)
