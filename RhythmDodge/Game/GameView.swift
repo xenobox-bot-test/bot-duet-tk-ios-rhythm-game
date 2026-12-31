@@ -65,7 +65,7 @@ struct GameView: View {
             tintsOffbeats: settings.wrappedValue.tintsOffbeats,
             showsBigCombo: settings.wrappedValue.showsBigCombo && !settings.wrappedValue.hidesScore,
             slidesToDodge: settings.wrappedValue.slidesToDodge,
-            isHoliday: Holiday(date: .now) != nil,
+            holiday: Holiday(date: .now),
             reducesMotion: UIAccessibility.isReduceMotionEnabled || settings.wrappedValue.calmsMotion
         )
         scene.onFinish = onFinish

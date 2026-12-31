@@ -82,7 +82,7 @@ final class GameScene: SKScene {
         tintsOffbeats: Bool = false,
         showsBigCombo: Bool = false,
         slidesToDodge: Bool = false,
-        isHoliday: Bool = false,
+        holiday: Holiday? = nil,
         reducesMotion: Bool = UIAccessibility.isReduceMotionEnabled
     ) {
         self.session = session
@@ -112,7 +112,7 @@ final class GameScene: SKScene {
         timingBar = showsTimingBar ? TimingBar(window: session.rules.window) : nil
         self.backdrop = backdrop
         backdropLight = light.level
-        self.isHoliday = isHoliday
+        isHoliday = holiday != nil
         bigCombo = showsBigCombo ? SKLabelNode(fontNamed: "AvenirNext-Heavy") : nil
         let stars = StarField(
             count: backdrop.count,
@@ -138,6 +138,9 @@ final class GameScene: SKScene {
         player.glowWidth = 4
         player.zPosition = 3
         player.setScale(playerSize.scale)
+        if let holiday {
+            wear(holiday.hat, on: skin)
+        }
         ghost?.fillColor = .white.withAlphaComponent(0.12)
         ghost?.strokeColor = session.isRacingFriend ? .systemOrange : .white
         ghost?.lineWidth = 2
@@ -284,6 +287,14 @@ final class GameScene: SKScene {
 
     var auraColor: UIColor {
         aura.color
+    }
+
+    var playerWearsHat: Bool {
+        player.childNode(withName: "hat") != nil
+    }
+
+    var hatHeight: CGFloat? {
+        player.childNode(withName: "hat")?.position.y
     }
 
     var playerScale: CGFloat {
@@ -569,6 +580,21 @@ private extension GameScene {
 
     var baseColor: SKColor {
         SKColor(hue: session.hue, saturation: 0.78, brightness: 0.95, alpha: 1)
+    }
+
+    func wear(_ hat: HolidayHat, on skin: PlayerSkin) {
+        let cone = SKShapeNode(path: HolidayHat.cone)
+        cone.name = "hat"
+        cone.fillColor = SKColor(hue: hat.hue, saturation: hat.saturation, brightness: hat.brightness, alpha: 1)
+        cone.strokeColor = .clear
+        cone.position = CGPoint(x: 0, y: HolidayHat.restingHeight(on: skin))
+        cone.zPosition = 0.1
+        let trim = SKShapeNode(path: hat.trim)
+        trim.fillColor = SKColor(hue: hat.trimHue, saturation: hat.trimSaturation, brightness: 1, alpha: 1)
+        trim.strokeColor = .clear
+        trim.zPosition = 0.1
+        cone.addChild(trim)
+        player.addChild(cone)
     }
 
     func rebuildField() {

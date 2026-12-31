@@ -15,6 +15,16 @@ final class FirstClearTests: XCTestCase {
         XCTAssertEqual(firstClear(plays: 12).firstClearText, "\(Difficulty.hard.title) 첫 클리어! 이 곡 12번째 판이에요")
     }
 
+    func testTheSharedCardSaysItToo() {
+        XCTAssertTrue(firstClear(plays: 1).cardDetail.hasSuffix("\n첫 판에 클리어"))
+        var again = firstClear(plays: 12)
+        XCTAssertTrue(again.cardDetail.hasSuffix("\n첫 클리어"))
+        again.challenges = [.hidden]
+        XCTAssertTrue(again.cardDetail.hasSuffix("\n첫 클리어 · 노트 숨기기"))
+        again.isFirstClear = false
+        XCTAssertTrue(again.cardDetail.hasSuffix("\n노트 숨기기"))
+    }
+
     func testPracticeEndlessAndDailySongsSayNothing() {
         var practice = firstClear(plays: 3)
         practice.isUnranked = true
