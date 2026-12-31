@@ -26,6 +26,7 @@ struct PlayerLevel: Equatable, Sendable {
                 + 2 * stats.closeDodges
                 + Self.missionReward * stats.missions
                 + Self.missionBonus * stats.missionDays
+                + DailyPick.reward * stats.picks
         )
     }
 

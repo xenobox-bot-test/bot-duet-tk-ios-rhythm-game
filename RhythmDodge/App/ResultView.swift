@@ -140,6 +140,12 @@ struct ResultView: View {
                 }
             }
             .font(.headline)
+            if result.clearsPick {
+                Label(DailyPick.clearText, systemImage: "star.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.yellow)
+                    .accessibilityIdentifier("pick-clear")
+            }
             if let holiday = result.holiday, let text = result.holidayText {
                 Label(text, systemImage: holiday.icon)
                     .font(.subheadline.bold())

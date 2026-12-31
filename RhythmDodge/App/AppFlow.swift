@@ -1218,6 +1218,11 @@ final class AppFlow {
         )
     }
 
+    func isPick(_ song: Song, on date: Date = .now) -> Bool {
+        let pick = DailyPick(date: date)
+        return pick.song.id == song.id && !stats.hasCleared(pick)
+    }
+
     func weeklyGoalText(on date: Date) -> String? {
         settings.weeklyGoal.text(for: stats.playCalendar(endingOn: date))
     }
@@ -1272,6 +1277,7 @@ final class AppFlow {
             result.finishesAllMissions = true
             stats.addMissionDay()
         }
+        result.clearsPick = stats.addPick(DailyPick(date: date), clearedBy: result)
         statsStore.save(stats)
         result.newLevel = level.number > before.number ? level : nil
     }

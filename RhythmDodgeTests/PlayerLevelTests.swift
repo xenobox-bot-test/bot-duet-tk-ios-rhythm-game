@@ -69,6 +69,7 @@ final class PlayerLevelTests: XCTestCase {
             }
             experience += 30 + PlayerLevel.missionReward * result.finishedMissions.count
             experience += result.finishesAllMissions ? PlayerLevel.missionBonus : 0
+            experience += result.clearsPick ? DailyPick.reward : 0
             let after = PlayerLevel(experience: experience).number
             XCTAssertEqual(flow.level.experience, experience)
             XCTAssertEqual(result.newLevel?.number, after > before ? after : nil)
