@@ -5,6 +5,7 @@ final class GameFlowUITests: XCTestCase {
     private func launch(autoPlays: Bool = false, practices: Bool = false) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
+        app.launchEnvironment["RHYTHM_FAST"] = "1"
         if autoPlays {
             app.launchEnvironment["RHYTHM_AUTOPLAY"] = "1"
         }
