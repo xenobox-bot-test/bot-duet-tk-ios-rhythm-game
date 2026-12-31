@@ -39,6 +39,17 @@ final class AchievementTests: XCTestCase {
         XCTAssertEqual(Achievement.earned(with: PlayerStats(), PlayerProgress()), [])
     }
 
+    func testTheNearestAchievementsComeFirstAndEarnedOnesLast() throws {
+        let empty = Achievement.nearestFirst(with: PlayerStats(), PlayerProgress())
+        XCTAssertEqual(empty, Achievement.allCases)
+        let progress = PlayerProgress(clears: 20, topRanks: 4, bestStreak: 1)
+        let shown = Achievement.nearestFirst(with: PlayerStats(), progress)
+        XCTAssertEqual(Set(shown), Set(Achievement.allCases))
+        XCTAssertEqual(shown.count, Achievement.allCases.count)
+        XCTAssertEqual(Array(shown.prefix(3)), [.topRanks, .regular, .streak])
+        XCTAssertEqual(shown.last, .firstClear)
+    }
+
     func testEveryRequirementNamesItsTarget() {
         for achievement in Achievement.allCases {
             XCTAssertTrue(achievement.requirement.contains("\(achievement.target)"), achievement.title)
