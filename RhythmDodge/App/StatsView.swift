@@ -56,6 +56,19 @@ struct StatsView: View {
         .presentationDetents([.medium, .large])
     }
 
+    private func yearSection(for review: YearReview) -> some View {
+        Section(review.title) {
+            row("한 해 동안 플레이", "\(review.plays.formatted())판", icon: "party.popper.fill")
+                .accessibilityIdentifier("year-plays")
+            row("가장 많이 한 달", review.busiestText, icon: "calendar")
+            row("플레이한 달", "\(review.activeMonths)달", icon: "checkmark.circle.fill")
+            ShareLink(item: review.shareText(favorite: stats.favorite?.song)) {
+                Label("돌아보기 공유", systemImage: "square.and.arrow.up")
+            }
+            .accessibilityIdentifier("share-year")
+        }
+    }
+
     private var list: some View {
         List {
             let level = PlayerLevel(stats: stats)
@@ -98,6 +111,9 @@ struct StatsView: View {
                 )
             } footer: {
                 Text("도중에 그만둔 판은 세지 않아요. 실패 없이 하기로 한 판은 클리어에 넣지 않아요.")
+            }
+            if let review = stats.yearReview(on: .now) {
+                yearSection(for: review)
             }
             let calendar = stats.playCalendar(endingOn: .now)
             if calendar.activeDays > 0 {

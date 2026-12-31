@@ -233,6 +233,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
         PlayCalendar(plays: playsByDay ?? [:], endingOn: date, calendar: calendar)
     }
 
+    func yearReview(on date: Date, calendar: Calendar = DailyChallenge.calendar) -> YearReview? {
+        YearReview(plays: playsByMonth ?? [:], on: date, calendar: calendar)
+    }
+
     func monthlyPlays(endingOn date: Date, calendar: Calendar = DailyChallenge.calendar) -> MonthlyPlays? {
         MonthlyPlays(plays: playsByMonth ?? [:], endingOn: date, calendar: calendar)
     }

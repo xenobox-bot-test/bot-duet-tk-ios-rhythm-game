@@ -13,7 +13,7 @@ struct MonthlyPlays: Equatable, Sendable {
     }
 
     static let shownCount = 6
-    static let keptCount = 12
+    static let keptCount = 13
 
     let months: [Month]
 
