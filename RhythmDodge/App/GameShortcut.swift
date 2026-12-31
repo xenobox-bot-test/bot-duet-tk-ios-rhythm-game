@@ -6,11 +6,13 @@ enum GameShortcut: Equatable, Sendable {
     case lastSong
     case timeCourse(minutes: Int)
     case weeklyCourse
+    case pick
 
     init(link: WidgetLink) {
         self = switch link {
         case .daily: .daily
         case .weekly: .weeklyCourse
+        case .pick: .pick
         }
     }
 }

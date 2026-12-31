@@ -6,5 +6,6 @@ struct RhythmDodgeWidgets: WidgetBundle {
     var body: some Widget {
         DailyWidget()
         WeeklyWidget()
+        PickWidget()
     }
 }

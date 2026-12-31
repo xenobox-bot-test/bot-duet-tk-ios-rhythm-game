@@ -37,6 +37,9 @@ final class GameShortcutTests: XCTestCase {
             XCTAssertTrue(try session(in: flow).isEndless)
             flow.open(.daily)
             XCTAssertEqual(try session(in: flow).intro?.title, "오늘의 도전")
+            let day = Date(timeIntervalSince1970: 1_798_000_000)
+            flow.open(.pick, on: day)
+            XCTAssertEqual(try session(in: flow).intro?.title, DailyPick(date: day).song.title)
             flow.open(.timeCourse(minutes: 3))
             XCTAssertTrue(try session(in: flow).intro?.detail.contains("3분 코스 1/") == true)
         }
@@ -56,7 +59,7 @@ final class GameShortcutTests: XCTestCase {
     }
 
     func testThePhrasesCoverEveryShortcut() {
-        XCTAssertEqual(GameShortcuts.appShortcuts.count, 4)
+        XCTAssertEqual(GameShortcuts.appShortcuts.count, 5)
         XCTAssertEqual(CourseTime.caseDisplayRepresentations.keys.map(\.rawValue).sorted(), TimeCourse.choices)
     }
 }

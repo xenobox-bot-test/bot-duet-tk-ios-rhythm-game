@@ -11,6 +11,10 @@ enum LaunchOptions {
         isEnabled("RHYTHM_PRACTICE")
     }
 
+    static var skipsAnimations: Bool {
+        isEnabled("RHYTHM_FAST")
+    }
+
     private static func isEnabled(_ name: String) -> Bool {
         #if DEBUG
         ProcessInfo.processInfo.environment[name] == "1"

@@ -235,13 +235,21 @@ struct SongSelectView: View {
                                 Text(order.title).tag(order)
                             }
                         }
+                        Picker(selection: $flow.songFilter.animation()) {
+                            ForEach(SongFilter.allCases) { filter in
+                                Text(filter.title).tag(filter)
+                            }
+                        } label: {
+                            Label("골라 보기", systemImage: "line.3.horizontal.decrease.circle")
+                        }
+                        .pickerStyle(.menu)
                     } label: {
-                        Label("곡", systemImage: "arrow.up.arrow.down")
+                        Label(flow.songFilter == .all ? "곡" : flow.songFilter.title, systemImage: "arrow.up.arrow.down")
                             .font(.headline)
                             .frame(minHeight: 32)
                             .contentShape(.rect)
                     }
-                    .accessibilityLabel("곡 순서, \(flow.songOrder.title)")
+                    .accessibilityLabel("곡 순서, \(flow.songOrder.title), \(flow.songFilter.title)")
                     .accessibilityIdentifier("song-order")
                     Button {
                         withAnimation {
