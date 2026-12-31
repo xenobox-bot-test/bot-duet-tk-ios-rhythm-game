@@ -50,6 +50,17 @@ final class ChartTests: XCTestCase {
         XCTAssertEqual(night.songs.map(\.title), ["반딧불 숲", "심야 질주", "불꽃놀이"])
     }
 
+    func testTheWinterCourseGetsFasterAndTheForestSongIsHarderThanTheSnowySong() throws {
+        let snowy = try XCTUnwrap(Song.library.first { $0.id == "snowy-night" })
+        let forest = try XCTUnwrap(Song.library.first { $0.id == "forest-run" })
+        XCTAssertLessThan(Chart(song: snowy, difficulty: .hard).level, Chart(song: forest, difficulty: .hard).level)
+        XCTAssertEqual(snowy.backdrop, .snow)
+        let winter = try XCTUnwrap(Course.library.first { $0.id == "winter" })
+        XCTAssertEqual(winter.songs.map(\.title), ["눈 오는 밤", "오래된 성당", "마지막 열차"])
+        let tempos = winter.songs.map(\.beatsPerMinute)
+        XCTAssertEqual(tempos, tempos.sorted())
+    }
+
     func testNotesAreSortedWithUniqueIdentifiers() {
         for (name, chart) in allCharts {
             XCTAssertEqual(Set(chart.notes.map(\.id)).count, chart.notes.count, name)
