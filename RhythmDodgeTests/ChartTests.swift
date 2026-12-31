@@ -16,7 +16,7 @@ final class ChartTests: XCTestCase {
 
     func testWaltzNotesFollowThreeBeats() {
         let waltzes = Song.library.filter(\.isWaltz)
-        XCTAssertEqual(waltzes.map(\.title), ["달빛 왈츠", "회전목마"])
+        XCTAssertEqual(waltzes.map(\.title), ["달빛 왈츠", "회전목마", "해돋이"])
         for song in waltzes {
             func beats(_ difficulty: Difficulty) -> [Int] {
                 Chart(song: song, difficulty: difficulty).notes
@@ -83,6 +83,17 @@ final class ChartTests: XCTestCase {
         XCTAssertEqual(tempos, tempos.sorted())
         let levels = course.songs.map { Chart(song: $0, difficulty: .normal).level }
         XCTAssertLessThan(levels[0], levels[2])
+    }
+
+    func testTheNewYearCourseStartsWithTheSunriseWaltz() throws {
+        let sunrise = try XCTUnwrap(Song.library.last)
+        XCTAssertEqual(sunrise.title, "해돋이")
+        XCTAssertEqual(sunrise.mood, .bright)
+        XCTAssertEqual(sunrise.backdrop, .embers)
+        let course = try XCTUnwrap(Course.library.first { $0.id == "new-year" })
+        XCTAssertEqual(course.songs.map(\.title), ["해돋이", "골목 시장", "불꽃놀이"])
+        let tempos = course.songs.map(\.beatsPerMinute)
+        XCTAssertEqual(tempos, tempos.sorted())
     }
 
     func testNotesAreSortedWithUniqueIdentifiers() {

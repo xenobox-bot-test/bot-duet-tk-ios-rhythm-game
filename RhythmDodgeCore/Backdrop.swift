@@ -151,7 +151,7 @@ extension Song {
         case "carousel", "last-train", "cathedral", "snowy-night": .snow
         case "dawn-walk", "forest-run": .petals
         case "seaside", "red-wave": .bubbles
-        case "fireworks", "market": .embers
+        case "fireworks", "market", "sunrise": .embers
         case "firefly": .fireflies
         default: .stars
         }
