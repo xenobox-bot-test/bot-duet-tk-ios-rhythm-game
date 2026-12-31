@@ -114,7 +114,7 @@ final class AppFlow {
     private(set) var duelLength: DuelLength
     private var memos: [String: String]
 
-    var songFilter = SongFilter.all
+    private var chosenFilter = SongFilter.all
 
     var songOrder: SongOrder {
         didSet {
@@ -246,8 +246,25 @@ final class AppFlow {
         settings.backdrop.resolved(for: current?.song)
     }
 
+    var songFilter: SongFilter {
+        get { chosenFilter == .untried && untriedSongs.isEmpty ? .all : chosenFilter }
+        set { chosenFilter = newValue }
+    }
+
+    var songFilters: [SongFilter] {
+        SongFilter.allCases.filter { $0 != .untried || !untriedSongs.isEmpty }
+    }
+
+    var untriedSongs: [Song] {
+        NewSongs.untried(plays: { stats.plays(of: $0) }, clears: { rankOverview(for: $0).clears })
+    }
+
+    private var filteredSongs: [Song] {
+        songFilter == .untried ? untriedSongs : Song.library.filter(songFilter.includes)
+    }
+
     func selectRandom() {
-        guard let song = Song.library.filter({ $0 != song && songFilter.includes($0) }).randomElement() else {
+        guard let song = filteredSongs.filter({ $0 != song }).randomElement() else {
             return
         }
         select(song)
@@ -255,7 +272,7 @@ final class AppFlow {
 
     var songs: [Song] {
         let sorted = songOrder.sorted(
-            Song.library.filter(songFilter.includes),
+            filteredSongs,
             isCleared: { isCleared($0) },
             level: { level(of: $0) },
             plays: { stats.plays(of: $0) },

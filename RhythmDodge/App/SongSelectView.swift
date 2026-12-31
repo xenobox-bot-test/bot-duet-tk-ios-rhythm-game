@@ -244,7 +244,7 @@ struct SongSelectView: View {
                             }
                         }
                         Picker(selection: $flow.songFilter.animation()) {
-                            ForEach(SongFilter.allCases) { filter in
+                            ForEach(flow.songFilters) { filter in
                                 Text(filter.title).tag(filter)
                             }
                         } label: {

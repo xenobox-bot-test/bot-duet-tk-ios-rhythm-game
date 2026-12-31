@@ -36,6 +36,7 @@ struct GameSettings: Codable, Equatable, Sendable {
     var noteSpeed = NoteSpeed.normal
     var showsTimingBar = true
     var showsBeatLines = true
+    var showsFireworks = true
     var showsTimingRing = false
     var showsGhost = false
     var tintsOffbeats = false
@@ -168,6 +169,7 @@ extension GameSettings {
         noteSpeed = (try? values.decodeIfPresent(NoteSpeed.self, forKey: .noteSpeed)) ?? noteSpeed
         showsTimingBar = try values.decodeIfPresent(Bool.self, forKey: .showsTimingBar) ?? showsTimingBar
         showsBeatLines = try values.decodeIfPresent(Bool.self, forKey: .showsBeatLines) ?? showsBeatLines
+        showsFireworks = try values.decodeIfPresent(Bool.self, forKey: .showsFireworks) ?? showsFireworks
         countsIn = try values.decodeIfPresent(Bool.self, forKey: .countsIn) ?? countsIn
         savesFever = try values.decodeIfPresent(Bool.self, forKey: .savesFever) ?? savesFever
         slidesToDodge = try values.decodeIfPresent(Bool.self, forKey: .slidesToDodge) ?? slidesToDodge

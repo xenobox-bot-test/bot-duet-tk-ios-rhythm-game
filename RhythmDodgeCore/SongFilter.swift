@@ -2,6 +2,7 @@ import Foundation
 
 enum SongFilter: String, CaseIterable, Identifiable, Sendable {
     case all
+    case untried
     case calm
     case fast
     case bright
@@ -16,6 +17,7 @@ enum SongFilter: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .all: "모든 곡"
+        case .untried: "안 해 본 곡"
         case .calm: "차분한 곡"
         case .fast: "신나는 곡"
         case .bright: "밝은 곡"
@@ -26,7 +28,7 @@ enum SongFilter: String, CaseIterable, Identifiable, Sendable {
 
     func includes(_ song: Song) -> Bool {
         switch self {
-        case .all: true
+        case .all, .untried: true
         case .calm: song.beatsPerMinute < Self.calmLimit
         case .fast: song.beatsPerMinute >= Self.fastLimit
         case .bright: song.mood == .bright
