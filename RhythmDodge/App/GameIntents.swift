@@ -36,6 +36,18 @@ struct StartLastSongIntent: AppIntent {
     }
 }
 
+struct StartPickIntent: AppIntent {
+    static let title: LocalizedStringResource = "오늘의 추천 곡 시작"
+    static let description = IntentDescription("앱을 열고 오늘의 추천 곡을 바로 시작해요.")
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        ShortcutInbox.shared.ask(for: .pick)
+        return .result()
+    }
+}
+
 enum CourseTime: Int, AppEnum {
     case three = 3
     case five = 5
@@ -83,6 +95,12 @@ struct GameShortcuts: AppShortcutsProvider {
             phrases: ["\(.applicationName) 바로 시작", "\(.applicationName) 마지막 곡 시작"],
             shortTitle: "마지막 곡",
             systemImageName: "play.fill"
+        )
+        AppShortcut(
+            intent: StartPickIntent(),
+            phrases: ["\(.applicationName) 추천 곡 시작", "\(.applicationName) 오늘의 추천 곡"],
+            shortTitle: "추천 곡",
+            systemImageName: "star.fill"
         )
         AppShortcut(
             intent: StartTimeCourseIntent(),

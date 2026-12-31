@@ -43,6 +43,15 @@ final class DailyPickTests: XCTestCase {
         XCTAssertEqual(saved.picks, 2)
     }
 
+    func testTheWidgetShowsTheSameSong() {
+        let date = Date(timeIntervalSince1970: 1_798_000_000)
+        let glance = PickGlance(date: date, calendar: calendar)
+        let song = DailyPick(date: date, calendar: calendar).song
+        XCTAssertEqual(glance.title, song.title)
+        XCTAssertEqual(glance.tempo, song.tempoText)
+        XCTAssertEqual(GameShortcut(link: .pick), .pick)
+    }
+
     func testAFasterVersionCountsToo() throws {
         let today = pick(day: 20_000)
         let turbo = try XCTUnwrap(today.song.turbo)

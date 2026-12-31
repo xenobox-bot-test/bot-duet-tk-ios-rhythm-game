@@ -12,6 +12,7 @@ enum WidgetDays {
 enum WidgetLink: String, CaseIterable, Sendable {
     case daily
     case weekly
+    case pick
 
     private static let scheme = "rhythmdodge"
 

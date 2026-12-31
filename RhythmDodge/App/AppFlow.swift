@@ -526,6 +526,9 @@ final class AppFlow {
         case .lastSong: start()
         case .timeCourse(let minutes): start(timeCourse(minutes: minutes))
         case .weeklyCourse: start(WeeklyCourse(date: date).course)
+        case .pick:
+            song = DailyPick(date: date).song
+            start()
         }
     }
 
