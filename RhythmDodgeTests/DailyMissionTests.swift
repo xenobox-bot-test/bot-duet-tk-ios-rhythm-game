@@ -80,6 +80,21 @@ final class DailyMissionTests: XCTestCase {
         XCTAssertEqual(DailyMission.Kind.holds.count(in: stats), 2)
     }
 
+    func testTheNearestMissionIsNamedOnceItIsClose() throws {
+        func status(_ kind: DailyMission.Kind, _ count: Int, of target: Int) -> MissionStatus {
+            MissionStatus(mission: DailyMission(kind: kind, target: target), count: count)
+        }
+        XCTAssertNil(MissionStatus.nearest(in: []))
+        XCTAssertNil(MissionStatus.nearest(in: [status(.plays, 1, of: 3), status(.fevers, 2, of: 2)]))
+        let nearest = try XCTUnwrap(MissionStatus.nearest(in: [
+            status(.plays, 2, of: 3),
+            status(.perfects, 88, of: 100),
+            status(.fevers, 2, of: 2)
+        ]))
+        XCTAssertEqual(nearest.mission.kind, .perfects)
+        XCTAssertEqual(nearest.nearText, "거의 다 된 미션 · Perfect 100개 88/100")
+    }
+
     func testEveryKindOfMissionAppearsInAYear() {
         let kinds = Set((1...365).flatMap { DailyMission.missions(on: 20_260_000 + $0).map(\.kind) })
         XCTAssertEqual(kinds, Set(DailyMission.Kind.allCases))
@@ -115,6 +130,7 @@ final class DailyMissionTests: XCTestCase {
                 XCTAssertEqual(result.place, index < RankedRun.limit ? index + 1 : nil)
                 XCTAssertEqual(result.topRuns.count, min(index + 1, RankedRun.limit))
                 finished += result.finishedMissions
+                XCTAssertEqual(result.nextMission, MissionStatus.nearest(in: flow.missions(on: day)))
                 bonuses += result.finishesAllMissions ? 1 : 0
                 XCTAssertEqual(result.rewardText?.contains("오늘 미션 끝!") ?? false, result.finishesAllMissions)
                 XCTAssertEqual(bonuses, flow.missions(on: day).allSatisfy(\.isDone) ? 1 : 0)
