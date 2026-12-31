@@ -23,7 +23,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
     case hitSound, volume, instrument, beatHaptics, ticks, warning, lanePan
     case timingBar, countIn, beatLines, timingRing, ghost, hiddenScore, bigCombo, backdrop, noteColors, offbeats
     case noteLook, hitEffect, judgementText, hitLine, playSide, calm
-    case slide, fever, repeatPart
+    case slide, fever, repeatPart, rewind
     case offset
 
     var id: Self { self }
@@ -38,7 +38,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .timingBar, .countIn, .beatLines, .timingRing, .ghost, .hiddenScore, .bigCombo, .backdrop, .noteColors,
              .offbeats, .noteLook, .hitEffect, .judgementText, .hitLine, .playSide, .calm:
             .display
-        case .slide, .fever, .repeatPart:
+        case .slide, .fever, .repeatPart, .rewind:
             .control
         case .offset:
             .timing
@@ -85,6 +85,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .slide: "밀어서 피하기"
         case .fever: "피버 모아 두기"
         case .repeatPart: "고른 부분 반복해서 연습"
+        case .rewind: "연습에서 틀리면 되감기"
         case .offset: "타이밍 보정"
         }
     }
@@ -118,6 +119,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .slide: "스와이프 손가락"
         case .fever: "번개 스와이프"
         case .repeatPart: "구간 되풀이"
+        case .rewind: "실수 다시 뒤로"
         case .offset: "싱크 지연 이어폰 블루투스 박자가 안 맞아요"
         case .mirror, .beatLines, .bigCombo, .offbeats, .hitEffect, .judgementText, .hitLine: ""
         }
@@ -151,6 +153,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .slide: \.slidesToDodge
         case .fever: \.savesFever
         case .repeatPart: \.repeatsPart
+        case .rewind: \.rewindsOnMistake
         case .speed, .rankTarget, .hitSound, .volume, .instrument, .backdrop, .noteColors, .noteLook, .hitEffect,
              .judgementText, .hitLine, .playSide, .offset:
             nil

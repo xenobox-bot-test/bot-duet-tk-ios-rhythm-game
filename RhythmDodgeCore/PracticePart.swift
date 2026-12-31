@@ -2,6 +2,7 @@ import Foundation
 
 struct PracticePart: Identifiable, Equatable, Sendable {
     static let count = 6
+    static let rewindSeconds: TimeInterval = 2
 
     let song: Song
     let difficulty: Difficulty

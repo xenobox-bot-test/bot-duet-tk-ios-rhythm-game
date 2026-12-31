@@ -5,8 +5,6 @@ import XCTest
 final class ComputerRivalTests: XCTestCase {
     private struct UnexpectedScreen: Error {}
 
-    private static let ranks: [GameResult.Rank] = [.c, .b, .a, .s]
-
     private func withFlow(_ body: (AppFlow, HighScoreStore) throws -> Void) throws {
         let name = "computer-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
@@ -49,7 +47,7 @@ final class ComputerRivalTests: XCTestCase {
     func testTheComputerPlaysAsWellAsItsRank() {
         for song in Song.library {
             for difficulty in Difficulty.allCases {
-                for rank in Self.ranks {
+                for rank in ComputerRival.ranks {
                     let rival = ComputerRival(song: song, difficulty: difficulty, rank: rank)
                     let engine = finishedEngine(of: rival, song, difficulty)
                     let name = "\(song.id) \(difficulty.rawValue) \(rank.rawValue) \(engine.board.accuracy)"
@@ -64,7 +62,7 @@ final class ComputerRivalTests: XCTestCase {
 
     func testAStrongerComputerScoresMore() {
         for song in Song.library {
-            let scores = Self.ranks.map { ComputerRival(song: song, difficulty: .normal, rank: $0).run.score }
+            let scores = ComputerRival.ranks.map { ComputerRival(song: song, difficulty: .normal, rank: $0).run.score }
             XCTAssertEqual(scores, scores.sorted(), song.id)
             XCTAssertEqual(Set(scores).count, scores.count, song.id)
         }
@@ -106,6 +104,21 @@ final class ComputerRivalTests: XCTestCase {
             XCTAssertEqual(try session(in: flow).target, computer.target)
             flow.start()
             XCTAssertFalse(try session(in: flow).isRacingFriend)
+        }
+    }
+
+    func testTheLevelOfTheComputerCanBeChosen() throws {
+        XCTAssertEqual(
+            ComputerRival.ranks.map { ComputerRival.title(for: $0, matching: .a) },
+            ["C등급", "B등급", "A등급 · 내 실력", "S등급"]
+        )
+        XCTAssertEqual(ComputerRival.title(for: .c, matching: nil), "C등급 · 내 실력")
+        try withFlow { flow, _ in
+            let song = Song.library[4]
+            flow.race(on: song, against: .s)
+            let expected = ComputerRival(song: song, difficulty: flow.difficulty, rank: .s)
+            XCTAssertEqual(flow.song, song)
+            XCTAssertEqual(try session(in: flow).target, expected.target)
         }
     }
 

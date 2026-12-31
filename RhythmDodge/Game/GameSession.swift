@@ -11,6 +11,7 @@ final class GameSession {
         let detail: String
         var hint: String?
         var memo: String?
+        var hasFinale = true
     }
 
     static let mistakeLead: TimeInterval = 2.5
@@ -61,6 +62,7 @@ final class GameSession {
     @ObservationIgnored private var alarm: ObstacleAlarm
     @ObservationIgnored private let countIn: CountIn
     @ObservationIgnored private let feedback: GameFeedback?
+    @ObservationIgnored var onMistake: (() -> Void)?
 
     init(
         chart: Chart,
@@ -467,6 +469,9 @@ final class GameSession {
         events.forEach { feedback?.play($0) }
         if engine.phase != .playing, state.finish() {
             feedback?.stop()
+        }
+        if engine.phase == .playing, events.contains(where: \.isMistake) {
+            onMistake?()
         }
     }
 }

@@ -5,6 +5,8 @@ struct ComputerRival: Equatable, Sendable {
     static let looseOffset = 0.06...0.08
     static let missShare = 0.3
 
+    static let ranks: [GameResult.Rank] = [.c, .b, .a, .s]
+
     let rank: GameResult.Rank
     let run: SavedRun
     let pace: ScorePace
@@ -36,6 +38,10 @@ struct ComputerRival: Equatable, Sendable {
 
     func stronger(after score: Int) -> GameResult.Rank? {
         score > run.score ? rank.next : nil
+    }
+
+    static func title(for rank: GameResult.Rank, matching best: GameResult.Rank?) -> String {
+        rank == max(best ?? .c, .c) ? "\(rank.rawValue)등급 · 내 실력" : "\(rank.rawValue)등급"
     }
 
     static func accuracy(for rank: GameResult.Rank) -> Double {

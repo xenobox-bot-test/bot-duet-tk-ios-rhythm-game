@@ -17,6 +17,7 @@ final class GameScene: SKScene {
     private var shownCombo = 0
     private var shownTime: TimeInterval?
     private let cheersMoments: Bool
+    private let finaleID: Int?
     private let slidesToDodge: Bool
     private let noteScale: CGFloat
     private let noteShape: NoteShape
@@ -92,7 +93,11 @@ final class GameScene: SKScene {
         self.slidesToDodge = slidesToDodge
         self.judgementText = judgementText
         self.noteColors = noteColors
-        cheersMoments = session.intro != nil && !session.isEndless
+        let cheers = session.intro != nil && !session.isEndless
+        cheersMoments = cheers
+        finaleID = cheers && session.intro?.hasFinale == true && session.startTime == 0
+            ? session.chart.notes.last { $0.kind.isHittable }?.id
+            : nil
         player = SKShapeNode(path: skin.path)
         ghost = session.ghostLane == nil ? nil : SKShapeNode(path: skin.path)
         self.tint = tint
@@ -310,6 +315,14 @@ final class GameScene: SKScene {
 
     var shownMoment: String? {
         (field.childNode(withName: "moment") as? SKLabelNode)?.text
+    }
+
+    var shownFinale: String? {
+        (field.childNode(withName: "finale") as? SKLabelNode)?.text
+    }
+
+    func isFinale(note id: Int) -> Bool {
+        activeNotes[id]?.node.childNode(withName: "finale-ring") != nil
     }
 
     var glowStrength: CGFloat {
@@ -824,6 +837,9 @@ private extension GameScene {
             if note.isHold {
                 node.addChild(tail(for: note, width: radius, color: color))
             }
+            if note.id == finaleID {
+                node.addChild(finaleRing(radius: radius * 1.6))
+            }
             if note.kind == .shield {
                 let ring = SKShapeNode(circleOfRadius: radius * 1.3)
                 ring.strokeColor = color
@@ -861,6 +877,19 @@ private extension GameScene {
         node.lineWidth = 3
         noteLayer.addChild(node)
         activeNotes[note.id] = (note, node)
+    }
+
+    func finaleRing(radius: CGFloat) -> SKShapeNode {
+        let ring = SKShapeNode(circleOfRadius: radius)
+        ring.name = "finale-ring"
+        ring.strokeColor = Palette.good
+        ring.fillColor = .clear
+        ring.lineWidth = 4
+        ring.glowWidth = 2
+        if !reducesMotion {
+            ring.run(.repeatForever(.sequence([.scale(to: 1.15, duration: 0.25), .scale(to: 1, duration: 0.25)])))
+        }
+        return ring
     }
 
     func mark(_ path: CGPath, fill: SKColor = .clear, stroke: SKColor = .clear) -> SKShapeNode {
@@ -972,6 +1001,10 @@ private extension GameScene {
                 removeNode(for: note)
             }
             addHit(judgement, at: position, color: style.color)
+            if note.id == finaleID {
+                let text = session.board.mistakes == 0 ? "끝까지 완벽해요!" : "마지막 노트까지 쳤어요!"
+                showBanner(text, name: "finale", color: Palette.good, height: 0.58)
+            }
             if note.kind == .heart {
                 showBonus("체력 +\(ScoreBoard.heartHealing)", named: "heart", color: noteColors.heart.skColor)
             }

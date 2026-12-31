@@ -22,6 +22,7 @@ final class AppFlow {
         var isPastDaily = false
         var sectionStart: TimeInterval?
         var sectionEnd: TimeInterval?
+        var rewoundTo: TimeInterval?
         var focusLane: Lane?
         var rate = 1.0
         var course: CourseRun?
@@ -42,6 +43,16 @@ final class AppFlow {
 
         var isEndless: Bool {
             song.id == Endless.id
+        }
+
+        var openingTime: TimeInterval? {
+            sectionStart.map { max($0, rewoundTo ?? $0) }
+        }
+
+        var fromTheTop: Selection {
+            var selection = self
+            selection.rewoundTo = nil
+            return selection
         }
 
         var racesComputer: Bool {
@@ -330,6 +341,11 @@ final class AppFlow {
             Selection(song: song, difficulty: difficulty, target: computer.target, computer: computer),
             autoPlays: autoPlays
         )
+    }
+
+    func race(on chosen: Song, against rank: GameResult.Rank) {
+        song = chosen
+        startRace(against: rank)
     }
 
     func raceStronger(autoPlays: Bool = false) {
@@ -632,7 +648,7 @@ final class AppFlow {
         } else if current?.isEndless == true {
             startEndless()
         } else if let current {
-            play(current, autoPlays: current.isDemo)
+            play(current.fromTheTop, autoPlays: current.isDemo)
         } else {
             start()
         }
@@ -643,8 +659,18 @@ final class AppFlow {
             return
         }
         section.sectionStart = start
+        section.rewoundTo = nil
         section.rate = rate
         play(section, autoPlays: false)
+    }
+
+    private func rewind(_ session: GameSession?) {
+        guard let session, currentSession === session, let current, let start = current.sectionStart else {
+            return
+        }
+        var again = current
+        again.rewoundTo = max(session.time * current.rate - PracticePart.rewindSeconds, start)
+        play(again, autoPlays: false, attempt: attempts)
     }
 
     func mistakes(in song: Song, _ difficulty: Difficulty) -> MistakeMap? {
@@ -676,6 +702,7 @@ final class AppFlow {
         }
         practice.sectionStart = 0
         practice.sectionEnd = nil
+        practice.rewoundTo = nil
         practice.focusLane = lane
         play(practice, autoPlays: false)
     }
@@ -685,6 +712,7 @@ final class AppFlow {
             return
         }
         section.sectionStart = start
+        section.rewoundTo = nil
         section.course = nil
         section.isDemo = false
         play(section, autoPlays: false)
@@ -895,21 +923,25 @@ final class AppFlow {
             result.isSection = true
             result.sectionStart = start
             result.sectionRate = current.rate
-            cleanStreak.add(
-                session.board,
-                on: CleanStreak.Part(
-                    song: current.song.id,
-                    difficulty: current.difficulty,
-                    start: start,
-                    end: current.sectionEnd,
-                    lane: current.focusLane,
-                    rate: current.rate
+            if current.rewoundTo == nil {
+                cleanStreak.add(
+                    session.board,
+                    on: CleanStreak.Part(
+                        song: current.song.id,
+                        difficulty: current.difficulty,
+                        start: start,
+                        end: current.sectionEnd,
+                        lane: current.focusLane,
+                        rate: current.rate
+                    )
                 )
-            )
+            } else {
+                cleanStreak = CleanStreak()
+            }
             result.isChosenPart = current.sectionEnd != nil
             result.cleanRuns = cleanStreak.count
             if repeats(current), !cleanStreak.isDone {
-                play(current, autoPlays: false, attempt: attempts + 1)
+                play(current.fromTheTop, autoPlays: false, attempt: attempts + 1)
                 return
             }
             show(result)
@@ -1274,7 +1306,7 @@ final class AppFlow {
             : Chart(playing: selection.song, difficulty: selection.difficulty, noteSeed: selection.noteSeed)
         let placed = settings.mirrorsLanes ? original.mirrored() : original
         let whole = (selection.focusLane.map(placed.focused) ?? placed).paced(by: settings.noteSpeed)
-        let chart = (selection.sectionStart.map { whole.section(from: $0, to: selection.sectionEnd) } ?? whole).played(at: selection.rate)
+        let chart = (selection.openingTime.map { whole.section(from: $0, to: selection.sectionEnd) } ?? whole).played(at: selection.rate)
         let isUnranked = settings.neverFails || selection.sectionStart != nil || selection.isDemo
             || selection.duel != nil
         let best = isUnranked ? 0 : store.best(for: selection.song, difficulty: selection.difficulty)
@@ -1283,30 +1315,35 @@ final class AppFlow {
         rules.hidesNotes = rules.hidesNotes || settings.hidesNotes && selection.followsPlayerRules
         rules.isStrict = settings.judgesStrictly && selection.followsPlayerRules
         rules.savesFever = settings.savesFever && selection.followsPlayerRules && !autoPlays
-        screen = .playing(
-            makeSession(
-                chart: chart,
-                song: selection.song.played(at: selection.rate),
-                autoPlays: autoPlays,
-                best: best,
-                rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
-                intro: GameSession.Intro(
-                    title: selection.song.title,
-                    detail: introDetail(for: selection, rules),
-                    hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart),
-                    memo: selection.isDemo || selection.duel != nil ? nil : memo(for: selection.song)
-                ),
-                neverFails: isUnranked,
-                startTime: selection.sectionStart.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
-                window: rules.window,
-                rules: rules,
-                endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
-                target: isUnranked && selection.duel == nil && !selection.racesComputer ? nil : selection.target,
-                watching: selection.isDemo ? .demo : nil,
-                reachedBefore: isUnranked || selection.isEndless ? nil : reachedBefore(in: selection),
-                ghost: !selection.racesComputer && (isUnranked || autoPlays) ? nil : ghost(for: selection)
-            )
+        let session = makeSession(
+            chart: chart,
+            song: selection.song.played(at: selection.rate),
+            autoPlays: autoPlays,
+            best: best,
+            rival: best > 0 ? store.pace(for: selection.song, difficulty: selection.difficulty) : nil,
+            intro: selection.rewoundTo != nil ? nil : GameSession.Intro(
+                title: selection.song.title,
+                detail: introDetail(for: selection, rules),
+                hint: selection.isDemo || selection.duel != nil ? nil : nextHint(for: chart),
+                memo: selection.isDemo || selection.duel != nil ? nil : memo(for: selection.song),
+                hasFinale: selection.sectionStart == nil
+            ),
+            neverFails: isUnranked,
+            startTime: selection.openingTime.map { max($0 / selection.rate - chart.approachTime, 0) } ?? 0,
+            window: rules.window,
+            rules: rules,
+            endlessBest: selection.isEndless ? (isUnranked ? 0 : store.bestEndlessSeconds) : nil,
+            target: isUnranked && selection.duel == nil && !selection.racesComputer ? nil : selection.target,
+            watching: selection.isDemo ? .demo : nil,
+            reachedBefore: isUnranked || selection.isEndless ? nil : reachedBefore(in: selection),
+            ghost: !selection.racesComputer && (isUnranked || autoPlays) ? nil : ghost(for: selection)
         )
+        if settings.rewindsOnMistake, selection.sectionStart != nil, !autoPlays {
+            session.onMistake = { [weak self, weak session] in
+                self?.rewind(session)
+            }
+        }
+        screen = .playing(session)
     }
 
     private func repeats(_ selection: Selection) -> Bool {

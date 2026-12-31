@@ -295,12 +295,16 @@ struct SongSelectView: View {
                     }
                     .contextMenu {
                         ForEach(flow.actions(for: song)) { action in
-                            Button {
-                                withAnimation {
-                                    flow.perform(action, on: song)
+                            if action == .race {
+                                raceMenu(for: song)
+                            } else {
+                                Button {
+                                    withAnimation {
+                                        flow.perform(action, on: song)
+                                    }
+                                } label: {
+                                    Label(action.title, systemImage: action.icon)
                                 }
-                            } label: {
-                                Label(action.title, systemImage: action.icon)
                             }
                         }
                     }
@@ -377,6 +381,18 @@ struct SongSelectView: View {
             .minimumScaleFactor(0.7)
             .buttonStyle(.bordered)
             .controlSize(.large)
+        }
+    }
+
+    private func raceMenu(for song: Song) -> some View {
+        Menu {
+            ForEach(ComputerRival.ranks, id: \.self) { rank in
+                Button(ComputerRival.title(for: rank, matching: flow.bestRank(for: song))) {
+                    flow.race(on: song, against: rank)
+                }
+            }
+        } label: {
+            Label(SongAction.race.title, systemImage: SongAction.race.icon)
         }
     }
 
