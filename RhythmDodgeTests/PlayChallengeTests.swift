@@ -42,7 +42,7 @@ final class PlayChallengeTests: XCTestCase {
         }
         XCTAssertEqual(all.challenges, [.hidden, .shuffled, .oneMistake])
         XCTAssertTrue(all.shareText.contains("(쉬움 · 노트 숨기기 · 노트 섞기 · 한 번 틀리면 끝)"))
-        XCTAssertTrue(all.cardDetail.hasSuffix("\n노트 숨기기 · 노트 섞기 · 한 번 틀리면 끝"))
+        XCTAssertTrue(all.cardDetail.hasSuffix("\n첫 판에 클리어 · 노트 숨기기 · 노트 섞기 · 한 번 틀리면 끝"))
     }
 
     func testStrictJudgementNarrowsBothWindows() throws {
