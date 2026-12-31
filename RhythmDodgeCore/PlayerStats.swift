@@ -24,6 +24,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var shuffledCount: Int?
     private var strictCount: Int?
     private var narrowCount: Int?
+    private var longestDayStreak: Int?
     private var holdCount: Int?
     private var bonusCount: Int?
     private var perfectStreak: Int?
@@ -67,6 +68,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var narrowClears: Int {
         narrowCount ?? 0
+    }
+
+    var bestDayStreak: Int {
+        longestDayStreak ?? 0
     }
 
     var computerWins: Int {
@@ -254,6 +259,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     mutating func addPlay(on date: Date, calendar: Calendar = DailyChallenge.calendar) {
         playsByMonth = MonthlyPlays.adding(date, to: playsByMonth, days: playsByDay ?? [:], calendar: calendar)
         playsByDay = PlayCalendar.adding(date, to: playsByDay ?? [:], calendar: calendar)
+        longestDayStreak = max(bestDayStreak, playCalendar(endingOn: date, calendar: calendar).streak)
     }
 
     var missionDays: Int {

@@ -123,6 +123,11 @@ struct StatsView: View {
                     Label(calendar.weekText, systemImage: "calendar")
                         .font(.subheadline)
                         .accessibilityIdentifier("week-text")
+                    if let streak = calendar.streakText {
+                        Label(streak, systemImage: "flame.fill")
+                            .font(.subheadline)
+                            .accessibilityIdentifier("stats-streak")
+                    }
                     Picker("한 주에 플레이할 날", selection: $weeklyGoal) {
                         ForEach(WeeklyGoal.allCases) { goal in
                             Text(goal.title).tag(goal)
@@ -205,6 +210,7 @@ struct StatsView: View {
                 row("엄격한 판정으로 클리어", "\(stats.strictClears.formatted())번", icon: "ruler.fill")
                 row("노트 섞고 클리어", "\(stats.shuffledClears.formatted())번", icon: "shuffle")
                 row("체력 \(ScoreBoard.dangerHealth) 이하에서 살아나 클리어", "\(stats.narrowClears.formatted())번", icon: "heart.fill")
+                row("가장 길게 이어서 플레이", "\(stats.bestDayStreak.formatted())일", icon: "calendar.badge.checkmark")
                 row("추천 곡을 깬 날", "\(stats.picks.formatted())일", icon: "star.circle.fill")
                 row("미션을 모두 끝낸 날", "\(stats.missionDays.formatted())일", icon: "checklist.checked")
                 row("끝낸 미션", "\(stats.missions.formatted())개", icon: "checklist")
