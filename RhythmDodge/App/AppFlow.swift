@@ -114,6 +114,8 @@ final class AppFlow {
     private(set) var duelLength: DuelLength
     private var memos: [String: String]
 
+    var songFilter = SongFilter.all
+
     var songOrder: SongOrder {
         didSet {
             selectionStore?.save(songOrder)
@@ -245,7 +247,7 @@ final class AppFlow {
     }
 
     func selectRandom() {
-        guard let song = Song.library.filter({ $0 != song }).randomElement() else {
+        guard let song = Song.library.filter({ $0 != song && songFilter.includes($0) }).randomElement() else {
             return
         }
         select(song)
@@ -253,7 +255,7 @@ final class AppFlow {
 
     var songs: [Song] {
         let sorted = songOrder.sorted(
-            Song.library,
+            Song.library.filter(songFilter.includes),
             isCleared: { isCleared($0) },
             level: { level(of: $0) },
             plays: { stats.plays(of: $0) },
@@ -748,9 +750,9 @@ final class AppFlow {
         }
         let played = current.song.original ?? current.song
         guard let index = songs.firstIndex(of: played) else {
-            return song
+            return Song.library.contains(played) ? songs.first ?? song : song
         }
-        if songOrder == .unfinished,
+        if songOrder == .unfinished, songFilter == .all,
            let next = SongOrder.nextUnfinished(after: played, in: Song.library, isCleared: { isCleared($0) }) {
             return next
         }
