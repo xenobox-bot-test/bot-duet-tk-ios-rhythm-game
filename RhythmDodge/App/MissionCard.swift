@@ -67,6 +67,14 @@ struct MissionCard: View {
                 .minimumScaleFactor(0.7)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("today-summary")
+                if let best = today.bestText {
+                    Label(best, systemImage: "hand.thumbsup.fill")
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityIdentifier("today-best")
+                }
             }
         }
         .padding(16)

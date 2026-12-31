@@ -1,10 +1,16 @@
 import Foundation
 
 struct DaySummary: Equatable, Sendable {
+    struct Best: Codable, Equatable, Sendable {
+        let title: String
+        let accuracy: Double
+    }
+
     struct Day: Codable, Equatable, Sendable {
         let number: Int
         var plays = 0
         var accuracySum = 0.0
+        var best: Best?
 
         var accuracy: Double {
             plays > 0 ? accuracySum / Double(plays) : 0
@@ -27,6 +33,7 @@ struct DaySummary: Equatable, Sendable {
 
     static func adding(
         accuracy: Double,
+        clearedTitle: String? = nil,
         to days: [Day],
         on date: Date,
         calendar: Calendar = DailyChallenge.calendar
@@ -35,12 +42,22 @@ struct DaySummary: Equatable, Sendable {
         var day = days.first { $0.number == number } ?? Day(number: number)
         day.plays += 1
         day.accuracySum += accuracy
+        if let clearedTitle, accuracy > day.best?.accuracy ?? 0 {
+            day.best = Best(title: clearedTitle, accuracy: accuracy)
+        }
         return Array(([day] + days.filter { $0.number != number }).prefix(2))
     }
 
     var text: String {
         let percent = today.accuracy.formatted(.percent.precision(.fractionLength(1)))
         return "오늘 \(today.plays.formatted())판 · 평균 \(percent)"
+    }
+
+    var bestText: String? {
+        guard today.plays > 1, let best = today.best else {
+            return nil
+        }
+        return "가장 잘한 판 \(best.title) · \(best.accuracy.formatted(.percent.precision(.fractionLength(1))))"
     }
 
     var changeText: String? {

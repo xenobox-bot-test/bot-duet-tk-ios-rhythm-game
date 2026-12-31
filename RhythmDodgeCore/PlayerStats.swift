@@ -119,6 +119,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
         partAccuracies = (partAccuracies ?? [:]).merging([part: result.board.accuracy], uniquingKeysWith: +)
         lastDays = DaySummary.adding(
             accuracy: result.board.accuracy,
+            clearedTitle: result.cleared ? "\(result.song.title) \(result.difficulty.title)" : nil,
             to: lastDays ?? [],
             on: date,
             calendar: calendar
