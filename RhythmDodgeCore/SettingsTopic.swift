@@ -21,7 +21,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
 
     case music, effects, haptics, speed, mirror, neverFails, endsOnMistake, strict, hidden, shuffled, rankTarget, reminder
     case hitSound, volume, instrument, beatHaptics, ticks, warning, lanePan
-    case timingBar, countIn, beatLines, timingRing, ghost, hiddenScore, bigCombo, backdrop, noteColors, offbeats
+    case timingBar, countIn, beatLines, timingRing, ghost, hiddenScore, bigCombo, backdrop, fireworks, noteColors, offbeats
     case noteLook, hitEffect, judgementText, hitLine, playSide, calm
     case slide, fever, repeatPart, rewind, playOn
     case offset
@@ -35,7 +35,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
             .first
         case .hitSound, .volume, .instrument, .beatHaptics, .ticks, .warning, .lanePan:
             .sound
-        case .timingBar, .countIn, .beatLines, .timingRing, .ghost, .hiddenScore, .bigCombo, .backdrop, .noteColors,
+        case .timingBar, .countIn, .beatLines, .timingRing, .ghost, .hiddenScore, .bigCombo, .backdrop, .fireworks, .noteColors,
              .offbeats, .noteLook, .hitEffect, .judgementText, .hitLine, .playSide, .calm:
             .display
         case .slide, .fever, .repeatPart, .rewind, .playOn:
@@ -74,6 +74,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .hiddenScore: "점수 숨기기"
         case .bigCombo: "콤보를 크게 보기"
         case .backdrop: "배경과 밝기"
+        case .fireworks: "콤보 불꽃놀이"
         case .noteColors: "노트 색"
         case .offbeats: "엇박자 노트 색 다르게"
         case .noteLook: "노트 크기와 모양"
@@ -113,6 +114,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .ghost: "친구 고스트"
         case .hiddenScore: "집중 등급"
         case .backdrop: "눈 별 꽃잎 단풍 계절 어둡게"
+        case .fireworks: "폭죽 축하 콤보"
         case .noteColors: "색약 색맹 구별"
         case .noteLook: "크게 작게 플레이어"
         case .playSide: "한 손 왼손 오른손"
@@ -146,6 +148,7 @@ enum SettingsTopic: String, CaseIterable, Identifiable, Sendable {
         case .timingBar: \.showsTimingBar
         case .countIn: \.countsIn
         case .beatLines: \.showsBeatLines
+        case .fireworks: \.showsFireworks
         case .timingRing: \.showsTimingRing
         case .ghost: \.showsGhost
         case .hiddenScore: \.hidesScore

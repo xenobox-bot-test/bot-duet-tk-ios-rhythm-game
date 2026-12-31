@@ -35,6 +35,7 @@ final class GameScene: SKScene {
     private let laneLayer = SKNode()
     private let beatLayer = SKNode()
     private let showsBeatLines: Bool
+    private let showsFireworks: Bool
     private let glow = SKSpriteNode(texture: GameScene.glowTexture)
     private let hitLine = SKShapeNode()
     private let laneLights = Lane.allCases.map { _ in SKSpriteNode(texture: GameScene.glowTexture) }
@@ -76,6 +77,7 @@ final class GameScene: SKScene {
         noteColors: NoteColors = .standard,
         showsTimingBar: Bool = true,
         showsBeatLines: Bool = true,
+        showsFireworks: Bool = true,
         showsTimingRing: Bool = false,
         tintsOffbeats: Bool = false,
         showsBigCombo: Bool = false,
@@ -87,6 +89,7 @@ final class GameScene: SKScene {
         comboRecord = ComboRecord(best: session.bestCombo)
         self.reducesMotion = reducesMotion
         self.showsBeatLines = showsBeatLines
+        self.showsFireworks = showsFireworks
         noteScale = noteSize.scale
         self.noteShape = noteShape
         self.hitEffect = hitEffect
@@ -841,7 +844,7 @@ private extension GameScene {
     }
 
     func launch(_ fireworks: [Firework]) {
-        guard !reducesMotion, backdrop != .plain else {
+        guard showsFireworks, !reducesMotion, backdrop != .plain else {
             return
         }
         for firework in fireworks {

@@ -7,6 +7,7 @@ final class FireworkTests: XCTestCase {
     private func fireworks(
         after hits: Int,
         backdrop: Backdrop = .stars,
+        isShown: Bool = true,
         isHoliday: Bool = false,
         reducesMotion: Bool = false
     ) -> GameScene {
@@ -16,6 +17,7 @@ final class FireworkTests: XCTestCase {
             session: GameSession(chart: chart, autoPlays: true, bestCombo: 49),
             size: CGSize(width: 300, height: 600),
             backdrop: backdrop,
+            showsFireworks: isShown,
             isHoliday: isHoliday,
             reducesMotion: reducesMotion
         )
@@ -43,6 +45,16 @@ final class FireworkTests: XCTestCase {
     func testNoneWithoutABackdropOrWithLessMotion() {
         XCTAssertEqual(fireworks(after: 50, backdrop: .plain).fireworks, 0)
         XCTAssertEqual(fireworks(after: 50, reducesMotion: true).fireworks, 0)
+    }
+
+    func testTheyCanBeTurnedOff() throws {
+        XCTAssertEqual(fireworks(after: 50, isShown: false).fireworks, 0)
+        var settings = GameSettings()
+        XCTAssertTrue(settings.showsFireworks)
+        settings.showsFireworks = false
+        let copy = try JSONDecoder().decode(GameSettings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(copy, settings)
+        XCTAssertTrue(try JSONDecoder().decode(GameSettings.self, from: Data("{}".utf8)).showsFireworks)
     }
 
     func testLongerCombosEarnMoreUpToALimit() {

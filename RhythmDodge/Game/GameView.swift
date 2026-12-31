@@ -60,6 +60,7 @@ struct GameView: View {
             noteColors: settings.wrappedValue.noteColors,
             showsTimingBar: settings.wrappedValue.showsTimingBar,
             showsBeatLines: settings.wrappedValue.showsBeatLines,
+            showsFireworks: settings.wrappedValue.showsFireworks,
             showsTimingRing: settings.wrappedValue.showsTimingRing,
             tintsOffbeats: settings.wrappedValue.tintsOffbeats,
             showsBigCombo: settings.wrappedValue.showsBigCombo && !settings.wrappedValue.hidesScore,

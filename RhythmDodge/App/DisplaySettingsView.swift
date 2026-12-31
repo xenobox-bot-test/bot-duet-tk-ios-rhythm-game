@@ -33,6 +33,9 @@ struct DisplaySettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("backdrop-light")
+                Toggle("콤보 불꽃놀이", isOn: $settings.showsFireworks)
+                    .disabled(settings.backdrop == .plain)
+                    .accessibilityIdentifier("fireworks")
                 Picker("노트 색", selection: $settings.noteColors) {
                     ForEach(NoteColors.allCases) { colors in
                         Text(colors.title).tag(colors)
