@@ -6,6 +6,7 @@ struct HUDView: View {
     let scoreToBeat: Int
     let isAhead: Bool
     let isFever: Bool
+    let feverLeft: FeverLeft?
     let progress: Double
     let mistakes: [Double]
     let reachedBefore: Double?
@@ -157,7 +158,7 @@ struct HUDView: View {
                     .font(.headline)
                     .foregroundStyle(Color.accentColor)
             }
-            FeverGauge(progress: board.feverProgress, isActive: isFever)
+            FeverGauge(progress: board.feverProgress, left: feverLeft)
         }
     }
 
@@ -222,16 +223,26 @@ private struct MultiplierBar: View {
 }
 
 private struct FeverGauge: View {
+    static let activeWidth: CGFloat = 80
+
     let progress: Double
-    let isActive: Bool
+    let left: FeverLeft?
 
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: "bolt.fill")
                 .font(.caption)
-            if isActive {
-                Text("FEVER ×\(ScoreBoard.feverBonus)")
-                    .font(.subheadline.weight(.black))
+            if let left {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("FEVER ×\(ScoreBoard.feverBonus)")
+                        .font(.subheadline.weight(.black))
+                    Capsule()
+                        .fill(.white.opacity(0.15))
+                        .frame(width: Self.activeWidth, height: 4)
+                        .overlay(alignment: .leading) {
+                            Capsule().frame(width: Self.activeWidth * left.ratio, height: 4)
+                        }
+                }
             } else {
                 Capsule()
                     .fill(.white.opacity(0.15))
@@ -241,10 +252,10 @@ private struct FeverGauge: View {
                     }
             }
         }
-        .foregroundStyle(isActive || progress > 0 ? Color.orange : .white.opacity(0.4))
+        .foregroundStyle(left != nil || progress > 0 ? Color.orange : .white.opacity(0.4))
         .accessibilityElement()
         .accessibilityLabel("피버")
-        .accessibilityValue(isActive ? "점수 두 배" : progress.formatted(.percent.precision(.fractionLength(0))))
+        .accessibilityValue(left?.spokenText ?? progress.formatted(.percent.precision(.fractionLength(0))))
         .accessibilityIdentifier("fever")
     }
 }

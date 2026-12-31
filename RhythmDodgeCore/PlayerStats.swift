@@ -24,6 +24,7 @@ struct PlayerStats: Codable, Equatable, Sendable {
     private var shuffledCount: Int?
     private var strictCount: Int?
     private var narrowCount: Int?
+    private var untouchedCount: Int?
     private var longestDayStreak: Int?
     private var holdCount: Int?
     private var bonusCount: Int?
@@ -68,6 +69,10 @@ struct PlayerStats: Codable, Equatable, Sendable {
 
     var narrowClears: Int {
         narrowCount ?? 0
+    }
+
+    var untouchedClears: Int {
+        untouchedCount ?? 0
     }
 
     var bestDayStreak: Int {
@@ -237,6 +242,9 @@ struct PlayerStats: Codable, Equatable, Sendable {
         }
         if result.narrowClearText != nil {
             narrowCount = narrowClears + 1
+        }
+        if result.isUntouched {
+            untouchedCount = untouchedClears + 1
         }
         if let wins = result.beatsComputer {
             computerRaceCount = (computerRaceCount ?? 0) + 1

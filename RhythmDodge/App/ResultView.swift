@@ -162,6 +162,14 @@ struct ResultView: View {
                     .minimumScaleFactor(0.7)
                     .accessibilityIdentifier("narrow-clear")
             }
+            if let untouched = result.untouchedText {
+                Label(untouched, systemImage: "figure.run")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(.cyan)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityIdentifier("untouched-clear")
+            }
             if let holiday = result.holiday, let text = result.holidayText {
                 Label(text, systemImage: holiday.icon)
                     .font(.subheadline.bold())
@@ -440,7 +448,7 @@ struct ResultView: View {
                 )
                 row(
                     ("Miss", "\(result.board.count(of: .miss))"),
-                    ("충돌", "\(result.board.obstacleHits)")
+                    ("충돌 · 피함", "\(result.board.obstacleHits) · \(result.board.dodgedObstacles)")
                 )
                 row(
                     ("빠름 · 느림", "\(result.board.earlyCount) · \(result.board.lateCount)"),

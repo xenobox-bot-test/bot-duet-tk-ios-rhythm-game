@@ -50,6 +50,7 @@ struct GameResult: Equatable, Sendable {
     static let easierSuggestionLimit = 60
     static let nearMistakes = 3
     static let nearGoods = 5
+    static let untouchedMinimum = 10
 
     let song: Song
     let difficulty: Difficulty
@@ -145,6 +146,17 @@ struct GameResult: Equatable, Sendable {
             return nil
         }
         return "체력이 \(board.lowestHealth)까지 떨어졌는데도 버텨 냈어요!"
+    }
+
+    var isUntouched: Bool {
+        cleared && !isSection && !isUnranked && survivedSeconds == nil
+            && board.obstacleHits == 0
+            && board.blockedObstacles == 0
+            && board.dodgedObstacles >= Self.untouchedMinimum
+    }
+
+    var untouchedText: String? {
+        isUntouched && !isFullCombo ? "장애물 \(board.dodgedObstacles.formatted())개를 모두 피했어요!" : nil
     }
 
     var firstClearText: String? {
