@@ -30,6 +30,10 @@ struct Firework: Equatable, Sendable {
         }
     }
 
+    static func finale(isPerfect: Bool, isHoliday: Bool) -> [Firework] {
+        show(combo: isPerfect ? 300 : 100, isHoliday: isHoliday)
+    }
+
     static func angle(ofSpark index: Int) -> Double {
         2 * .pi * Double(index) / Double(sparks)
     }

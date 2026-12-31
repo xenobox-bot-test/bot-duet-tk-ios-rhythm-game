@@ -15,7 +15,7 @@ final class FinaleTests: XCTestCase {
             intro: intro ? GameSession.Intro(title: "곡", detail: "보통") : nil,
             startTime: startTime
         )
-        return GameScene(session: session, size: CGSize(width: 390, height: 844))
+        return GameScene(session: session, size: CGSize(width: 390, height: 844), reducesMotion: false)
     }
 
     func testOnlyTheLastNoteOfASongIsSpecial() {
@@ -62,6 +62,7 @@ final class FinaleTests: XCTestCase {
         song.update(101.6)
         song.tap(.right, at: 101.6)
         XCTAssertEqual(song.shownFinale, "끝까지 완벽해요!")
+        XCTAssertEqual(song.fireworks, Firework.finale(isPerfect: true, isHoliday: false).count)
     }
 
     func testAMistakeChangesTheWords() {
@@ -70,6 +71,8 @@ final class FinaleTests: XCTestCase {
         song.update(101.6)
         song.tap(.right, at: 101.6)
         XCTAssertEqual(song.shownFinale, "마지막 노트까지 쳤어요!")
+        XCTAssertLessThan(song.fireworks, Firework.finale(isPerfect: true, isHoliday: false).count)
+        XCTAssertGreaterThan(song.fireworks, 0)
         XCTAssertLessThanOrEqual(song.bannerWidths.max() ?? 0, song.size.width * 0.91)
     }
 
@@ -80,5 +83,6 @@ final class FinaleTests: XCTestCase {
         song.tap(.left, at: 101.2)
         song.update(102.5)
         XCTAssertNil(song.shownFinale)
+        XCTAssertEqual(song.fireworks, 0)
     }
 }
