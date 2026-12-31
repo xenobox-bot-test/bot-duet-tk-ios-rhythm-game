@@ -196,7 +196,14 @@ struct SongSelectView: View {
                     .accessibilityIdentifier("settings")
                 }
                 TimelineView(.everyMinute) { context in
-                    if let holiday = Holiday(date: context.date), !flow.isNewcomer {
+                    if let countdown = HolidayCountdown(date: context.date), !flow.isNewcomer {
+                        Label(countdown.text, systemImage: countdown.icon)
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.pink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .accessibilityIdentifier("holiday-countdown")
+                    } else if let holiday = Holiday(date: context.date), !flow.isNewcomer {
                         Label(holiday.greeting, systemImage: holiday.icon)
                             .font(.subheadline.bold())
                             .foregroundStyle(.pink)
