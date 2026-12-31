@@ -61,6 +61,30 @@ final class ChartTests: XCTestCase {
         XCTAssertEqual(tempos, tempos.sorted())
     }
 
+    func testTheAuroraSongIsADarkMusicBoxWithItsOwnNotes() throws {
+        let aurora = try XCTUnwrap(Song.library.first { $0.id == "aurora" })
+        XCTAssertEqual(aurora.mood, .dark)
+        XCTAssertEqual(aurora.instrument, .musicBox)
+        XCTAssertFalse(aurora.isWaltz)
+        XCTAssertGreaterThan(aurora.length, 40)
+        for other in Song.library where other != aurora {
+            XCTAssertNotEqual(
+                Chart(song: aurora, difficulty: .normal).notes.map(\.lane),
+                Chart(song: other, difficulty: .normal).notes.map(\.lane),
+                other.title
+            )
+        }
+    }
+
+    func testTheNorthernCourseGetsFasterThroughTheAuroraSong() throws {
+        let course = try XCTUnwrap(Course.library.first { $0.id == "northern" })
+        XCTAssertEqual(course.songs.map(\.title), ["눈 오는 밤", "오로라", "별빛 폭풍"])
+        let tempos = course.songs.map(\.beatsPerMinute)
+        XCTAssertEqual(tempos, tempos.sorted())
+        let levels = course.songs.map { Chart(song: $0, difficulty: .normal).level }
+        XCTAssertLessThan(levels[0], levels[2])
+    }
+
     func testNotesAreSortedWithUniqueIdentifiers() {
         for (name, chart) in allCharts {
             XCTAssertEqual(Set(chart.notes.map(\.id)).count, chart.notes.count, name)
