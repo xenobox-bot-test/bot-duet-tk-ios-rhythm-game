@@ -300,6 +300,7 @@ struct SongSelectView: View {
                         }
                     }
                 }
+                let newSongs = flow.newSongIDs
                 ForEach(flow.songs) { song in
                     SongRow(
                         song: song,
@@ -314,6 +315,7 @@ struct SongSelectView: View {
                         rankGap: flow.songOrder == .closest ? flow.rankGap(for: song) : nil,
                         isPinned: flow.isPinned(song),
                         isPick: flow.isPick(song),
+                        isNew: newSongs.contains(song.id),
                         isSelected: song == flow.song,
                         isPreviewing: song == flow.previewedSong
                     ) {
@@ -594,6 +596,7 @@ private struct SongRow: View {
     let rankGap: RankGap?
     let isPinned: Bool
     let isPick: Bool
+    let isNew: Bool
     let isSelected: Bool
     let isPreviewing: Bool
     let onSelect: () -> Void
@@ -628,6 +631,12 @@ private struct SongRow: View {
                                 .bold()
                                 .foregroundStyle(.yellow)
                                 .accessibilityLabel("오늘의 추천 곡, 깨면 경험치 \(DailyPick.reward)")
+                        }
+                        if isNew {
+                            Text(NewSongs.text)
+                                .bold()
+                                .foregroundStyle(.green)
+                                .accessibilityLabel("아직 안 해 본 새 곡")
                         }
                         Text("난도 \(level) · \(song.tempoText)")
                         if let badge {

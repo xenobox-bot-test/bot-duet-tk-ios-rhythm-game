@@ -1227,6 +1227,10 @@ final class AppFlow {
         )
     }
 
+    var newSongIDs: Set<String> {
+        NewSongs.ids(plays: { stats.plays(of: $0) }, clears: { rankOverview(for: $0).clears })
+    }
+
     func isPick(_ song: Song, on date: Date = .now) -> Bool {
         let pick = DailyPick(date: date)
         return pick.song.id == song.id && !stats.hasCleared(pick)
